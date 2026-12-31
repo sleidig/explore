@@ -6,13 +6,14 @@ import { useSpacesStore, type ListSettings, type Summary } from '@/stores/spaces
 import DeleteDialog from './DeleteDialog.vue'
 import ListDialog from './ListDialog.vue'
 import ProgressBar from './ProgressBar.vue'
+import ShareDialog from './ShareDialog.vue'
 
 const props = defineProps<{ id: string; name: string }>()
 const spaces = useSpacesStore()
 
 const summary = shallowRef<Summary | null>(null)
 const failed = ref(false)
-const dialog = ref<'edit' | 'delete' | null>(null)
+const dialog = ref<'share' | 'edit' | 'delete' | null>(null)
 
 const status = computed(() => (failed.value ? 'storage-error' : summary.value?.status))
 const settings = computed<ListSettings>(() => ({
@@ -61,6 +62,15 @@ async function remove() {
 
     <div v-if="summary" class="buttons">
       <button
+        v-if="status !== 'missing'"
+        type="button"
+        class="btn"
+        :aria-label="`Share ${name}`"
+        @click="dialog = 'share'"
+      >
+        Share
+      </button>
+      <button
         v-if="status === 'ready'"
         type="button"
         class="btn"
@@ -80,6 +90,7 @@ async function remove() {
       </button>
     </div>
 
+    <ShareDialog v-if="dialog === 'share'" :space-id="id" @close="dialog = null" />
     <ListDialog
       v-if="dialog === 'edit'"
       title="Edit list"

@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { useSpacesStore } from '@/stores/spaces'
+import ImportView from '@/views/ImportView.vue'
 import ListView from '@/views/ListView.vue'
 import OverviewView from '@/views/OverviewView.vue'
 import StartView from '@/views/StartView.vue'
@@ -22,6 +23,8 @@ const router = createRouter({
       },
     },
     { path: '/lists', name: 'overview', component: OverviewView },
+    // Invite links lead here, with the list in the query.
+    { path: '/join', name: 'join', component: ImportView },
     { path: '/space/:spaceId/:packId?', name: 'list', component: ListView, props: true },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

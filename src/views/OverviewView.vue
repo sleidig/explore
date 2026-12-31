@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import ListDialog from '@/components/ListDialog.vue'
 import NicknameField from '@/components/NicknameField.vue'
 import SignHeader from '@/components/SignHeader.vue'
@@ -13,6 +13,7 @@ const spaces = useSpacesStore()
 
 const creating = ref(false)
 const nickname = ref('')
+// It can also be set in the share dialog.
 watch(
   () => spaces.nickname,
   (saved) => (nickname.value = saved ?? ''),
@@ -38,6 +39,7 @@ async function create(settings: ListSettings) {
     <p v-else>There are no lists on this device yet.</p>
     <div class="buttons">
       <button type="button" class="btn" @click="creating = true">New list</button>
+      <RouterLink class="btn" :to="{ name: 'join' }">Import or join a list</RouterLink>
     </div>
     <NicknameField v-model="nickname" @change="spaces.setNickname(nickname)" />
     <ListDialog

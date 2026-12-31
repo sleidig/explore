@@ -60,6 +60,14 @@ test('renames a list and chooses its packs', async ({ page }) => {
   await expect(page).toHaveURL(/\/berlin-sbahn$/)
 })
 
+test('opens every page at its top', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 300 })
+  await page.getByRole('link', { name: 'My list' }).click()
+  await station(page, 'Wannsee').scrollIntoViewIfNeeded()
+  await page.goto('./#/join')
+  await expect(page.getByRole('heading', { name: 'Import or join a list' })).toBeInViewport()
+})
+
 test('deletes a list only after confirmation', async ({ page }) => {
   await createList(page, 'Second')
   await station(page, 'Uhlandstraße').check()

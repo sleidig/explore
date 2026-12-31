@@ -12,7 +12,7 @@ function store(spaceIds: string[], lastOpened: string | null = null) {
 
 beforeEach(async () => {
   store([])
-  await router.push('/lists')
+  await router.push('/join')
 })
 
 it('starts with the last opened list', async () => {
@@ -30,6 +30,11 @@ it('starts with the overview if it is unclear which list to open', async () => {
 it('starts by creating a list only if there is none', async () => {
   await router.push('/unknown')
   expect(path()).toBe('/')
+})
+
+it('does not create a list when opening an invite', async () => {
+  await router.push('/join?update=abc')
+  expect(path()).toBe('/join?update=abc')
 })
 
 it('leads to the overview for unknown lists, also when switching from a known one', async () => {
