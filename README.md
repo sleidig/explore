@@ -2,7 +2,9 @@
 
 A small, offline-first app for **exploration checklists**: tick off every U-Bahn station in Berlin, every country of the world, every region of a country — and keep the list together with a friend.
 
-> Status: architectural concept. No code yet.
+> Status: architectural concept + first list packs (`packs/berlin-ubahn.json`, `packs/berlin-sbahn.json`). No app code yet.
+>
+> Continuing this work (human or agent)? Read [`AGENTS.md`](AGENTS.md) for decisions, UX learnings and conventions. A working single-file UX prototype is in [`docs/prototype/`](docs/prototype/berlin-checklist.html).
 
 ## Goals
 
@@ -55,8 +57,11 @@ A list pack is a JSON file describing the items to explore. Items have **stable 
   "version": 1,
   "title": "Berlin U-Bahn",
   "description": "All 175 U-Bahn stations (U1–U9)",
+  "asOf": "2026-12",                           // when the data was last verified
+  "notes": ["…caveats about scope/accuracy…"],
   "groups": [                                  // optional: lines, continents, states …
-    { "id": "U1", "name": "U1", "color": "#7DAD4C", "items": ["warschauer-strasse", "…"] }
+    { "id": "u1", "name": "U1", "color": "#7DAD4C", "items": ["uhlandstrasse", "…"] },  // items in route order
+    { "id": "u4", "name": "U4", "color": "#F0D722", "textColor": "#111111", "items": ["…"] }
   ],
   "items": [
     {

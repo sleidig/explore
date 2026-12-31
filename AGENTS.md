@@ -1,0 +1,46 @@
+# Agent guide
+
+Context for AI agents (and humans) continuing work on this repo. Read `README.md` for the architecture; this file holds the decisions behind it, UX learnings from the prototype, and conventions.
+
+## Project in one paragraph
+
+A hobby project: an offline-first web app to tick off places you have explored (Berlin U-/S-Bahn stations first, later countries and regions of the world). Two friends maintain **one joint list** together and sync when convenient. No backend, no accounts. Built with **Vue 3 + TypeScript** (the owner knows Angular well and picked Vue deliberately to learn a new framework, so prefer idiomatic Vue: `<script setup lang="ts">`, composables, Pinia — not Angular-style patterns ported over).
+
+## Decisions so far (and why)
+
+| Decision | Reason | Rejected alternatives |
+|---|---|---|
+| Lists are data ("list packs", `packs/*.json`), app is generic | Adding a list must not require code | One-off pages per list (fine for 1–2 lists, the prototype did this) |
+| Progress in a **Yjs** doc, persisted with `y-indexeddb` | Offline-first, CRDT merge for free, use an existing package rather than custom sync | Automerge (fine too, more server-leaning), RxDB/PouchDB (need a server), hand-rolled event log / LWW map |
+| **One joint list** per "space", shared by a few people | Owner's explicit aim: "jointly update and maintain the list" | Separate per-person lists (tried in prototype, not what's wanted) |
+| Sync: live **y-webrtc** when both online + **export/import file or link** | Being online at the same time or syncing explicitly is acceptable; no server to run | CouchDB (hosting), Nextcloud Tables API (server-backed, not offline-first, rough API), Nextcloud WebDAV from the browser (CORS/auth issues) |
+| No clock-skew handling, no accounts | Hobby project — don't over-engineer | Hybrid logical clocks, auth |
+| Stable item IDs (slugs, or Wikidata QIDs for new packs) | Progress references IDs; renames must not lose progress | Using display names as keys |
+
+Prior art checked (Dec 2026): AdventureLog (self-hosted Django/Svelte travel tracker with countries/regions; heavy, server-based, no custom lists), goto-eof/been (countries only), pfalcon/visited_places (static D3 map, inactive), Mapsake (iOS, local-first, countries only). None is a generic offline-first checklist with peer sync.
+
+## UX learnings from the prototype
+
+A working single-file prototype exists at `docs/prototype/berlin-checklist.html` (built as a Claude artifact; outside claude.ai it falls back to localStorage). It's the UX reference for the list view. What worked and was asked for:
+
+- **Mobile first.** The owner used it on a phone. Large tap targets (≥44px rows/buttons), 16px inputs (prevents iOS zoom), sticky search/filter bar.
+- **Header = progress.** Big "N of M explored" count plus a progress bar, on a coloured band in transit-sign style (BVG dark blue `#0d3b70`, yellow `#f0d722` accent).
+- **Per-line progress cards double as filters.** Each line shows a badge in its official colour, `done / total` and a mini bar; tapping filters the list to that line in line order; tapping again clears.
+- **Network tabs.** U-Bahn and S-Bahn are separate tabs (one pack each), with an overall "x of 307" line. Stations on both networks (e.g. Alexanderplatz) are ticked separately per network — keep packs independent.
+- **List controls:** search (diacritic-insensitive: "schonhauser" and "ß"→"ss" match), "Hide explored", "A–Z" vs line order.
+- **Item row:** checkbox, station name in a condensed bold face (Barlow Condensed), line badges for every line serving it (interchanges show several), "Explored 12 Dec 2026" under the name once ticked, ticked rows struck through and muted.
+- **Undo toast** for 5 s after every tick/untick — cheap insurance against mis-taps on a phone.
+- **Sync status line** in the header ("saved on this device only" / "synced") so users know where their data lives.
+- **Badge contrast:** light line colours (U4 yellow, S45–S47 tan) need dark text — packs carry `textColor` for these.
+- Dark mode via `light-dark()` CSS colours; respect `prefers-reduced-motion`.
+
+## Data notes
+
+See `packs/README.md` for pack format details, sources and how the Berlin packs were verified.
+
+## Conventions
+
+- TypeScript strict mode; Vue SFCs with `<script setup lang="ts">`.
+- Keep pack JSON human-diffable (2-space indent, one item per entry).
+- Never change a published item `id`; retire items with `"retired": true` instead of deleting.
+- Prefer small, well-known dependencies; ask before adding anything that needs a server.

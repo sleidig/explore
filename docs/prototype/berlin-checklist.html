@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Berlin U-Bahn explorer</title>
+<meta name="claude:search" content="A checklist of all 175 Berlin U-Bahn stations (U1 to U9) plus the 132 S-Bahn stations inside the city. Each visitor ticks off stations on their own personal list once they have explored the area; progress is shown overall and per line. Search, filter by line and hide visited stations. Styled like transit signage with the line colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1622);--ink:light-dark(#121a26,#eef2f7);--mut:light-dark(#5b6575,#9aa6b8);--line:light-dark(#e4e8ee,#243041);--sign:#0d3b70;--y:#f0d722;--card:light-dark(#f4f6f9,#172131)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.nm{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700}
+.w{max-width:1000px;margin:0 auto;padding:0 16px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sign);color:#fff;padding:22px 0 20px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.u.s{background:#008d4f;color:#fff;border-radius:50%}
+.u{width:52px;height:52px;background:#fff;color:var(--sign);font:700 40px/52px "Barlow Condensed",sans-serif;text-align:center;border-radius:4px;flex:none}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0}
+.big{display:flex;align-items:baseline;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
+.big b{font:700 clamp(44px,11vw,72px)/1 "Barlow Condensed",sans-serif;color:var(--y)}
+.big span{font-size:18px;opacity:.85}
+.bar{height:14px;background:rgba(255,255,255,.15);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--y);width:0;transition:width .4s}
+.sync{font-size:13px;opacity:.8;margin-top:8px}
+.tabs{display:flex;gap:6px;margin-top:16px}.tab{min-height:44px;padding:8px 18px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:22px;font:700 19px/1 "Barlow Condensed",sans-serif;cursor:pointer}.tab[aria-selected=true]{background:#fff;color:var(--sign);border-color:#fff}
+</style>
+<header><div class="w">
+<div class="top"><div class="u" id="logo">U</div><h1>Berlin U-Bahn explorer</h1></div>
+<div class="tabs" role="tablist"><button class="tab" id="tu" role="tab" aria-selected="true">U-Bahn</button><button class="tab" id="ts" role="tab" aria-selected="false">S-Bahn</button></div>
+<div class="big"><b id="cnt">0</b><span id="of">of 175 stations explored</span></div>
+<div class="bar"><i id="tot"></i></div>
+<div class="sync"><span id="all"></span> · <span id="sync">Connecting…</span></div>
+</div></header>
+
+<style>
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:18px 0}
+.ln{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;text-align:start;min-height:44px}
+.ln[aria-pressed=true]{border-color:var(--ink)}
+.b{display:inline-block;white-space:nowrap;font:700 15px/1 "Barlow Condensed",sans-serif;color:#fff;padding:4px 6px;border-radius:3px;min-width:32px;text-align:center;flex:none}
+.ln .t{flex:1;display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.mini{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.mini i{display:block;height:100%}
+</style>
+<section class="w"><div class="lines" id="lines"></div></section>
+
+<style>
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+.ctl input[type=search]{flex:1 1 200px;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+.chip{padding:8px 14px;border:2px solid var(--line);border-radius:22px;background:var(--card);cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+li label{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
+li input{width:24px;height:24px;accent-color:#2a8a3e;flex:none}
+.nm{font-size:21px;line-height:1.1;flex:1}
+li.done .nm{color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
+.bs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.d{font-size:13px;color:var(--mut);display:block;font-family:Barlow,sans-serif;font-weight:500;text-decoration:none}
+.empty{padding:30px 0;color:var(--mut);text-align:center}
+footer{padding:28px 0 40px;color:var(--mut);font-size:13px}
+.undo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;display:none;gap:12px;align-items:center;z-index:5}
+.undo button{background:var(--y);color:#111;border:0;border-radius:6px;padding:8px 12px;font-weight:600;cursor:pointer}
+</style>
+<main class="w">
+<div class="ctl"><input type="search" id="q" placeholder="Search stations" aria-label="Search stations">
+<button class="chip" id="hide" aria-pressed="false">Hide explored</button>
+<button class="chip" id="sort" aria-pressed="false">A–Z</button></div>
+<ul id="list"></ul>
+<div class="empty" id="empty" hidden>No stations match.</div>
+</main>
+<footer class="w">U-Bahn: 175 stations on U1–U9. S-Bahn: the 132 stations within Berlin's city limits; main lines shown (S85, S26 and variants left out). As of December 2026. Everyone gets their own list: synced when signed in to Claude with edit access, otherwise kept in this browser.</footer>
+<div class="undo" id="undo"><span id="ut"></span><button id="ub">Undo</button></div>
+
+<script>
+{
+const NET={
+ u:{name:'U-Bahn',L:{"U1":["Uhlandstraße","Kurfürstendamm","Wittenbergplatz","Nollendorfplatz","Kurfürstenstraße","Gleisdreieck","Möckernbrücke","Hallesches Tor","Prinzenstraße","Kottbusser Tor","Görlitzer Bahnhof","Schlesisches Tor","Warschauer Straße"],"U2":["Ruhleben","Olympia-Stadion","Neu-Westend","Theodor-Heuss-Platz","Kaiserdamm","Sophie-Charlotte-Platz","Bismarckstraße","Deutsche Oper","Ernst-Reuter-Platz","Zoologischer Garten","Wittenbergplatz","Nollendorfplatz","Bülowstraße","Gleisdreieck","Mendelssohn-Bartholdy-Park","Potsdamer Platz","Mohrenstraße","Stadtmitte","Hausvogteiplatz","Spittelmarkt","Märkisches Museum","Klosterstraße","Alexanderplatz","Rosa-Luxemburg-Platz","Senefelderplatz","Eberswalder Straße","Schönhauser Allee","Vinetastraße","Pankow"],"U3":["Krumme Lanke","Onkel Toms Hütte","Oskar-Helene-Heim","Freie Universität (Thielplatz)","Dahlem-Dorf","Podbielskiallee","Breitenbachplatz","Rüdesheimer Platz","Heidelberger Platz","Fehrbelliner Platz","Hohenzollernplatz","Spichernstraße","Augsburger Straße","Wittenbergplatz","Nollendorfplatz","Kurfürstenstraße","Gleisdreieck","Möckernbrücke","Hallesches Tor","Prinzenstraße","Kottbusser Tor","Görlitzer Bahnhof","Schlesisches Tor","Warschauer Straße"],"U4":["Nollendorfplatz","Viktoria-Luise-Platz","Bayerischer Platz","Rathaus Schöneberg","Innsbrucker Platz"],"U5":["Hauptbahnhof","Bundestag","Brandenburger Tor","Unter den Linden","Museumsinsel","Rotes Rathaus","Alexanderplatz","Schillingstraße","Strausberger Platz","Weberwiese","Frankfurter Tor","Samariterstraße","Frankfurter Allee","Magdalenenstraße","Lichtenberg","Friedrichsfelde","Tierpark","Biesdorf-Süd","Elsterwerdaer Platz","Wuhletal","Kaulsdorf-Nord","Kienberg (Gärten der Welt)","Cottbusser Platz","Hellersdorf","Louis-Lewin-Straße","Hönow"],"U6":["Alt-Tegel","Borsigwerke","Holzhauser Straße","Otisstraße","Scharnweberstraße","Kurt-Schumacher-Platz","Afrikanische Straße","Rehberge","Seestraße","Leopoldplatz","Wedding","Reinickendorfer Straße","Schwartzkopffstraße","Naturkundemuseum","Oranienburger Tor","Friedrichstraße","Unter den Linden","Stadtmitte","Kochstraße/Checkpoint Charlie","Hallesches Tor","Mehringdamm","Platz der Luftbrücke","Paradestraße","Tempelhof","Alt-Tempelhof","Kaiserin-Augusta-Straße","Ullsteinstraße","Westphalweg","Alt-Mariendorf"],"U7":["Rathaus Spandau","Altstadt Spandau","Zitadelle","Haselhorst","Paulsternstraße","Rohrdamm","Siemensdamm","Halemweg","Jakob-Kaiser-Platz","Jungfernheide","Mierendorffplatz","Richard-Wagner-Platz","Bismarckstraße","Wilmersdorfer Straße","Adenauerplatz","Konstanzer Straße","Fehrbelliner Platz","Blissestraße","Berliner Straße","Bayerischer Platz","Eisenacher Straße","Kleistpark","Yorckstraße","Möckernbrücke","Mehringdamm","Gneisenaustraße","Südstern","Hermannplatz","Rathaus Neukölln","Karl-Marx-Straße","Neukölln","Grenzallee","Blaschkoallee","Parchimer Allee","Britz-Süd","Johannisthaler Chaussee","Lipschitzallee","Wutzkyallee","Zwickauer Damm","Rudow"],"U8":["Wittenau","Rathaus Reinickendorf","Karl-Bonhoeffer-Nervenklinik","Lindauer Allee","Paracelsus-Bad","Residenzstraße","Franz-Neumann-Platz","Osloer Straße","Pankstraße","Gesundbrunnen","Voltastraße","Bernauer Straße","Rosenthaler Platz","Weinmeisterstraße","Alexanderplatz","Jannowitzbrücke","Heinrich-Heine-Straße","Moritzplatz","Kottbusser Tor","Schönleinstraße","Hermannplatz","Boddinstraße","Leinestraße","Hermannstraße"],"U9":["Osloer Straße","Nauener Platz","Leopoldplatz","Amrumer Straße","Westhafen","Birkenstraße","Turmstraße","Hansaplatz","Zoologischer Garten","Kurfürstendamm","Spichernstraße","Güntzelstraße","Berliner Straße","Bundesplatz","Friedrich-Wilhelm-Platz","Walther-Schreiber-Platz","Schloßstraße","Rathaus Steglitz"]},C:{U1:'#7DAD4C',U2:'#DA421E',U3:'#16683D',U4:'#F0D722',U5:'#7E5330',U6:'#8C6DAB',U7:'#528DBA',U8:'#224F86',U9:'#F3791D'},pre:''},
+ s:{name:'S-Bahn',L:{"S1":["Frohnau","Hermsdorf","Waidmannslust","Wittenau","Wilhelmsruh","Schönholz","Wollankstraße","Bornholmer Straße","Gesundbrunnen","Humboldthain","Nordbahnhof","Oranienburger Straße","Friedrichstraße","Brandenburger Tor","Potsdamer Platz","Anhalter Bahnhof","Yorckstraße (Großgörschenstraße)","Julius-Leber-Brücke","Schöneberg","Friedenau","Feuerbachstraße","Rathaus Steglitz","Botanischer Garten","Lichterfelde West","Sundgauer Straße","Zehlendorf","Mexikoplatz","Schlachtensee","Nikolassee","Wannsee"],"S2":["Buch","Karow","Blankenburg","Pankow-Heinersdorf","Pankow","Bornholmer Straße","Gesundbrunnen","Humboldthain","Nordbahnhof","Oranienburger Straße","Friedrichstraße","Brandenburger Tor","Potsdamer Platz","Anhalter Bahnhof","Yorckstraße","Südkreuz","Priesterweg","Attilastraße","Marienfelde","Buckower Chaussee","Schichauweg","Lichtenrade"],"S25":["Heiligensee","Schulzendorf","Tegel","Eichborndamm","Karl-Bonhoeffer-Nervenklinik","Alt-Reinickendorf","Schönholz","Wollankstraße","Bornholmer Straße","Gesundbrunnen","Humboldthain","Nordbahnhof","Oranienburger Straße","Friedrichstraße","Brandenburger Tor","Potsdamer Platz","Anhalter Bahnhof","Yorckstraße","Südkreuz","Priesterweg","Südende","Lankwitz","Lichterfelde Ost","Osdorfer Straße","Lichterfelde Süd"],"S3":["Spandau","Stresow","Pichelsberg","Olympiastadion","Heerstraße","Messe Süd","Westkreuz","Charlottenburg","Savignyplatz","Zoologischer Garten","Tiergarten","Bellevue","Hauptbahnhof","Friedrichstraße","Hackescher Markt","Alexanderplatz","Jannowitzbrücke","Ostbahnhof","Warschauer Straße","Ostkreuz","Rummelsburg","Betriebsbahnhof Rummelsburg","Karlshorst","Wuhlheide","Köpenick","Hirschgarten","Friedrichshagen","Rahnsdorf","Wilhelmshagen"],"S41/42":["Westkreuz","Halensee","Hohenzollerndamm","Heidelberger Platz","Bundesplatz","Innsbrucker Platz","Schöneberg","Südkreuz","Tempelhof","Hermannstraße","Neukölln","Sonnenallee","Treptower Park","Ostkreuz","Frankfurter Allee","Storkower Straße","Landsberger Allee","Greifswalder Straße","Prenzlauer Allee","Schönhauser Allee","Gesundbrunnen","Wedding","Westhafen","Beusselstraße","Jungfernheide","Westend","Messe Nord/ICC"],"S45":["Südkreuz","Tempelhof","Hermannstraße","Neukölln","Köllnische Heide","Baumschulenweg","Schöneweide","Johannisthal","Adlershof","Altglienicke","Grünbergallee"],"S46":["Westend","Messe Nord/ICC","Westkreuz","Halensee","Hohenzollerndamm","Heidelberger Platz","Bundesplatz","Innsbrucker Platz","Schöneberg","Südkreuz","Tempelhof","Hermannstraße","Neukölln","Köllnische Heide","Baumschulenweg","Schöneweide","Johannisthal","Adlershof","Grünau"],"S47":["Hermannstraße","Neukölln","Köllnische Heide","Baumschulenweg","Schöneweide","Oberspree","Spindlersfeld"],"S5":["Westkreuz","Charlottenburg","Savignyplatz","Zoologischer Garten","Tiergarten","Bellevue","Hauptbahnhof","Friedrichstraße","Hackescher Markt","Alexanderplatz","Jannowitzbrücke","Ostbahnhof","Warschauer Straße","Ostkreuz","Nöldnerplatz","Lichtenberg","Friedrichsfelde Ost","Biesdorf","Wuhletal","Kaulsdorf","Mahlsdorf"],"S7":["Wannsee","Nikolassee","Grunewald","Westkreuz","Charlottenburg","Savignyplatz","Zoologischer Garten","Tiergarten","Bellevue","Hauptbahnhof","Friedrichstraße","Hackescher Markt","Alexanderplatz","Jannowitzbrücke","Ostbahnhof","Warschauer Straße","Ostkreuz","Nöldnerplatz","Lichtenberg","Friedrichsfelde Ost","Springpfuhl","Poelchaustraße","Marzahn","Raoul-Wallenberg-Straße","Mehrower Allee","Ahrensfelde"],"S75":["Warschauer Straße","Ostkreuz","Nöldnerplatz","Lichtenberg","Friedrichsfelde Ost","Springpfuhl","Gehrenseestraße","Hohenschönhausen","Wartenberg"],"S8":["Blankenburg","Pankow-Heinersdorf","Pankow","Bornholmer Straße","Schönhauser Allee","Prenzlauer Allee","Greifswalder Straße","Landsberger Allee","Storkower Straße","Frankfurter Allee","Ostkreuz","Treptower Park","Plänterwald","Baumschulenweg","Schöneweide","Johannisthal","Adlershof","Grünau"],"S9":["Spandau","Stresow","Pichelsberg","Olympiastadion","Heerstraße","Messe Süd","Westkreuz","Charlottenburg","Savignyplatz","Zoologischer Garten","Tiergarten","Bellevue","Hauptbahnhof","Friedrichstraße","Hackescher Markt","Alexanderplatz","Jannowitzbrücke","Ostbahnhof","Warschauer Straße","Ostkreuz","Treptower Park","Plänterwald","Baumschulenweg","Schöneweide","Johannisthal","Adlershof","Altglienicke","Grünbergallee"]},C:{S1:'#DA6BA2',S2:'#007734',S25:'#007734',S3:'#0066AD','S41/42':'#AD5937',S45:'#CD9C53',S46:'#CD9C53',S47:'#CD9C53',S5:'#EB7405',S7:'#816DA6',S75:'#816DA6',S8:'#66AA22',S9:'#992746'},pre:'s-'}};
+const ink=c=>['#F0D722','#CD9C53'].includes(c)?'#111':'#fff';
+const id=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const k in NET){const N=NET[k];N.ST=[];N.M={};for(const [l,arr] of Object.entries(N.L))for(const n of arr){let s=N.M[n];if(!s){s=N.M[n]={n,id:N.pre+id(n),lines:[]};N.ST.push(s)}s.lines.push(l)}}
+const ALL=NET.u.ST.length+NET.s.ST.length;
+let net='u',V={},filt=null,hide=false,az=false,db=null,P=null,KEY='ubv:local',last=null,ut;
+try{if(location.hash==='#s-bahn')net='s'}catch(e){}
+const $=x=>document.getElementById(x);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=d=>{if(!d)return'';const [y,m,dd]=d.split('-').map(Number);return 'Explored '+new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+function load(){try{V=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){V={}}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}}
+const N=()=>NET[net];
+const badge=l=>{const c=N().C[l];return `<span class="b" style="background:${c};color:${ink(c)}">${l}</span>`};
+function renderLines(){const n=N();
+ $('lines').innerHTML=Object.keys(n.L).map(l=>{const a=n.L[l],d=a.filter(x=>V[n.M[x].id]).length,c=n.C[l];return `<button class="ln" data-l="${l}" aria-pressed="${filt===l}">${badge(l)}<span class="t"><span>${d} / ${a.length}</span><span class="mini"><i style="width:${d/a.length*100}%;background:${c}"></i></span></span></button>`}).join('');
+}
+function renderList(){const n=N();
+ const q=$('q').value.trim().toLowerCase();
+ let arr=filt?n.L[filt].map(x=>n.M[x]):n.ST.slice();
+ if(az)arr.sort((a,b)=>a.n.localeCompare(b.n,'de'));
+ arr=arr.filter(s=>(!q||s.n.toLowerCase().includes(q)||s.id.includes(id(q)))&&!(hide&&V[s.id]));
+ $('list').innerHTML=arr.map(s=>{const v=V[s.id];return `<li class="${v?'done':''}"><label><input type="checkbox" data-id="${s.id}" ${v?'checked':''}><span class="nm">${esc(s.n)}<span class="d">${v?esc(fmt(v.d)):''}</span></span><span class="bs">${s.lines.map(badge).join('')}</span></label></li>`}).join('');
+ $('empty').hidden=arr.length>0;
+}
+function renderTop(){const n=N(),c=n.ST.filter(s=>V[s.id]).length,t=NET.u.ST.concat(NET.s.ST).filter(s=>V[s.id]).length;
+ $('cnt').textContent=c;$('tot').style.width=(c/n.ST.length*100)+'%';$('of').textContent=`of ${n.ST.length} ${n.name} stations explored`;
+ $('all').textContent=`${t} of ${ALL} overall`;$('logo').textContent=net==='u'?'U':'S';$('logo').classList.toggle('s',net==='s');
+ $('tu').setAttribute('aria-selected',net==='u');$('ts').setAttribute('aria-selected',net==='s');}
+function render(){renderTop();renderLines();renderList()}
+function setNet(k){if(net===k)return;net=k;filt=null;try{history.replaceState(null,'',k==='s'?'#s-bahn':'#u-bahn')}catch(e){}render()}
+$('tu').addEventListener('click',()=>setNet('u'));$('ts').addEventListener('click',()=>setNet('s'));
+window.addEventListener('hashchange',()=>setNet(location.hash==='#s-bahn'?'s':'u'));
+const find=sid=>NET.u.ST.concat(NET.s.ST).find(x=>x.id===sid);
+async function setV(sid,on){
+ if(on)V[sid]={d:today()};else delete V[sid];
+ saveLocal();render();
+ if(db){try{on?await db.doc(P+'/'+sid).set({d:V[sid].d}):await db.doc(P+'/'+sid).delete()}catch(e){$('sync').textContent='Could not sync — saved on this device only'}}
+}
+$('list').addEventListener('change',e=>{const c=e.target;if(!c.dataset.id)return;const sid=c.dataset.id,prev=V[sid];setV(sid,c.checked);last={sid,prev};$('ut').textContent=(c.checked?'Ticked ':'Unticked ')+find(sid).n;$('undo').style.display='flex';clearTimeout(ut);ut=setTimeout(()=>$('undo').style.display='none',5000)});
+$('ub').addEventListener('click',async()=>{if(!last)return;const {sid,prev}=last;last=null;$('undo').style.display='none';if(prev){V[sid]=prev;saveLocal();render();if(db)try{await db.doc(P+'/'+sid).set({d:prev.d})}catch(e){}}else setV(sid,false)});
+$('lines').addEventListener('click',e=>{const b=e.target.closest('.ln');if(!b)return;filt=filt===b.dataset.l?null:b.dataset.l;renderLines();renderList()});
+$('q').addEventListener('input',renderList);
+$('hide').addEventListener('click',e=>{hide=!hide;e.currentTarget.setAttribute('aria-pressed',hide);renderList()});
+$('sort').addEventListener('click',e=>{az=!az;e.currentTarget.setAttribute('aria-pressed',az);renderList()});
+load();render();
+const LOC='Your list · saved on this device only';
+const tm=setTimeout(()=>{$('sync').textContent=LOC},10000);
+(async()=>{
+ let d=null,uid=null;
+ try{if(window.claude&&claude.use){const u=await claude.use('user');uid=u?await u.id():null;d=uid?await claude.use('db'):null}}catch(e){}
+ if(!d||!uid){clearTimeout(tm);$('sync').textContent=LOC;return}
+ db=d;P='data/users/'+uid;KEY='ubv:'+uid;load();render();
+ db.collection(P).onSnapshot(snap=>{clearTimeout(tm);
+  const nv={};for(const doc of snap.docs){const x=doc.data();nv[doc.id]={d:x.d}}
+  if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+  V=nv;saveLocal();render();$('sync').textContent='Your personal list · synced to your Claude account';
+ },err=>{clearTimeout(tm);$('sync').textContent=LOC});
+})();
+}
+</script>
+</body></html>

@@ -1,0 +1,987 @@
+{
+  "id": "berlin-ubahn",
+  "version": 1,
+  "title": "Berlin U-Bahn",
+  "description": "All 175 U-Bahn stations on lines U1–U9",
+  "asOf": "2026-12",
+  "notes": [
+    "Group item order follows the line from one terminus to the other.",
+    "U3 extension to Mexikoplatz is under construction (opening planned ~2030), not included yet."
+  ],
+  "groups": [
+    {
+      "id": "u1",
+      "name": "U1",
+      "color": "#7DAD4C",
+      "items": [
+        "uhlandstrasse",
+        "kurfurstendamm",
+        "wittenbergplatz",
+        "nollendorfplatz",
+        "kurfurstenstrasse",
+        "gleisdreieck",
+        "mockernbrucke",
+        "hallesches-tor",
+        "prinzenstrasse",
+        "kottbusser-tor",
+        "gorlitzer-bahnhof",
+        "schlesisches-tor",
+        "warschauer-strasse"
+      ]
+    },
+    {
+      "id": "u2",
+      "name": "U2",
+      "color": "#DA421E",
+      "items": [
+        "ruhleben",
+        "olympia-stadion",
+        "neu-westend",
+        "theodor-heuss-platz",
+        "kaiserdamm",
+        "sophie-charlotte-platz",
+        "bismarckstrasse",
+        "deutsche-oper",
+        "ernst-reuter-platz",
+        "zoologischer-garten",
+        "wittenbergplatz",
+        "nollendorfplatz",
+        "bulowstrasse",
+        "gleisdreieck",
+        "mendelssohn-bartholdy-park",
+        "potsdamer-platz",
+        "mohrenstrasse",
+        "stadtmitte",
+        "hausvogteiplatz",
+        "spittelmarkt",
+        "markisches-museum",
+        "klosterstrasse",
+        "alexanderplatz",
+        "rosa-luxemburg-platz",
+        "senefelderplatz",
+        "eberswalder-strasse",
+        "schonhauser-allee",
+        "vinetastrasse",
+        "pankow"
+      ]
+    },
+    {
+      "id": "u3",
+      "name": "U3",
+      "color": "#16683D",
+      "items": [
+        "krumme-lanke",
+        "onkel-toms-hutte",
+        "oskar-helene-heim",
+        "freie-universitat-thielplatz",
+        "dahlem-dorf",
+        "podbielskiallee",
+        "breitenbachplatz",
+        "rudesheimer-platz",
+        "heidelberger-platz",
+        "fehrbelliner-platz",
+        "hohenzollernplatz",
+        "spichernstrasse",
+        "augsburger-strasse",
+        "wittenbergplatz",
+        "nollendorfplatz",
+        "kurfurstenstrasse",
+        "gleisdreieck",
+        "mockernbrucke",
+        "hallesches-tor",
+        "prinzenstrasse",
+        "kottbusser-tor",
+        "gorlitzer-bahnhof",
+        "schlesisches-tor",
+        "warschauer-strasse"
+      ]
+    },
+    {
+      "id": "u4",
+      "name": "U4",
+      "color": "#F0D722",
+      "textColor": "#111111",
+      "items": [
+        "nollendorfplatz",
+        "viktoria-luise-platz",
+        "bayerischer-platz",
+        "rathaus-schoneberg",
+        "innsbrucker-platz"
+      ]
+    },
+    {
+      "id": "u5",
+      "name": "U5",
+      "color": "#7E5330",
+      "items": [
+        "hauptbahnhof",
+        "bundestag",
+        "brandenburger-tor",
+        "unter-den-linden",
+        "museumsinsel",
+        "rotes-rathaus",
+        "alexanderplatz",
+        "schillingstrasse",
+        "strausberger-platz",
+        "weberwiese",
+        "frankfurter-tor",
+        "samariterstrasse",
+        "frankfurter-allee",
+        "magdalenenstrasse",
+        "lichtenberg",
+        "friedrichsfelde",
+        "tierpark",
+        "biesdorf-sud",
+        "elsterwerdaer-platz",
+        "wuhletal",
+        "kaulsdorf-nord",
+        "kienberg-garten-der-welt",
+        "cottbusser-platz",
+        "hellersdorf",
+        "louis-lewin-strasse",
+        "honow"
+      ]
+    },
+    {
+      "id": "u6",
+      "name": "U6",
+      "color": "#8C6DAB",
+      "items": [
+        "alt-tegel",
+        "borsigwerke",
+        "holzhauser-strasse",
+        "otisstrasse",
+        "scharnweberstrasse",
+        "kurt-schumacher-platz",
+        "afrikanische-strasse",
+        "rehberge",
+        "seestrasse",
+        "leopoldplatz",
+        "wedding",
+        "reinickendorfer-strasse",
+        "schwartzkopffstrasse",
+        "naturkundemuseum",
+        "oranienburger-tor",
+        "friedrichstrasse",
+        "unter-den-linden",
+        "stadtmitte",
+        "kochstrasse-checkpoint-charlie",
+        "hallesches-tor",
+        "mehringdamm",
+        "platz-der-luftbrucke",
+        "paradestrasse",
+        "tempelhof",
+        "alt-tempelhof",
+        "kaiserin-augusta-strasse",
+        "ullsteinstrasse",
+        "westphalweg",
+        "alt-mariendorf"
+      ]
+    },
+    {
+      "id": "u7",
+      "name": "U7",
+      "color": "#528DBA",
+      "items": [
+        "rathaus-spandau",
+        "altstadt-spandau",
+        "zitadelle",
+        "haselhorst",
+        "paulsternstrasse",
+        "rohrdamm",
+        "siemensdamm",
+        "halemweg",
+        "jakob-kaiser-platz",
+        "jungfernheide",
+        "mierendorffplatz",
+        "richard-wagner-platz",
+        "bismarckstrasse",
+        "wilmersdorfer-strasse",
+        "adenauerplatz",
+        "konstanzer-strasse",
+        "fehrbelliner-platz",
+        "blissestrasse",
+        "berliner-strasse",
+        "bayerischer-platz",
+        "eisenacher-strasse",
+        "kleistpark",
+        "yorckstrasse",
+        "mockernbrucke",
+        "mehringdamm",
+        "gneisenaustrasse",
+        "sudstern",
+        "hermannplatz",
+        "rathaus-neukolln",
+        "karl-marx-strasse",
+        "neukolln",
+        "grenzallee",
+        "blaschkoallee",
+        "parchimer-allee",
+        "britz-sud",
+        "johannisthaler-chaussee",
+        "lipschitzallee",
+        "wutzkyallee",
+        "zwickauer-damm",
+        "rudow"
+      ]
+    },
+    {
+      "id": "u8",
+      "name": "U8",
+      "color": "#224F86",
+      "items": [
+        "wittenau",
+        "rathaus-reinickendorf",
+        "karl-bonhoeffer-nervenklinik",
+        "lindauer-allee",
+        "paracelsus-bad",
+        "residenzstrasse",
+        "franz-neumann-platz",
+        "osloer-strasse",
+        "pankstrasse",
+        "gesundbrunnen",
+        "voltastrasse",
+        "bernauer-strasse",
+        "rosenthaler-platz",
+        "weinmeisterstrasse",
+        "alexanderplatz",
+        "jannowitzbrucke",
+        "heinrich-heine-strasse",
+        "moritzplatz",
+        "kottbusser-tor",
+        "schonleinstrasse",
+        "hermannplatz",
+        "boddinstrasse",
+        "leinestrasse",
+        "hermannstrasse"
+      ]
+    },
+    {
+      "id": "u9",
+      "name": "U9",
+      "color": "#F3791D",
+      "items": [
+        "osloer-strasse",
+        "nauener-platz",
+        "leopoldplatz",
+        "amrumer-strasse",
+        "westhafen",
+        "birkenstrasse",
+        "turmstrasse",
+        "hansaplatz",
+        "zoologischer-garten",
+        "kurfurstendamm",
+        "spichernstrasse",
+        "guntzelstrasse",
+        "berliner-strasse",
+        "bundesplatz",
+        "friedrich-wilhelm-platz",
+        "walther-schreiber-platz",
+        "schlossstrasse",
+        "rathaus-steglitz"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "uhlandstrasse",
+      "name": "Uhlandstraße"
+    },
+    {
+      "id": "kurfurstendamm",
+      "name": "Kurfürstendamm"
+    },
+    {
+      "id": "wittenbergplatz",
+      "name": "Wittenbergplatz"
+    },
+    {
+      "id": "nollendorfplatz",
+      "name": "Nollendorfplatz"
+    },
+    {
+      "id": "kurfurstenstrasse",
+      "name": "Kurfürstenstraße"
+    },
+    {
+      "id": "gleisdreieck",
+      "name": "Gleisdreieck"
+    },
+    {
+      "id": "mockernbrucke",
+      "name": "Möckernbrücke"
+    },
+    {
+      "id": "hallesches-tor",
+      "name": "Hallesches Tor"
+    },
+    {
+      "id": "prinzenstrasse",
+      "name": "Prinzenstraße"
+    },
+    {
+      "id": "kottbusser-tor",
+      "name": "Kottbusser Tor"
+    },
+    {
+      "id": "gorlitzer-bahnhof",
+      "name": "Görlitzer Bahnhof"
+    },
+    {
+      "id": "schlesisches-tor",
+      "name": "Schlesisches Tor"
+    },
+    {
+      "id": "warschauer-strasse",
+      "name": "Warschauer Straße"
+    },
+    {
+      "id": "ruhleben",
+      "name": "Ruhleben"
+    },
+    {
+      "id": "olympia-stadion",
+      "name": "Olympia-Stadion"
+    },
+    {
+      "id": "neu-westend",
+      "name": "Neu-Westend"
+    },
+    {
+      "id": "theodor-heuss-platz",
+      "name": "Theodor-Heuss-Platz"
+    },
+    {
+      "id": "kaiserdamm",
+      "name": "Kaiserdamm"
+    },
+    {
+      "id": "sophie-charlotte-platz",
+      "name": "Sophie-Charlotte-Platz"
+    },
+    {
+      "id": "bismarckstrasse",
+      "name": "Bismarckstraße"
+    },
+    {
+      "id": "deutsche-oper",
+      "name": "Deutsche Oper"
+    },
+    {
+      "id": "ernst-reuter-platz",
+      "name": "Ernst-Reuter-Platz"
+    },
+    {
+      "id": "zoologischer-garten",
+      "name": "Zoologischer Garten"
+    },
+    {
+      "id": "bulowstrasse",
+      "name": "Bülowstraße"
+    },
+    {
+      "id": "mendelssohn-bartholdy-park",
+      "name": "Mendelssohn-Bartholdy-Park"
+    },
+    {
+      "id": "potsdamer-platz",
+      "name": "Potsdamer Platz"
+    },
+    {
+      "id": "mohrenstrasse",
+      "name": "Mohrenstraße"
+    },
+    {
+      "id": "stadtmitte",
+      "name": "Stadtmitte"
+    },
+    {
+      "id": "hausvogteiplatz",
+      "name": "Hausvogteiplatz"
+    },
+    {
+      "id": "spittelmarkt",
+      "name": "Spittelmarkt"
+    },
+    {
+      "id": "markisches-museum",
+      "name": "Märkisches Museum"
+    },
+    {
+      "id": "klosterstrasse",
+      "name": "Klosterstraße"
+    },
+    {
+      "id": "alexanderplatz",
+      "name": "Alexanderplatz"
+    },
+    {
+      "id": "rosa-luxemburg-platz",
+      "name": "Rosa-Luxemburg-Platz"
+    },
+    {
+      "id": "senefelderplatz",
+      "name": "Senefelderplatz"
+    },
+    {
+      "id": "eberswalder-strasse",
+      "name": "Eberswalder Straße"
+    },
+    {
+      "id": "schonhauser-allee",
+      "name": "Schönhauser Allee"
+    },
+    {
+      "id": "vinetastrasse",
+      "name": "Vinetastraße"
+    },
+    {
+      "id": "pankow",
+      "name": "Pankow"
+    },
+    {
+      "id": "krumme-lanke",
+      "name": "Krumme Lanke"
+    },
+    {
+      "id": "onkel-toms-hutte",
+      "name": "Onkel Toms Hütte"
+    },
+    {
+      "id": "oskar-helene-heim",
+      "name": "Oskar-Helene-Heim"
+    },
+    {
+      "id": "freie-universitat-thielplatz",
+      "name": "Freie Universität (Thielplatz)"
+    },
+    {
+      "id": "dahlem-dorf",
+      "name": "Dahlem-Dorf"
+    },
+    {
+      "id": "podbielskiallee",
+      "name": "Podbielskiallee"
+    },
+    {
+      "id": "breitenbachplatz",
+      "name": "Breitenbachplatz"
+    },
+    {
+      "id": "rudesheimer-platz",
+      "name": "Rüdesheimer Platz"
+    },
+    {
+      "id": "heidelberger-platz",
+      "name": "Heidelberger Platz"
+    },
+    {
+      "id": "fehrbelliner-platz",
+      "name": "Fehrbelliner Platz"
+    },
+    {
+      "id": "hohenzollernplatz",
+      "name": "Hohenzollernplatz"
+    },
+    {
+      "id": "spichernstrasse",
+      "name": "Spichernstraße"
+    },
+    {
+      "id": "augsburger-strasse",
+      "name": "Augsburger Straße"
+    },
+    {
+      "id": "viktoria-luise-platz",
+      "name": "Viktoria-Luise-Platz"
+    },
+    {
+      "id": "bayerischer-platz",
+      "name": "Bayerischer Platz"
+    },
+    {
+      "id": "rathaus-schoneberg",
+      "name": "Rathaus Schöneberg"
+    },
+    {
+      "id": "innsbrucker-platz",
+      "name": "Innsbrucker Platz"
+    },
+    {
+      "id": "hauptbahnhof",
+      "name": "Hauptbahnhof"
+    },
+    {
+      "id": "bundestag",
+      "name": "Bundestag"
+    },
+    {
+      "id": "brandenburger-tor",
+      "name": "Brandenburger Tor"
+    },
+    {
+      "id": "unter-den-linden",
+      "name": "Unter den Linden"
+    },
+    {
+      "id": "museumsinsel",
+      "name": "Museumsinsel"
+    },
+    {
+      "id": "rotes-rathaus",
+      "name": "Rotes Rathaus"
+    },
+    {
+      "id": "schillingstrasse",
+      "name": "Schillingstraße"
+    },
+    {
+      "id": "strausberger-platz",
+      "name": "Strausberger Platz"
+    },
+    {
+      "id": "weberwiese",
+      "name": "Weberwiese"
+    },
+    {
+      "id": "frankfurter-tor",
+      "name": "Frankfurter Tor"
+    },
+    {
+      "id": "samariterstrasse",
+      "name": "Samariterstraße"
+    },
+    {
+      "id": "frankfurter-allee",
+      "name": "Frankfurter Allee"
+    },
+    {
+      "id": "magdalenenstrasse",
+      "name": "Magdalenenstraße"
+    },
+    {
+      "id": "lichtenberg",
+      "name": "Lichtenberg"
+    },
+    {
+      "id": "friedrichsfelde",
+      "name": "Friedrichsfelde"
+    },
+    {
+      "id": "tierpark",
+      "name": "Tierpark"
+    },
+    {
+      "id": "biesdorf-sud",
+      "name": "Biesdorf-Süd"
+    },
+    {
+      "id": "elsterwerdaer-platz",
+      "name": "Elsterwerdaer Platz"
+    },
+    {
+      "id": "wuhletal",
+      "name": "Wuhletal"
+    },
+    {
+      "id": "kaulsdorf-nord",
+      "name": "Kaulsdorf-Nord"
+    },
+    {
+      "id": "kienberg-garten-der-welt",
+      "name": "Kienberg (Gärten der Welt)"
+    },
+    {
+      "id": "cottbusser-platz",
+      "name": "Cottbusser Platz"
+    },
+    {
+      "id": "hellersdorf",
+      "name": "Hellersdorf"
+    },
+    {
+      "id": "louis-lewin-strasse",
+      "name": "Louis-Lewin-Straße"
+    },
+    {
+      "id": "honow",
+      "name": "Hönow"
+    },
+    {
+      "id": "alt-tegel",
+      "name": "Alt-Tegel"
+    },
+    {
+      "id": "borsigwerke",
+      "name": "Borsigwerke"
+    },
+    {
+      "id": "holzhauser-strasse",
+      "name": "Holzhauser Straße"
+    },
+    {
+      "id": "otisstrasse",
+      "name": "Otisstraße"
+    },
+    {
+      "id": "scharnweberstrasse",
+      "name": "Scharnweberstraße"
+    },
+    {
+      "id": "kurt-schumacher-platz",
+      "name": "Kurt-Schumacher-Platz"
+    },
+    {
+      "id": "afrikanische-strasse",
+      "name": "Afrikanische Straße"
+    },
+    {
+      "id": "rehberge",
+      "name": "Rehberge"
+    },
+    {
+      "id": "seestrasse",
+      "name": "Seestraße"
+    },
+    {
+      "id": "leopoldplatz",
+      "name": "Leopoldplatz"
+    },
+    {
+      "id": "wedding",
+      "name": "Wedding"
+    },
+    {
+      "id": "reinickendorfer-strasse",
+      "name": "Reinickendorfer Straße"
+    },
+    {
+      "id": "schwartzkopffstrasse",
+      "name": "Schwartzkopffstraße"
+    },
+    {
+      "id": "naturkundemuseum",
+      "name": "Naturkundemuseum"
+    },
+    {
+      "id": "oranienburger-tor",
+      "name": "Oranienburger Tor"
+    },
+    {
+      "id": "friedrichstrasse",
+      "name": "Friedrichstraße"
+    },
+    {
+      "id": "kochstrasse-checkpoint-charlie",
+      "name": "Kochstraße/Checkpoint Charlie"
+    },
+    {
+      "id": "mehringdamm",
+      "name": "Mehringdamm"
+    },
+    {
+      "id": "platz-der-luftbrucke",
+      "name": "Platz der Luftbrücke"
+    },
+    {
+      "id": "paradestrasse",
+      "name": "Paradestraße"
+    },
+    {
+      "id": "tempelhof",
+      "name": "Tempelhof"
+    },
+    {
+      "id": "alt-tempelhof",
+      "name": "Alt-Tempelhof"
+    },
+    {
+      "id": "kaiserin-augusta-strasse",
+      "name": "Kaiserin-Augusta-Straße"
+    },
+    {
+      "id": "ullsteinstrasse",
+      "name": "Ullsteinstraße"
+    },
+    {
+      "id": "westphalweg",
+      "name": "Westphalweg"
+    },
+    {
+      "id": "alt-mariendorf",
+      "name": "Alt-Mariendorf"
+    },
+    {
+      "id": "rathaus-spandau",
+      "name": "Rathaus Spandau"
+    },
+    {
+      "id": "altstadt-spandau",
+      "name": "Altstadt Spandau"
+    },
+    {
+      "id": "zitadelle",
+      "name": "Zitadelle"
+    },
+    {
+      "id": "haselhorst",
+      "name": "Haselhorst"
+    },
+    {
+      "id": "paulsternstrasse",
+      "name": "Paulsternstraße"
+    },
+    {
+      "id": "rohrdamm",
+      "name": "Rohrdamm"
+    },
+    {
+      "id": "siemensdamm",
+      "name": "Siemensdamm"
+    },
+    {
+      "id": "halemweg",
+      "name": "Halemweg"
+    },
+    {
+      "id": "jakob-kaiser-platz",
+      "name": "Jakob-Kaiser-Platz"
+    },
+    {
+      "id": "jungfernheide",
+      "name": "Jungfernheide"
+    },
+    {
+      "id": "mierendorffplatz",
+      "name": "Mierendorffplatz"
+    },
+    {
+      "id": "richard-wagner-platz",
+      "name": "Richard-Wagner-Platz"
+    },
+    {
+      "id": "wilmersdorfer-strasse",
+      "name": "Wilmersdorfer Straße"
+    },
+    {
+      "id": "adenauerplatz",
+      "name": "Adenauerplatz"
+    },
+    {
+      "id": "konstanzer-strasse",
+      "name": "Konstanzer Straße"
+    },
+    {
+      "id": "blissestrasse",
+      "name": "Blissestraße"
+    },
+    {
+      "id": "berliner-strasse",
+      "name": "Berliner Straße"
+    },
+    {
+      "id": "eisenacher-strasse",
+      "name": "Eisenacher Straße"
+    },
+    {
+      "id": "kleistpark",
+      "name": "Kleistpark"
+    },
+    {
+      "id": "yorckstrasse",
+      "name": "Yorckstraße"
+    },
+    {
+      "id": "gneisenaustrasse",
+      "name": "Gneisenaustraße"
+    },
+    {
+      "id": "sudstern",
+      "name": "Südstern"
+    },
+    {
+      "id": "hermannplatz",
+      "name": "Hermannplatz"
+    },
+    {
+      "id": "rathaus-neukolln",
+      "name": "Rathaus Neukölln"
+    },
+    {
+      "id": "karl-marx-strasse",
+      "name": "Karl-Marx-Straße"
+    },
+    {
+      "id": "neukolln",
+      "name": "Neukölln"
+    },
+    {
+      "id": "grenzallee",
+      "name": "Grenzallee"
+    },
+    {
+      "id": "blaschkoallee",
+      "name": "Blaschkoallee"
+    },
+    {
+      "id": "parchimer-allee",
+      "name": "Parchimer Allee"
+    },
+    {
+      "id": "britz-sud",
+      "name": "Britz-Süd"
+    },
+    {
+      "id": "johannisthaler-chaussee",
+      "name": "Johannisthaler Chaussee"
+    },
+    {
+      "id": "lipschitzallee",
+      "name": "Lipschitzallee"
+    },
+    {
+      "id": "wutzkyallee",
+      "name": "Wutzkyallee"
+    },
+    {
+      "id": "zwickauer-damm",
+      "name": "Zwickauer Damm"
+    },
+    {
+      "id": "rudow",
+      "name": "Rudow"
+    },
+    {
+      "id": "wittenau",
+      "name": "Wittenau"
+    },
+    {
+      "id": "rathaus-reinickendorf",
+      "name": "Rathaus Reinickendorf"
+    },
+    {
+      "id": "karl-bonhoeffer-nervenklinik",
+      "name": "Karl-Bonhoeffer-Nervenklinik"
+    },
+    {
+      "id": "lindauer-allee",
+      "name": "Lindauer Allee"
+    },
+    {
+      "id": "paracelsus-bad",
+      "name": "Paracelsus-Bad"
+    },
+    {
+      "id": "residenzstrasse",
+      "name": "Residenzstraße"
+    },
+    {
+      "id": "franz-neumann-platz",
+      "name": "Franz-Neumann-Platz"
+    },
+    {
+      "id": "osloer-strasse",
+      "name": "Osloer Straße"
+    },
+    {
+      "id": "pankstrasse",
+      "name": "Pankstraße"
+    },
+    {
+      "id": "gesundbrunnen",
+      "name": "Gesundbrunnen"
+    },
+    {
+      "id": "voltastrasse",
+      "name": "Voltastraße"
+    },
+    {
+      "id": "bernauer-strasse",
+      "name": "Bernauer Straße"
+    },
+    {
+      "id": "rosenthaler-platz",
+      "name": "Rosenthaler Platz"
+    },
+    {
+      "id": "weinmeisterstrasse",
+      "name": "Weinmeisterstraße"
+    },
+    {
+      "id": "jannowitzbrucke",
+      "name": "Jannowitzbrücke"
+    },
+    {
+      "id": "heinrich-heine-strasse",
+      "name": "Heinrich-Heine-Straße"
+    },
+    {
+      "id": "moritzplatz",
+      "name": "Moritzplatz"
+    },
+    {
+      "id": "schonleinstrasse",
+      "name": "Schönleinstraße"
+    },
+    {
+      "id": "boddinstrasse",
+      "name": "Boddinstraße"
+    },
+    {
+      "id": "leinestrasse",
+      "name": "Leinestraße"
+    },
+    {
+      "id": "hermannstrasse",
+      "name": "Hermannstraße"
+    },
+    {
+      "id": "nauener-platz",
+      "name": "Nauener Platz"
+    },
+    {
+      "id": "amrumer-strasse",
+      "name": "Amrumer Straße"
+    },
+    {
+      "id": "westhafen",
+      "name": "Westhafen"
+    },
+    {
+      "id": "birkenstrasse",
+      "name": "Birkenstraße"
+    },
+    {
+      "id": "turmstrasse",
+      "name": "Turmstraße"
+    },
+    {
+      "id": "hansaplatz",
+      "name": "Hansaplatz"
+    },
+    {
+      "id": "guntzelstrasse",
+      "name": "Güntzelstraße"
+    },
+    {
+      "id": "bundesplatz",
+      "name": "Bundesplatz"
+    },
+    {
+      "id": "friedrich-wilhelm-platz",
+      "name": "Friedrich-Wilhelm-Platz"
+    },
+    {
+      "id": "walther-schreiber-platz",
+      "name": "Walther-Schreiber-Platz"
+    },
+    {
+      "id": "schlossstrasse",
+      "name": "Schloßstraße"
+    },
+    {
+      "id": "rathaus-steglitz",
+      "name": "Rathaus Steglitz"
+    }
+  ]
+}

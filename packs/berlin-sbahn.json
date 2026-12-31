@@ -1,0 +1,911 @@
+{
+  "id": "berlin-sbahn",
+  "version": 1,
+  "title": "Berlin S-Bahn",
+  "description": "The 132 S-Bahn stations within Berlin's city limits",
+  "asOf": "2026-12",
+  "notes": [
+    "Only stations inside Berlin; the 36 stations in Brandenburg are excluded (168 in the whole network).",
+    "Groups are simplified to main lines: S41 and S42 merged as the ring; S85, S26 and short-route variants omitted. Station list is complete, line membership is approximate.",
+    "Station names cross-checked against berlin.kauperts.de/adressen/s-bahnhoefe (Dec 2026).",
+    "Johannisthal is the former Betriebsbahnhof Schöneweide (renamed Dec 2023)."
+  ],
+  "groups": [
+    {
+      "id": "s1",
+      "name": "S1",
+      "color": "#DA6BA2",
+      "items": [
+        "frohnau",
+        "hermsdorf",
+        "waidmannslust",
+        "wittenau",
+        "wilhelmsruh",
+        "schonholz",
+        "wollankstrasse",
+        "bornholmer-strasse",
+        "gesundbrunnen",
+        "humboldthain",
+        "nordbahnhof",
+        "oranienburger-strasse",
+        "friedrichstrasse",
+        "brandenburger-tor",
+        "potsdamer-platz",
+        "anhalter-bahnhof",
+        "yorckstrasse-grossgorschenstrasse",
+        "julius-leber-brucke",
+        "schoneberg",
+        "friedenau",
+        "feuerbachstrasse",
+        "rathaus-steglitz",
+        "botanischer-garten",
+        "lichterfelde-west",
+        "sundgauer-strasse",
+        "zehlendorf",
+        "mexikoplatz",
+        "schlachtensee",
+        "nikolassee",
+        "wannsee"
+      ]
+    },
+    {
+      "id": "s2",
+      "name": "S2",
+      "color": "#007734",
+      "items": [
+        "buch",
+        "karow",
+        "blankenburg",
+        "pankow-heinersdorf",
+        "pankow",
+        "bornholmer-strasse",
+        "gesundbrunnen",
+        "humboldthain",
+        "nordbahnhof",
+        "oranienburger-strasse",
+        "friedrichstrasse",
+        "brandenburger-tor",
+        "potsdamer-platz",
+        "anhalter-bahnhof",
+        "yorckstrasse",
+        "sudkreuz",
+        "priesterweg",
+        "attilastrasse",
+        "marienfelde",
+        "buckower-chaussee",
+        "schichauweg",
+        "lichtenrade"
+      ]
+    },
+    {
+      "id": "s25",
+      "name": "S25",
+      "color": "#007734",
+      "items": [
+        "heiligensee",
+        "schulzendorf",
+        "tegel",
+        "eichborndamm",
+        "karl-bonhoeffer-nervenklinik",
+        "alt-reinickendorf",
+        "schonholz",
+        "wollankstrasse",
+        "bornholmer-strasse",
+        "gesundbrunnen",
+        "humboldthain",
+        "nordbahnhof",
+        "oranienburger-strasse",
+        "friedrichstrasse",
+        "brandenburger-tor",
+        "potsdamer-platz",
+        "anhalter-bahnhof",
+        "yorckstrasse",
+        "sudkreuz",
+        "priesterweg",
+        "sudende",
+        "lankwitz",
+        "lichterfelde-ost",
+        "osdorfer-strasse",
+        "lichterfelde-sud"
+      ]
+    },
+    {
+      "id": "s3",
+      "name": "S3",
+      "color": "#0066AD",
+      "items": [
+        "spandau",
+        "stresow",
+        "pichelsberg",
+        "olympiastadion",
+        "heerstrasse",
+        "messe-sud",
+        "westkreuz",
+        "charlottenburg",
+        "savignyplatz",
+        "zoologischer-garten",
+        "tiergarten",
+        "bellevue",
+        "hauptbahnhof",
+        "friedrichstrasse",
+        "hackescher-markt",
+        "alexanderplatz",
+        "jannowitzbrucke",
+        "ostbahnhof",
+        "warschauer-strasse",
+        "ostkreuz",
+        "rummelsburg",
+        "betriebsbahnhof-rummelsburg",
+        "karlshorst",
+        "wuhlheide",
+        "kopenick",
+        "hirschgarten",
+        "friedrichshagen",
+        "rahnsdorf",
+        "wilhelmshagen"
+      ]
+    },
+    {
+      "id": "s41-42",
+      "name": "S41/S42",
+      "color": "#AD5937",
+      "items": [
+        "westkreuz",
+        "halensee",
+        "hohenzollerndamm",
+        "heidelberger-platz",
+        "bundesplatz",
+        "innsbrucker-platz",
+        "schoneberg",
+        "sudkreuz",
+        "tempelhof",
+        "hermannstrasse",
+        "neukolln",
+        "sonnenallee",
+        "treptower-park",
+        "ostkreuz",
+        "frankfurter-allee",
+        "storkower-strasse",
+        "landsberger-allee",
+        "greifswalder-strasse",
+        "prenzlauer-allee",
+        "schonhauser-allee",
+        "gesundbrunnen",
+        "wedding",
+        "westhafen",
+        "beusselstrasse",
+        "jungfernheide",
+        "westend",
+        "messe-nord-icc"
+      ]
+    },
+    {
+      "id": "s45",
+      "name": "S45",
+      "color": "#CD9C53",
+      "textColor": "#111111",
+      "items": [
+        "sudkreuz",
+        "tempelhof",
+        "hermannstrasse",
+        "neukolln",
+        "kollnische-heide",
+        "baumschulenweg",
+        "schoneweide",
+        "johannisthal",
+        "adlershof",
+        "altglienicke",
+        "grunbergallee"
+      ]
+    },
+    {
+      "id": "s46",
+      "name": "S46",
+      "color": "#CD9C53",
+      "textColor": "#111111",
+      "items": [
+        "westend",
+        "messe-nord-icc",
+        "westkreuz",
+        "halensee",
+        "hohenzollerndamm",
+        "heidelberger-platz",
+        "bundesplatz",
+        "innsbrucker-platz",
+        "schoneberg",
+        "sudkreuz",
+        "tempelhof",
+        "hermannstrasse",
+        "neukolln",
+        "kollnische-heide",
+        "baumschulenweg",
+        "schoneweide",
+        "johannisthal",
+        "adlershof",
+        "grunau"
+      ]
+    },
+    {
+      "id": "s47",
+      "name": "S47",
+      "color": "#CD9C53",
+      "textColor": "#111111",
+      "items": [
+        "hermannstrasse",
+        "neukolln",
+        "kollnische-heide",
+        "baumschulenweg",
+        "schoneweide",
+        "oberspree",
+        "spindlersfeld"
+      ]
+    },
+    {
+      "id": "s5",
+      "name": "S5",
+      "color": "#EB7405",
+      "items": [
+        "westkreuz",
+        "charlottenburg",
+        "savignyplatz",
+        "zoologischer-garten",
+        "tiergarten",
+        "bellevue",
+        "hauptbahnhof",
+        "friedrichstrasse",
+        "hackescher-markt",
+        "alexanderplatz",
+        "jannowitzbrucke",
+        "ostbahnhof",
+        "warschauer-strasse",
+        "ostkreuz",
+        "noldnerplatz",
+        "lichtenberg",
+        "friedrichsfelde-ost",
+        "biesdorf",
+        "wuhletal",
+        "kaulsdorf",
+        "mahlsdorf"
+      ]
+    },
+    {
+      "id": "s7",
+      "name": "S7",
+      "color": "#816DA6",
+      "items": [
+        "wannsee",
+        "nikolassee",
+        "grunewald",
+        "westkreuz",
+        "charlottenburg",
+        "savignyplatz",
+        "zoologischer-garten",
+        "tiergarten",
+        "bellevue",
+        "hauptbahnhof",
+        "friedrichstrasse",
+        "hackescher-markt",
+        "alexanderplatz",
+        "jannowitzbrucke",
+        "ostbahnhof",
+        "warschauer-strasse",
+        "ostkreuz",
+        "noldnerplatz",
+        "lichtenberg",
+        "friedrichsfelde-ost",
+        "springpfuhl",
+        "poelchaustrasse",
+        "marzahn",
+        "raoul-wallenberg-strasse",
+        "mehrower-allee",
+        "ahrensfelde"
+      ]
+    },
+    {
+      "id": "s75",
+      "name": "S75",
+      "color": "#816DA6",
+      "items": [
+        "warschauer-strasse",
+        "ostkreuz",
+        "noldnerplatz",
+        "lichtenberg",
+        "friedrichsfelde-ost",
+        "springpfuhl",
+        "gehrenseestrasse",
+        "hohenschonhausen",
+        "wartenberg"
+      ]
+    },
+    {
+      "id": "s8",
+      "name": "S8",
+      "color": "#66AA22",
+      "items": [
+        "blankenburg",
+        "pankow-heinersdorf",
+        "pankow",
+        "bornholmer-strasse",
+        "schonhauser-allee",
+        "prenzlauer-allee",
+        "greifswalder-strasse",
+        "landsberger-allee",
+        "storkower-strasse",
+        "frankfurter-allee",
+        "ostkreuz",
+        "treptower-park",
+        "planterwald",
+        "baumschulenweg",
+        "schoneweide",
+        "johannisthal",
+        "adlershof",
+        "grunau"
+      ]
+    },
+    {
+      "id": "s9",
+      "name": "S9",
+      "color": "#992746",
+      "items": [
+        "spandau",
+        "stresow",
+        "pichelsberg",
+        "olympiastadion",
+        "heerstrasse",
+        "messe-sud",
+        "westkreuz",
+        "charlottenburg",
+        "savignyplatz",
+        "zoologischer-garten",
+        "tiergarten",
+        "bellevue",
+        "hauptbahnhof",
+        "friedrichstrasse",
+        "hackescher-markt",
+        "alexanderplatz",
+        "jannowitzbrucke",
+        "ostbahnhof",
+        "warschauer-strasse",
+        "ostkreuz",
+        "treptower-park",
+        "planterwald",
+        "baumschulenweg",
+        "schoneweide",
+        "johannisthal",
+        "adlershof",
+        "altglienicke",
+        "grunbergallee"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "frohnau",
+      "name": "Frohnau"
+    },
+    {
+      "id": "hermsdorf",
+      "name": "Hermsdorf"
+    },
+    {
+      "id": "waidmannslust",
+      "name": "Waidmannslust"
+    },
+    {
+      "id": "wittenau",
+      "name": "Wittenau"
+    },
+    {
+      "id": "wilhelmsruh",
+      "name": "Wilhelmsruh"
+    },
+    {
+      "id": "schonholz",
+      "name": "Schönholz"
+    },
+    {
+      "id": "wollankstrasse",
+      "name": "Wollankstraße"
+    },
+    {
+      "id": "bornholmer-strasse",
+      "name": "Bornholmer Straße"
+    },
+    {
+      "id": "gesundbrunnen",
+      "name": "Gesundbrunnen"
+    },
+    {
+      "id": "humboldthain",
+      "name": "Humboldthain"
+    },
+    {
+      "id": "nordbahnhof",
+      "name": "Nordbahnhof"
+    },
+    {
+      "id": "oranienburger-strasse",
+      "name": "Oranienburger Straße"
+    },
+    {
+      "id": "friedrichstrasse",
+      "name": "Friedrichstraße"
+    },
+    {
+      "id": "brandenburger-tor",
+      "name": "Brandenburger Tor"
+    },
+    {
+      "id": "potsdamer-platz",
+      "name": "Potsdamer Platz"
+    },
+    {
+      "id": "anhalter-bahnhof",
+      "name": "Anhalter Bahnhof"
+    },
+    {
+      "id": "yorckstrasse-grossgorschenstrasse",
+      "name": "Yorckstraße (Großgörschenstraße)"
+    },
+    {
+      "id": "julius-leber-brucke",
+      "name": "Julius-Leber-Brücke"
+    },
+    {
+      "id": "schoneberg",
+      "name": "Schöneberg"
+    },
+    {
+      "id": "friedenau",
+      "name": "Friedenau"
+    },
+    {
+      "id": "feuerbachstrasse",
+      "name": "Feuerbachstraße"
+    },
+    {
+      "id": "rathaus-steglitz",
+      "name": "Rathaus Steglitz"
+    },
+    {
+      "id": "botanischer-garten",
+      "name": "Botanischer Garten"
+    },
+    {
+      "id": "lichterfelde-west",
+      "name": "Lichterfelde West"
+    },
+    {
+      "id": "sundgauer-strasse",
+      "name": "Sundgauer Straße"
+    },
+    {
+      "id": "zehlendorf",
+      "name": "Zehlendorf"
+    },
+    {
+      "id": "mexikoplatz",
+      "name": "Mexikoplatz"
+    },
+    {
+      "id": "schlachtensee",
+      "name": "Schlachtensee"
+    },
+    {
+      "id": "nikolassee",
+      "name": "Nikolassee"
+    },
+    {
+      "id": "wannsee",
+      "name": "Wannsee"
+    },
+    {
+      "id": "buch",
+      "name": "Buch"
+    },
+    {
+      "id": "karow",
+      "name": "Karow"
+    },
+    {
+      "id": "blankenburg",
+      "name": "Blankenburg"
+    },
+    {
+      "id": "pankow-heinersdorf",
+      "name": "Pankow-Heinersdorf"
+    },
+    {
+      "id": "pankow",
+      "name": "Pankow"
+    },
+    {
+      "id": "yorckstrasse",
+      "name": "Yorckstraße"
+    },
+    {
+      "id": "sudkreuz",
+      "name": "Südkreuz"
+    },
+    {
+      "id": "priesterweg",
+      "name": "Priesterweg"
+    },
+    {
+      "id": "attilastrasse",
+      "name": "Attilastraße"
+    },
+    {
+      "id": "marienfelde",
+      "name": "Marienfelde"
+    },
+    {
+      "id": "buckower-chaussee",
+      "name": "Buckower Chaussee"
+    },
+    {
+      "id": "schichauweg",
+      "name": "Schichauweg"
+    },
+    {
+      "id": "lichtenrade",
+      "name": "Lichtenrade"
+    },
+    {
+      "id": "heiligensee",
+      "name": "Heiligensee"
+    },
+    {
+      "id": "schulzendorf",
+      "name": "Schulzendorf"
+    },
+    {
+      "id": "tegel",
+      "name": "Tegel"
+    },
+    {
+      "id": "eichborndamm",
+      "name": "Eichborndamm"
+    },
+    {
+      "id": "karl-bonhoeffer-nervenklinik",
+      "name": "Karl-Bonhoeffer-Nervenklinik"
+    },
+    {
+      "id": "alt-reinickendorf",
+      "name": "Alt-Reinickendorf"
+    },
+    {
+      "id": "sudende",
+      "name": "Südende"
+    },
+    {
+      "id": "lankwitz",
+      "name": "Lankwitz"
+    },
+    {
+      "id": "lichterfelde-ost",
+      "name": "Lichterfelde Ost"
+    },
+    {
+      "id": "osdorfer-strasse",
+      "name": "Osdorfer Straße"
+    },
+    {
+      "id": "lichterfelde-sud",
+      "name": "Lichterfelde Süd"
+    },
+    {
+      "id": "spandau",
+      "name": "Spandau"
+    },
+    {
+      "id": "stresow",
+      "name": "Stresow"
+    },
+    {
+      "id": "pichelsberg",
+      "name": "Pichelsberg"
+    },
+    {
+      "id": "olympiastadion",
+      "name": "Olympiastadion"
+    },
+    {
+      "id": "heerstrasse",
+      "name": "Heerstraße"
+    },
+    {
+      "id": "messe-sud",
+      "name": "Messe Süd"
+    },
+    {
+      "id": "westkreuz",
+      "name": "Westkreuz"
+    },
+    {
+      "id": "charlottenburg",
+      "name": "Charlottenburg"
+    },
+    {
+      "id": "savignyplatz",
+      "name": "Savignyplatz"
+    },
+    {
+      "id": "zoologischer-garten",
+      "name": "Zoologischer Garten"
+    },
+    {
+      "id": "tiergarten",
+      "name": "Tiergarten"
+    },
+    {
+      "id": "bellevue",
+      "name": "Bellevue"
+    },
+    {
+      "id": "hauptbahnhof",
+      "name": "Hauptbahnhof"
+    },
+    {
+      "id": "hackescher-markt",
+      "name": "Hackescher Markt"
+    },
+    {
+      "id": "alexanderplatz",
+      "name": "Alexanderplatz"
+    },
+    {
+      "id": "jannowitzbrucke",
+      "name": "Jannowitzbrücke"
+    },
+    {
+      "id": "ostbahnhof",
+      "name": "Ostbahnhof"
+    },
+    {
+      "id": "warschauer-strasse",
+      "name": "Warschauer Straße"
+    },
+    {
+      "id": "ostkreuz",
+      "name": "Ostkreuz"
+    },
+    {
+      "id": "rummelsburg",
+      "name": "Rummelsburg"
+    },
+    {
+      "id": "betriebsbahnhof-rummelsburg",
+      "name": "Betriebsbahnhof Rummelsburg"
+    },
+    {
+      "id": "karlshorst",
+      "name": "Karlshorst"
+    },
+    {
+      "id": "wuhlheide",
+      "name": "Wuhlheide"
+    },
+    {
+      "id": "kopenick",
+      "name": "Köpenick"
+    },
+    {
+      "id": "hirschgarten",
+      "name": "Hirschgarten"
+    },
+    {
+      "id": "friedrichshagen",
+      "name": "Friedrichshagen"
+    },
+    {
+      "id": "rahnsdorf",
+      "name": "Rahnsdorf"
+    },
+    {
+      "id": "wilhelmshagen",
+      "name": "Wilhelmshagen"
+    },
+    {
+      "id": "halensee",
+      "name": "Halensee"
+    },
+    {
+      "id": "hohenzollerndamm",
+      "name": "Hohenzollerndamm"
+    },
+    {
+      "id": "heidelberger-platz",
+      "name": "Heidelberger Platz"
+    },
+    {
+      "id": "bundesplatz",
+      "name": "Bundesplatz"
+    },
+    {
+      "id": "innsbrucker-platz",
+      "name": "Innsbrucker Platz"
+    },
+    {
+      "id": "tempelhof",
+      "name": "Tempelhof"
+    },
+    {
+      "id": "hermannstrasse",
+      "name": "Hermannstraße"
+    },
+    {
+      "id": "neukolln",
+      "name": "Neukölln"
+    },
+    {
+      "id": "sonnenallee",
+      "name": "Sonnenallee"
+    },
+    {
+      "id": "treptower-park",
+      "name": "Treptower Park"
+    },
+    {
+      "id": "frankfurter-allee",
+      "name": "Frankfurter Allee"
+    },
+    {
+      "id": "storkower-strasse",
+      "name": "Storkower Straße"
+    },
+    {
+      "id": "landsberger-allee",
+      "name": "Landsberger Allee"
+    },
+    {
+      "id": "greifswalder-strasse",
+      "name": "Greifswalder Straße"
+    },
+    {
+      "id": "prenzlauer-allee",
+      "name": "Prenzlauer Allee"
+    },
+    {
+      "id": "schonhauser-allee",
+      "name": "Schönhauser Allee"
+    },
+    {
+      "id": "wedding",
+      "name": "Wedding"
+    },
+    {
+      "id": "westhafen",
+      "name": "Westhafen"
+    },
+    {
+      "id": "beusselstrasse",
+      "name": "Beusselstraße"
+    },
+    {
+      "id": "jungfernheide",
+      "name": "Jungfernheide"
+    },
+    {
+      "id": "westend",
+      "name": "Westend"
+    },
+    {
+      "id": "messe-nord-icc",
+      "name": "Messe Nord/ICC"
+    },
+    {
+      "id": "kollnische-heide",
+      "name": "Köllnische Heide"
+    },
+    {
+      "id": "baumschulenweg",
+      "name": "Baumschulenweg"
+    },
+    {
+      "id": "schoneweide",
+      "name": "Schöneweide"
+    },
+    {
+      "id": "johannisthal",
+      "name": "Johannisthal"
+    },
+    {
+      "id": "adlershof",
+      "name": "Adlershof"
+    },
+    {
+      "id": "altglienicke",
+      "name": "Altglienicke"
+    },
+    {
+      "id": "grunbergallee",
+      "name": "Grünbergallee"
+    },
+    {
+      "id": "grunau",
+      "name": "Grünau"
+    },
+    {
+      "id": "oberspree",
+      "name": "Oberspree"
+    },
+    {
+      "id": "spindlersfeld",
+      "name": "Spindlersfeld"
+    },
+    {
+      "id": "noldnerplatz",
+      "name": "Nöldnerplatz"
+    },
+    {
+      "id": "lichtenberg",
+      "name": "Lichtenberg"
+    },
+    {
+      "id": "friedrichsfelde-ost",
+      "name": "Friedrichsfelde Ost"
+    },
+    {
+      "id": "biesdorf",
+      "name": "Biesdorf"
+    },
+    {
+      "id": "wuhletal",
+      "name": "Wuhletal"
+    },
+    {
+      "id": "kaulsdorf",
+      "name": "Kaulsdorf"
+    },
+    {
+      "id": "mahlsdorf",
+      "name": "Mahlsdorf"
+    },
+    {
+      "id": "grunewald",
+      "name": "Grunewald"
+    },
+    {
+      "id": "springpfuhl",
+      "name": "Springpfuhl"
+    },
+    {
+      "id": "poelchaustrasse",
+      "name": "Poelchaustraße"
+    },
+    {
+      "id": "marzahn",
+      "name": "Marzahn"
+    },
+    {
+      "id": "raoul-wallenberg-strasse",
+      "name": "Raoul-Wallenberg-Straße"
+    },
+    {
+      "id": "mehrower-allee",
+      "name": "Mehrower Allee"
+    },
+    {
+      "id": "ahrensfelde",
+      "name": "Ahrensfelde"
+    },
+    {
+      "id": "gehrenseestrasse",
+      "name": "Gehrenseestraße"
+    },
+    {
+      "id": "hohenschonhausen",
+      "name": "Hohenschönhausen"
+    },
+    {
+      "id": "wartenberg",
+      "name": "Wartenberg"
+    },
+    {
+      "id": "planterwald",
+      "name": "Plänterwald"
+    }
+  ]
+}
