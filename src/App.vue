@@ -3,9 +3,6 @@ import { RouterView } from 'vue-router'
 import UndoToast from '@/components/UndoToast.vue'
 import UpdateToast from '@/components/UpdateToast.vue'
 import { formatDay } from '@/format'
-import { useProgressStore } from '@/stores/progress'
-
-void useProgressStore().load()
 
 const commit = __APP_COMMIT__
 const built = formatDay(__BUILD_DATE__.slice(0, 10))

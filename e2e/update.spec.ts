@@ -53,7 +53,8 @@ for (const visit of ['first', 'later']) {
     page,
   }) => {
     const { port } = server.address() as AddressInfo
-    await page.goto(`http://localhost:${port}/#/list/berlin-ubahn`)
+    await page.goto(`http://localhost:${port}`)
+    await page.getByRole('link', { name: 'Berlin U-Bahn' }).click()
     await page.evaluate(() => navigator.serviceWorker.ready)
     // The service worker only controls the page from the second load on.
     // eslint-disable-next-line playwright/no-conditional-in-test

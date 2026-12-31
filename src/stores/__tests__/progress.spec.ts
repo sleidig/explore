@@ -5,15 +5,22 @@ import { packs } from '@/packs'
 import { initSpace, SCHEMA_VERSION, spaceMaps } from '@/sync/space'
 import spaceV1 from '@/sync/__tests__/fixtures/space-v1.json'
 import { useProgressStore } from '../progress'
+import { useSpacesStore } from '../spaces'
 
-const nothingStored = async () => {}
+const newSpace = async (doc: Y.Doc) => {
+  const packIds = packs.map((pack) => pack.id)
+  initSpace(doc, 'Test', packIds, '2020-01-01')
+}
 
 describe('progress store', () => {
-  beforeEach(() => setActivePinia(createPinia()))
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
 
   it('ticks and unticks, keeping packs separate', async () => {
     const store = useProgressStore()
-    await store.load(nothingStored)
+    await store.open('id', newSpace)
 
     // Alexanderplatz exists in both packs with the same item ID.
     store.setDone('berlin-ubahn', 'alexanderplatz', true)
@@ -26,7 +33,7 @@ describe('progress store', () => {
 
   it('leaves retired items out of the count', async () => {
     const store = useProgressStore()
-    await store.load(nothingStored)
+    await store.open('id', newSpace)
     const pack = {
       ...packs[0]!,
       id: 'test',
@@ -42,7 +49,7 @@ describe('progress store', () => {
 
   it('counts groups and all enabled packs', async () => {
     const store = useProgressStore()
-    await store.load(nothingStored)
+    await store.open('id', newSpace)
     const [first, second] = packs
     const [item, other] = first!.items
     store.setDone(first!.id, item!.id, true)
@@ -59,7 +66,7 @@ describe('progress store', () => {
     async function openStore() {
       const store = useProgressStore()
       let doc!: Y.Doc
-      await store.load(async (d) => {
+      await store.open('id', async (d) => {
         doc = d
         initSpace(d, 'Test', [], '2020-01-01')
         spaceMaps(d).progress.set('test/old', { done: true, date: '2020-05-17', by: 'Alex' })
@@ -99,7 +106,7 @@ describe('progress store', () => {
 
   it('opens data saved with schema version 1', async () => {
     const store = useProgressStore()
-    await store.load(async (doc) => Y.applyUpdate(doc, Buffer.from(spaceV1.update, 'base64')))
+    await store.open('id', async (doc) => Y.applyUpdate(doc, Buffer.from(spaceV1.update, 'base64')))
     expect(store.status).toBe('ready')
     expect(store.entry('berlin-ubahn', 'alexanderplatz')).toEqual({
       done: true,
@@ -109,9 +116,90 @@ describe('progress store', () => {
     expect(store.entry('berlin-sbahn', 'wannsee')?.done).toBe(false)
   })
 
+  it('skips malformed data', async () => {
+    const store = useProgressStore()
+    await store.open('id', async (doc) => {
+      await newSpace(doc)
+      spaceMaps(doc).meta.set('name', 42)
+      const progress = doc.getMap<unknown>('progress')
+      progress.set('test/text', 'done')
+      progress.set('test/null', null)
+      progress.set('test/nested', new Y.Map([['done', true]]))
+      progress.set('test/date', { done: true, date: { year: 2026 }, by: '' })
+      progress.set('test/by', { done: true, date: '2026-12-31', by: ['x'] })
+      progress.set('test/long', { done: true, date: '2026-12-31', by: `a\n${'b'.repeat(500)}` })
+      progress.set('__proto__', { done: true, date: '2026-12-31', by: '' })
+    })
+    expect(store.status).toBe('ready')
+    expect(store.name).toBe('Unnamed list')
+    for (const id of ['text', 'null', 'nested', 'date', 'constructor']) {
+      expect(store.entry('test', id), `${id}`).toBeUndefined()
+    }
+    expect(store.entry('test', 'by')?.by).toBe('')
+    expect(store.entry('test', 'long')?.by).toBe(`a ${'b'.repeat(28)}`)
+  })
+
+  it('writes the nickname of this device', async () => {
+    useSpacesStore().setNickname('  Alex ')
+    const store = useProgressStore()
+    await store.open('id', newSpace)
+    store.setDone('test', 'a', true)
+    expect(store.entry('test', 'a')?.by).toBe('Alex')
+  })
+
+  it('never fills an empty document with defaults', async () => {
+    const store = useProgressStore()
+    let doc!: Y.Doc
+    await store.open('id', async (d) => void (doc = d))
+    expect(store.status).toBe('missing')
+    store.setDone('test', 'a', true)
+    expect(Y.encodeStateVector(doc)).toEqual(Y.encodeStateVector(new Y.Doc()))
+  })
+
+  describe('opening another list', () => {
+    it('ends all connections with the previous one', async () => {
+      const store = useProgressStore()
+      let first!: Y.Doc
+      let destroyed = false
+      await store.open('first', async (doc) => {
+        first = doc
+        doc.on('destroy', () => (destroyed = true))
+        await newSpace(doc)
+      })
+      store.setDone('test', 'a', true)
+
+      await store.open('second', newSpace)
+      expect(destroyed).toBe(true)
+      expect(store.entry('test', 'a')).toBeUndefined()
+      expect(store.lastChange).toBeNull()
+
+      store.setDone('test', 'b', true)
+      expect(spaceMaps(first).progress.has('test/b')).toBe(false)
+      spaceMaps(first).progress.set('test/c', { done: true, date: '2026-12-31', by: '' })
+      spaceMaps(first).meta.set('name', 'First')
+      expect(store.entry('test', 'c')).toBeUndefined()
+      expect(store.entry('test', 'b')?.done).toBe(true)
+      expect(store.name).toBe('Test')
+    })
+
+    it('ignores a previous one that finishes loading later', async () => {
+      const store = useProgressStore()
+      let answer = () => {}
+      const slow = store.open('first', async () => {
+        await new Promise<void>((resolve) => (answer = resolve))
+        throw new Error('blocked')
+      })
+      await store.open('second', newSpace)
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      answer()
+      await slow
+      expect(store.status).toBe('ready')
+    })
+  })
+
   it('does not edit data saved by a newer app version', async () => {
     const store = useProgressStore()
-    await store.load(async (doc) => {
+    await store.open('id', async (doc) => {
       initSpace(doc, 'Future', [], '2030-01-01')
       spaceMaps(doc).meta.set('schemaVersion', SCHEMA_VERSION + 1)
     })
@@ -123,18 +211,8 @@ describe('progress store', () => {
   it('reports blocked storage', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const store = useProgressStore()
-    await store.load(() => Promise.reject(new Error('blocked')))
+    await store.open('id', () => Promise.reject(new Error('blocked')))
     expect(store.status).toBe('storage-error')
-  })
-  it('reports data it cannot read', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    const store = useProgressStore()
-    await store.load(async (doc) => {
-      doc.getMap('packs').observe(() => {
-        throw new Error('unexpected')
-      })
-    })
-    expect(store.status).toBe('load-error')
   })
 
   it('says so when storage does not answer, and still opens if it does later', async () => {
@@ -142,7 +220,10 @@ describe('progress store', () => {
     try {
       const store = useProgressStore()
       let answer = () => {}
-      const loading = store.load(() => new Promise((resolve) => (answer = resolve)))
+      const loading = store.open('id', async (doc) => {
+        await new Promise<void>((resolve) => (answer = resolve))
+        await newSpace(doc)
+      })
       expect(store.status).toBe('loading')
       vi.advanceTimersByTime(10_000)
       expect(store.status).toBe('slow')
@@ -158,7 +239,8 @@ describe('progress store', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const store = useProgressStore()
     let closed = false
-    await store.load(async (doc) => {
+    await store.open('id', async (doc) => {
+      await newSpace(doc)
       doc.on('update', () => {
         if (closed) throw new Error('database closed')
       })

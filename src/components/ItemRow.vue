@@ -24,7 +24,10 @@ const emit = defineEmits<{ toggle: [done: boolean] }>()
       />
       <span class="text">
         <span class="name">{{ item.name }}</span>
-        <small v-if="entry?.done">Explored {{ formatDay(entry.date) }}</small>
+        <small v-if="entry?.done">
+          Explored {{ formatDay(entry.date)
+          }}<template v-if="entry.by"> by {{ entry.by }}</template>
+        </small>
       </span>
       <span v-if="groups" class="badges">
         <GroupBadge v-for="group in groups" :key="group.id" :group="group" />
@@ -64,6 +67,7 @@ input {
   text-decoration: line-through 2px;
 }
 small {
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 13px;
 }

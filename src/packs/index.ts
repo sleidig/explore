@@ -8,3 +8,8 @@ export const packs: Pack[] = Object.values(modules).sort((a, b) => a.title.local
 export function findPack(id: string): Pack | undefined {
   return packs.find((pack) => pack.id === id)
 }
+
+/** The packs with these IDs that this app version knows, in the usual order. */
+export function selectPacks(ids: string[]): Pack[] {
+  return packs.filter((pack) => ids.includes(pack.id))
+}

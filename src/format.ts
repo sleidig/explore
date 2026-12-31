@@ -16,3 +16,15 @@ function format(formatter: Intl.DateTimeFormat, iso: string, fallback: string): 
   const date = new Date(iso)
   return Number.isNaN(date.getTime()) ? fallback : formatter.format(date)
 }
+
+/** Today as a local calendar date, YYYY-MM-DD. */
+export function today(): string {
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+/** 1, "tick" → "1 tick"; 2, "tick" → "2 ticks" */
+export function plural(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`
+}

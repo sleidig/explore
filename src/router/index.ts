@@ -1,24 +1,36 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import { findPack, packs } from '@/packs'
+import { useSpacesStore } from '@/stores/spaces'
 import ListView from '@/views/ListView.vue'
-
-const home = `/list/${packs[0]?.id}`
+import OverviewView from '@/views/OverviewView.vue'
+import StartView from '@/views/StartView.vue'
 
 // Hash routing works on any static host and keeps invite secrets out of server logs.
 const router = createRouter({
   history: createWebHashHistory(),
+  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
   routes: [
     {
-      path: '/list/:packId',
-      name: 'list',
-      component: ListView,
-      props: true,
+      path: '/',
+      name: 'start',
+      component: StartView,
+      beforeEnter: () => {
+        const spaces = useSpacesStore()
+        const spaceId = spaces.lastOpened()
+        if (spaceId) return { name: 'list', params: { spaceId }, replace: true }
+        // Without any list, StartView creates the first one.
+        return spaces.all.length ? { name: 'overview', replace: true } : true
+      },
     },
-    { path: '/:pathMatch(.*)*', redirect: home },
+    { path: '/lists', name: 'overview', component: OverviewView },
+    { path: '/space/:spaceId/:packId?', name: 'list', component: ListView, props: true },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
 
-// Not `beforeEnter`: that doesn't run when only the pack ID changes.
-router.beforeEach((to) => (to.name === 'list' && !findPack(String(to.params.packId)) ? home : true))
+// Not `beforeEnter`: that doesn't run when only the space ID changes.
+router.beforeEach((to) => {
+  if (to.name !== 'list' || useSpacesStore().has(String(to.params.spaceId))) return true
+  return { name: 'overview', replace: true }
+})
 
 export default router

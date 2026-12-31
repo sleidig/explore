@@ -1,62 +1,66 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { packs } from '@/packs'
 import type { Pack } from '@/packs/types'
-import { useProgressStore, type Status } from '@/stores/progress'
+import { statusText } from '@/statusText'
+import { useProgressStore } from '@/stores/progress'
+import OverviewLink from './OverviewLink.vue'
 import ProgressBar from './ProgressBar.vue'
+import SignHeader from './SignHeader.vue'
 
-const props = defineProps<{ pack: Pack }>()
+const props = defineProps<{ pack: Pack | undefined }>()
 const store = useProgressStore()
 
-const count = computed(() => store.count(props.pack))
-
-const statusText: Record<Status, string> = {
-  loading: 'Loading…',
-  slow: 'Still loading. If this takes longer, close other tabs with this app and reopen it.',
-  ready: 'Saved on this device only',
-  'needs-update': 'This list was saved by a newer version. Please update the app.',
-  'storage-error': 'This browser blocks storage, so nothing can be saved.',
-  'load-error': 'Something went wrong while loading your list. Please reopen the app.',
-  'save-error': 'The last change could not be saved. Please reopen the app.',
-}
+const count = computed(() => props.pack && store.count(props.pack))
 </script>
 
 <template>
-  <header>
-    <div class="wrap">
-      <nav aria-label="Lists">
-        <RouterLink v-for="p in packs" :key="p.id" :to="{ name: 'list', params: { packId: p.id } }">
-          {{ p.title }}
-        </RouterLink>
-      </nav>
+  <SignHeader>
+    <div class="top">
+      <OverviewLink />
+      <span class="list-name">{{ store.name }}</span>
+    </div>
+    <nav aria-label="Parts of this list">
+      <RouterLink v-for="p in store.enabledPacks" :key="p.id" :to="{ params: { packId: p.id } }">
+        {{ p.title }}
+      </RouterLink>
+    </nav>
+    <template v-if="pack && count">
       <h1>
         <b>{{ count.done }}</b> of {{ count.total }} explored
       </h1>
       <ProgressBar :value="count.done" :max="count.total" :aria-label="`${pack.title} explored`" />
-      <p>
-        <template v-if="store.enabledPacks.length > 1">
-          {{ store.overall.done }} of {{ store.overall.total }} overall ·
-        </template>
-        {{ statusText[store.status] }}
-      </p>
-    </div>
-  </header>
+    </template>
+    <p>
+      <template v-if="store.enabledPacks.length > 1">
+        {{ store.overall.done }} of {{ store.overall.total }} overall ·
+      </template>
+      {{ statusText[store.status] }}
+    </p>
+  </SignHeader>
 </template>
 
 <style scoped>
-header {
-  --focus: var(--accent);
-  --bar: var(--accent);
-  --track: rgb(255 255 255 / 15%);
-  padding-block: calc(16px + env(safe-area-inset-top)) 16px;
-  background: var(--sign);
-  color: #fff;
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* The link has a large tap area already. */
+  margin-block: -8px 4px;
+}
+.list-name {
+  overflow: hidden;
+  font: 700 19px/1.2 var(--condensed);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 nav {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  /* Avoids a jump when the packs appear. */
+  min-height: 44px;
 }
 nav a {
   display: flex;

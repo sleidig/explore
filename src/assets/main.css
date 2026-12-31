@@ -10,6 +10,7 @@
   --line: light-dark(#e4e8ee, #243041);
   --sign: #0d3b70;
   --accent: #f0d722;
+  --danger: light-dark(#b3261e, #ff9c92);
   --focus: light-dark(var(--sign), var(--accent));
   --condensed: 'Barlow Condensed', Barlow, system-ui, sans-serif;
 }
@@ -38,4 +39,62 @@ input {
   max-width: 1000px;
   margin-inline: auto;
   padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+.page {
+  padding-block: 18px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.error {
+  color: var(--danger);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.btn.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+.field {
+  display: block;
+  margin-block: 16px;
+}
+.field > input,
+.field > textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-block: 4px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  /* Smaller text would make iOS zoom in. */
+  font-size: 16px;
 }

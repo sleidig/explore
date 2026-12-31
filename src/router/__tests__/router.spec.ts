@@ -1,11 +1,41 @@
-import { expect, it } from 'vitest'
+import { beforeEach, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
 import router from '..'
 
-it('falls back to the first list for unknown lists, also when switching from a known one', async () => {
-  await router.push('/list/unknown')
-  expect(router.currentRoute.value.path).toBe('/list/berlin-sbahn')
+const path = () => router.currentRoute.value.fullPath
 
-  await router.push('/list/berlin-ubahn')
-  await router.push('/list/unknown')
-  expect(router.currentRoute.value.path).toBe('/list/berlin-sbahn')
+function store(spaceIds: string[], lastOpened: string | null = null) {
+  const spaces = spaceIds.map((id) => ({ id, name: id }))
+  localStorage.setItem('explore:device', JSON.stringify({ spaces, lastOpened }))
+  setActivePinia(createPinia())
+}
+
+beforeEach(async () => {
+  store([])
+  await router.push('/lists')
+})
+
+it('starts with the last opened list', async () => {
+  store(['a', 'b'], 'b')
+  await router.push('/')
+  expect(path()).toBe('/space/b')
+})
+
+it('starts with the overview if it is unclear which list to open', async () => {
+  store(['a', 'b'], 'deleted')
+  await router.push('/')
+  expect(path()).toBe('/lists')
+})
+
+it('starts by creating a list only if there is none', async () => {
+  await router.push('/unknown')
+  expect(path()).toBe('/')
+})
+
+it('leads to the overview for unknown lists, also when switching from a known one', async () => {
+  store(['a'])
+  await router.push('/space/a/pack')
+  expect(path()).toBe('/space/a/pack')
+  await router.push('/space/unknown/pack')
+  expect(path()).toBe('/lists')
 })

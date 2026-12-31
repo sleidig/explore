@@ -1,25 +1,25 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import * as Y from 'yjs'
-import { packs } from '@/packs'
+import { today } from '@/format'
+import { selectPacks } from '@/packs'
+import { countPack, countPacks } from '@/packs/count'
 import type { Pack, PackItem } from '@/packs/types'
 import { persistLocally } from '@/sync/indexeddb'
 import {
-  initSpace,
   isInitialised,
   needsNewerApp,
   progressKey,
+  readName,
+  readPackIds,
+  readProgress,
   spaceMaps,
   type ProgressEntry,
 } from '@/sync/space'
+import { useSpacesStore } from './spaces'
 
 export type Status =
-  'loading' | 'slow' | 'ready' | 'needs-update' | 'storage-error' | 'load-error' | 'save-error'
-
-export interface Count {
-  done: number
-  total: number
-}
+  'loading' | 'slow' | 'ready' | 'missing' | 'needs-update' | 'storage-error' | 'save-error'
 
 /** The latest tick or untick, with what is needed to undo it. */
 export interface Change {
@@ -29,63 +29,76 @@ export interface Change {
   previous: ProgressEntry | undefined
 }
 
-const SLOW_AFTER_MS = 10_000
+export const SLOW_AFTER_MS = 10_000
 
-function today(): string {
-  const now = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}
-
+/** The open list. At most one is open at a time. */
 export const useProgressStore = defineStore('progress', () => {
+  const spaces = useSpacesStore()
+
   // Deliberately not reactive: Vue must not proxy Yjs types. The refs below mirror the document instead.
-  const doc = new Y.Doc()
-  const { progress, packs: packMap } = spaceMaps(doc)
+  // Every opened space gets a new document, so that nothing can end up in the wrong one.
+  let doc: Y.Doc | null = null
+  let slowTimer: ReturnType<typeof setTimeout> | undefined
 
   const status = ref<Status>('loading')
-  const entries = shallowRef<Record<string, ProgressEntry>>({})
+  const name = ref('')
+  const entries = shallowRef<ReadonlyMap<string, ProgressEntry>>(new Map())
   const enabledPacks = shallowRef<Pack[]>([])
   const lastChange = shallowRef<Change | null>(null)
 
-  progress.observe(() => {
-    entries.value = progress.toJSON()
-  })
-  packMap.observe(() => {
-    enabledPacks.value = packs.filter((pack) => packMap.has(pack.id))
-  })
-
-  async function load(persist: (doc: Y.Doc) => Promise<void> = (d) => persistLocally(d, 'local')) {
+  async function open(spaceId: string, persist: typeof persistLocally = persistLocally) {
+    close()
+    const opened = new Y.Doc()
+    doc = opened
+    mirror(opened)
     // Storage can also hang without an error. Say so, but carry on if it still answers.
-    const slow = setTimeout(() => (status.value = 'slow'), SLOW_AFTER_MS)
-    try {
-      status.value = await open(persist)
-    } catch (error) {
-      console.error('Could not load the saved list', error)
-      status.value = 'load-error'
-    } finally {
-      clearTimeout(slow)
-    }
+    slowTimer = setTimeout(() => (status.value = 'slow'), SLOW_AFTER_MS)
+    const result = await load(opened, () => persist(opened, spaceId))
+    // Another list may have been opened meanwhile.
+    if (doc !== opened) return
+    clearTimeout(slowTimer)
+    status.value = result
   }
 
-  async function open(persist: (doc: Y.Doc) => Promise<void>): Promise<Status> {
+  function close() {
+    clearTimeout(slowTimer)
+    // Also ends saving, and later any other connection that listens to the document.
+    doc?.destroy()
+    doc = null
+    status.value = 'loading'
+    name.value = ''
+    entries.value = new Map()
+    enabledPacks.value = []
+    lastChange.value = null
+  }
+
+  function mirror(source: Y.Doc) {
+    const { meta, packs, progress } = spaceMaps(source)
+    const whileOpen = (update: () => void) => () => {
+      if (doc === source) update()
+    }
+    meta.observe(whileOpen(() => (name.value = readName(source))))
+    packs.observe(whileOpen(() => (enabledPacks.value = selectPacks(readPackIds(source)))))
+    progress.observe(whileOpen(() => (entries.value = readProgress(source))))
+  }
+
+  async function load(source: Y.Doc, persist: () => Promise<void>): Promise<Status> {
     try {
-      await persist(doc)
+      await persist()
     } catch (error) {
       console.error('Local storage is not available', error)
       return 'storage-error'
     }
-    if (needsNewerApp(doc)) return 'needs-update'
-    if (!isInitialised(doc)) {
-      const packIds = packs.map((pack) => pack.id)
-      initSpace(doc, 'My list', packIds, today())
-    }
-    return 'ready'
+    // Never fill an empty document with defaults: they could later overwrite the real list.
+    if (!isInitialised(source)) return 'missing'
+    return needsNewerApp(source) ? 'needs-update' : 'ready'
   }
 
   /** Saving starts synchronously and throws if the browser has closed the database meanwhile. */
-  function save(edit: () => void): boolean {
+  function save(edit: (progress: Y.Map<ProgressEntry>) => void): boolean {
+    if (!doc) return false
     try {
-      edit()
+      edit(spaceMaps(doc).progress)
       return true
     } catch (error) {
       console.error('Could not save', error)
@@ -95,14 +108,14 @@ export const useProgressStore = defineStore('progress', () => {
   }
 
   function entry(packId: string, itemId: string): ProgressEntry | undefined {
-    return entries.value[progressKey(packId, itemId)]
+    return entries.value.get(progressKey(packId, itemId))
   }
 
   function setDone(packId: string, itemId: string, done: boolean) {
     if (status.value !== 'ready') return
     const previous = entry(packId, itemId)
-    const value = { done, date: today(), by: '' }
-    const saved = save(() => progress.set(progressKey(packId, itemId), value))
+    const value = { done, date: today(), by: spaces.nickname ?? '' }
+    const saved = save((progress) => progress.set(progressKey(packId, itemId), value))
     lastChange.value = saved ? { packId, itemId, done, previous } : null
   }
 
@@ -111,7 +124,7 @@ export const useProgressStore = defineStore('progress', () => {
     if (status.value !== 'ready' || !lastChange.value) return
     const { packId, itemId, previous } = lastChange.value
     const key = progressKey(packId, itemId)
-    save(() => (previous ? progress.set(key, previous) : progress.delete(key)))
+    save((progress) => (previous ? progress.set(key, previous) : progress.delete(key)))
     forgetLastChange()
   }
 
@@ -119,27 +132,22 @@ export const useProgressStore = defineStore('progress', () => {
     lastChange.value = null
   }
 
-  /** Counts all items of a pack, or only the given ones. Retired items count towards neither number. */
-  function count(pack: Pack, items: PackItem[] = pack.items): Count {
-    const current = items.filter((item) => !item.retired)
-    const done = current.filter((item) => entry(pack.id, item.id)?.done).length
-    return { done, total: current.length }
+  const isExplored = (packId: string, itemId: string) => entry(packId, itemId)?.done ?? false
+
+  function count(pack: Pack, items?: PackItem[]) {
+    return countPack(pack, isExplored, items)
   }
 
-  const overall = computed<Count>(() => {
-    const counts = enabledPacks.value.map((pack) => count(pack))
-    return {
-      done: counts.reduce((sum, { done }) => sum + done, 0),
-      total: counts.reduce((sum, { total }) => sum + total, 0),
-    }
-  })
+  const overall = computed(() => countPacks(enabledPacks.value, isExplored))
 
   return {
     status,
+    name,
     enabledPacks,
     lastChange,
     overall,
-    load,
+    open,
+    close,
     entry,
     setDone,
     undo,

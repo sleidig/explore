@@ -7,7 +7,8 @@ const card = (page: Page, name: RegExp) =>
 const station = (page: Page, name: string) => page.getByRole('checkbox', { name })
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('./#/list/berlin-ubahn')
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Berlin U-Bahn' }).click()
   await expect(names(page)).toHaveCount(175)
 })
 
