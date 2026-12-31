@@ -2,7 +2,7 @@
 
 A small, offline-first app for **exploration checklists**: tick off every U-Bahn station in Berlin, every country of the world, every region of a country — and keep the list together with a friend.
 
-> Status: a deliberately thin first version of the app. It shows the Berlin U- and S-Bahn packs, saves ticks on the device, works offline and can be installed. Not yet for real use: there is no backup, so ticks may be lost. See the [roadmap](#roadmap) for what's missing.
+> Status: the MVP is done and live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn as checklists with search, filters and undo; works offline and can be installed. Not yet for real use: there is no export yet, so ticks may be lost. Next is file/link sync, see the [roadmap](#roadmap).
 >
 > Continuing this work (human or agent)? Read [`AGENTS.md`](AGENTS.md) for decisions, UX learnings and conventions. A working single-file UX prototype is in [`docs/prototype/`](docs/prototype/berlin-checklist.html).
 
@@ -142,12 +142,13 @@ On iPhones, an installed Home Screen app does not share storage with Safari, and
 - Installable **PWA** via `vite-plugin-pwa` for offline use and to keep iOS from evicting storage.
 - Yjs ↔ Vue reactivity: observe the `Y.Map` and mirror it into a `shallowRef`, updating on each Yjs change event. Keep each `Y.Doc` out of Vue's deep reactivity (`markRaw()`, or outside Pinia state).
 - **Hash routing** (`createWebHashHistory`): works on any static host without a 404 fallback and keeps invite secrets out of server logs. All app links use `#/…`.
-- Static hosting only (GitHub Pages or any web server). Browser storage belongs to the web address, so **settle on the final address before real use**: moving later means export and import on every device.
+- Static hosting only (GitHub Pages or any web server). Browser storage belongs to the web address, so changing it later would mean export and import on every device. The address is <https://explore.sleidig.de>.
 
 ```
 src/
   packs/        index.ts            – finds all packs/*.json, lookup by pack ID
-  stores/       progress.ts (Pinia) – loads the local space, ticks, counts
+                filter.ts           – search, group filter, sorting (plain functions)
+  stores/       progress.ts (Pinia) – loads the local space, ticks, undo, counts
                 spaces.ts           – (planned) create/list/delete spaces
   sync/         space.ts            – layout of the Yjs doc, schema version
                 indexeddb.ts        – y-indexeddb provider
@@ -156,7 +157,8 @@ src/
   views/        ListView.vue        – checklist
                 MapView.vue         – (planned) map for packs with coords/geometry (MapLibre)
                 SpacesView.vue      – (planned) space overview, invite/join, nickname, sync status
-  components/   shared UI (UpdateToast.vue)
+  composables/  useListFilter.ts    – filter settings of the list view
+  components/   parts of the list view, toasts
 e2e/            browser tests against the production build
 packs/
   *.json, *.geojson
@@ -178,15 +180,14 @@ npm run check                     # everything CI checks; run before pushing
 ```
 
 - **Checks** (`.github/workflows/ci.yml`): formatting, lint, types, unit tests, build, then browser tests of that build, both at the root of a domain and in a subfolder.
-- **Deployment**: every push to `main` that passes is published to <https://sleidig.github.io/explore/> with GitHub Pages; what goes live is the exact build that was tested. The page footer shows its commit.
+- **Deployment**: every push to `main` that passes is published to <https://explore.sleidig.de> with GitHub Pages (<https://sleidig.github.io/explore/> redirects there); what goes live is the exact build that was tested. The page footer shows its commit.
 - **Updates**: the app looks for a new version when it's opened or brought back to the foreground, and offers a reload. It never reloads by itself.
 - **Pull requests** (for later; for now, work happens on `main`): they run the same checks with read-only permissions and never deploy. A new push cancels the older run. To enforce this, protect `main` and require the `check` job.
 - **After adding pack items**: run `npm run packs:publish-ids` and commit the result. From then on, a test fails if one of these IDs disappears.
 
 ## Roadmap
 
-1. **MVP** — Vue PWA, Berlin U-/S-Bahn packs in one local space, Yjs + IndexedDB. *(≈ 1 weekend)*
-   Still missing: search, line cards as filters, line badges, line order, "Hide explored", undo, and the overall count across packs.
+1. **MVP** — Vue PWA, Berlin U-/S-Bahn packs in one local space, Yjs + IndexedDB, list view with group filters, search, sorting and undo. **Done.**
 2. **File/link sync** — export/import, invites (link, QR, paste), multiple spaces, nicknames.
 3. **More packs + map view** — countries, regions; MapLibre with GeoJSON fill by progress.
 4. **Live sync (optional)** — y-webrtc with shared secret, sync status indicator. Start with a short test between two phones on mobile data.
@@ -197,7 +198,7 @@ npm run check                     # everything CI checks; run before pushing
 - **Live sync may not connect** (signaling availability, no TURN relay) → file/link sync is the dependable channel; live sync is optional and comes last.
 - **No backup until phase 2** → the MVP has no export, so treat its data as test data that can be lost.
 - **iOS invite links open outside the installed app** → join and import from inside the app; test on a real iPhone early in phase 2.
-- **Changing the web address loses local data** → decide the address before real use.
+- **Changing the web address loses local data** → keep <https://explore.sleidig.de>.
 - **Data loss** when browser storage is cleared on all devices → encourage periodic export (e.g. into a Nextcloud-synced folder); consider auto-export reminder.
 - **iOS storage eviction** → install as PWA; request persistent storage (`navigator.storage.persist()`).
 - **Pack updates** → stable IDs + `retired` flag; pack `version` shown in UI.

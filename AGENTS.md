@@ -16,6 +16,7 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | Sync: live **y-webrtc** when both online + **export/import file or link** | Being online at the same time or syncing explicitly is acceptable; no server to run | CouchDB (hosting), Nextcloud Tables API (server-backed, not offline-first, rough API), Nextcloud WebDAV from the browser (CORS/auth issues) |
 | Hosting on **GitHub Pages**, deployed by GitHub Actions from `main` | Static files only, free; publishes exactly the build that passed the tests | Deploying from a branch (built files in git, not tied to the checks) |
 | **Relative base** (`base: './'`) and **hash routing** | One build works in a subfolder and at the root of a domain; needs no 404 fallback; keeps invite secrets out of server logs | Fixed base path (rebuild when the address changes), history routing |
+| The address is **https://explore.sleidig.de** (custom domain on GitHub Pages) | Independent of where the app is hosted; browser storage belongs to the address, so it must stay the same | `sleidig.github.io/explore/` (now redirects) |
 | App updates **ask before reloading** (`registerType: 'prompt'`) | Never interrupts someone who is ticking items | `autoUpdate` (reloads mid-use) |
 | No clock-skew handling, no accounts | Hobby project — don't over-engineer | Hybrid logical clocks, auth |
 | Stable item IDs (slugs, or Wikidata QIDs for new packs) | Progress references IDs; renames must not lose progress | Using display names as keys |
