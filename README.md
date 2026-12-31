@@ -23,12 +23,12 @@ A small, offline-first app for **exploration checklists**: tick off every U-Bahn
 ```mermaid
 flowchart LR
   subgraph Device A
-    UI_A[Angular PWA] --> S_A[Progress store<br/>Yjs doc]
+    UI_A[Vue PWA] --> S_A[Progress store<br/>Yjs doc]
     S_A <--> IDB_A[(IndexedDB<br/>y-indexeddb)]
     P[List packs<br/>static JSON] --> UI_A
   end
   subgraph Device B
-    UI_B[Angular PWA] --> S_B[Progress store<br/>Yjs doc]
+    UI_B[Vue PWA] --> S_B[Progress store<br/>Yjs doc]
     S_B <--> IDB_B[(IndexedDB)]
   end
   S_A <-. live: WebRTC<br/>y-webrtc .-> S_B
@@ -122,23 +122,27 @@ All channels exchange Yjs updates, so they can be mixed freely.
 
 Joining a space: the creator shares an invite (link or QR) containing the space ID, pack ID and room secret, plus the current state. Phone and laptop of the same person are simply two peers.
 
-## App structure (Angular)
+## App structure (Vue 3 + TypeScript)
 
-- Angular (standalone components, signals), installable **PWA** (`@angular/pwa`) for offline use and to keep iOS from evicting storage.
+- **Vue 3** with `<script setup lang="ts">` single-file components, built with **Vite** (scaffold: `npm create vue@latest` with TypeScript, Router, Pinia, Vitest).
+- **Pinia** for app state, **composables** for reusable logic (the Vue counterpart to Angular services).
+- Installable **PWA** via `vite-plugin-pwa` for offline use and to keep iOS from evicting storage.
+- Yjs ↔ Vue reactivity: observe the `Y.Map` and mirror it into a `shallowRef`, updating on each Yjs change event.
 - Static hosting only (GitHub Pages or any web server).
 
 ```
-src/app/
-  packs/        PackService       – load & cache list packs (JSON), lookup by item ID
-  progress/     SpaceService      – create/list/delete spaces; wraps Y.Doc per space
-                ProgressStore     – signals: done set, counts per group, toggle(itemId)
-  sync/         IndexeddbSync     – y-indexeddb provider
-                WebrtcSync        – y-webrtc provider, connect/disconnect, peer count
-                FileSync          – export/import update files, share links, QR
-  features/
-    list/       checklist view: progress, groups as filters, search, hide done, A–Z
-    map/        optional map view for packs with coords/geometry (MapLibre)
-    spaces/     space overview, invite/join, nickname, sync status
+src/
+  packs/        usePacks()          – load & cache list packs (JSON), lookup by item ID
+  stores/       spaces.ts (Pinia)   – create/list/delete spaces; holds a Y.Doc per space
+                progress.ts (Pinia) – reactive done set, counts per group, toggle(itemId)
+  sync/         indexeddb.ts        – y-indexeddb provider
+                webrtc.ts           – y-webrtc provider, connect/disconnect, peer count
+                file.ts             – export/import update files, share links, QR
+  views/
+    ListView.vue    checklist: progress, groups as filters, search, hide done, A–Z
+    MapView.vue     optional map for packs with coords/geometry (MapLibre)
+    SpacesView.vue  space overview, invite/join, nickname, sync status
+  components/   shared UI (progress bar, group chips, item row)
 packs/
   *.json, *.geojson
   scripts/      generators (Wikidata SPARQL, boundaries)
@@ -148,7 +152,7 @@ UI is pack-agnostic: the checklist view only knows `items` and `groups`. Pack-sp
 
 ## Roadmap
 
-1. **MVP** — Angular PWA, Berlin U-/S-Bahn packs, single local space, Yjs + IndexedDB. *(≈ 1 weekend)*
+1. **MVP** — Vue PWA, Berlin U-/S-Bahn packs, single local space, Yjs + IndexedDB. *(≈ 1 weekend)*
 2. **File/link sync** — export/import, invite link, multiple spaces, nicknames.
 3. **Live sync** — y-webrtc with shared secret, sync status indicator.
 4. **More packs + map view** — countries, regions; MapLibre with GeoJSON fill by progress.
