@@ -2,7 +2,7 @@
 
 A small, offline-first app for **exploration checklists**: tick off every U-Bahn station in Berlin, every country of the world, every region of a country — and keep the list together with a friend.
 
-> Status: the MVP is done and live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn as checklists with search, filters and undo; works offline and can be installed. Not yet for real use: there is no export yet, so ticks may be lost. Next is file/link sync, see the [roadmap](#roadmap).
+> Status: live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn as checklists that work offline and can be installed, in several lists that can be shared and synced by file or link. Ticks may still be lost: keep a backup by sharing a list as a file. Next is live sync, see the [roadmap](#roadmap).
 >
 > Continuing this work (human or agent)? Read [`AGENTS.md`](AGENTS.md) for decisions, UX learnings and conventions. A working single-file UX prototype is in [`docs/prototype/`](docs/prototype/berlin-checklist.html).
 
@@ -33,7 +33,7 @@ flowchart LR
     UI_B[Vue PWA] --> S_B[Progress store<br/>Yjs doc]
     S_B <--> IDB_B[(IndexedDB)]
   end
-  S_A <-. live: WebRTC<br/>y-webrtc .-> S_B
+  S_A <-. live (planned): WebRTC<br/>Trystero .-> S_B
   S_A -. export update file / link .-> F[(Messenger, Nextcloud folder, …)]
   F -. import .-> S_B
 ```
@@ -93,7 +93,7 @@ Document layout — **one Yjs doc per shared list** ("space"). A space can conta
 
 ```ts
 // Y.Doc for one space, e.g. "Berlin with Alex"
-meta:     Y.Map  { schemaVersion: 1, spaceId: '<uuid>', name: 'Berlin with Alex', created: '2026-12-31' }
+meta:     Y.Map  { schemaVersion: 1, spaceId: '<uuid>', secret: '<random>', name: 'Berlin with Alex', created: '2026-12-31' }
 packs:    Y.Map<packId, true>                 // enabled packs, e.g. 'berlin-ubahn', 'berlin-sbahn'
 progress: Y.Map<`${packId}/${itemId}`, { done: boolean; date: string; by: string }>
 notes:    Y.Map<`${packId}/${itemId}`, string> // later; separate so that a tick can't overwrite a note
@@ -101,10 +101,13 @@ notes:    Y.Map<`${packId}/${itemId}`, string> // later; separate so that a tick
 
 - Ticking sets the item's `progress` entry; unticking replaces it with `done: false` plus who/when. Only the latest state is kept, not a history.
 - Concurrent edits to the same item: all devices converge on the same value, but it is effectively arbitrary which edit wins, not the later one. Once a device has seen a change, its next edit replaces it as expected.
-- `meta` is written once, when a space is created, never as a default on load; otherwise a joining device could overwrite it.
+- `meta` is written when a space is created (and `name` when renaming), never as a default on load; otherwise a joining device could overwrite it.
+- `secret` is for live sync. It is part of every export, so any file or link is a full invite. Never log it.
 - `schemaVersion` lets an app that is older than the document say "please update" instead of misreading it. Progress for unknown packs or items is kept, just not shown.
 - `by` is a free-text nickname set per device — not an account.
-- A device can hold many spaces (personal list, list shared with a friend, …).
+- Documents also come from other people: malformed entries are skipped and texts are shortened when reading.
+
+A device can hold many spaces (personal list, list shared with a friend, …). Each has its own `Y.Doc` in its own IndexedDB database, `explore:<spaceId>`. `localStorage` holds what only this device needs (`explore:device`): the IDs of its spaces with a copy of their names, the last opened one and the nickname.
 
 Why Yjs over the alternatives:
 
@@ -121,19 +124,19 @@ Why Yjs over the alternatives:
 All channels exchange Yjs updates, so they can be mixed freely.
 
 1. **Local persistence (always on)** — `y-indexeddb`. The app is usable offline at all times.
-2. **Live peer-to-peer (optional)** — `y-webrtc`. Devices join a room derived from the space ID plus a shared secret (encrypts the signaling messages; WebRTC itself is always encrypted). Limits:
-   - It needs a signaling server for devices to find each other. The public defaults can't be relied on (both were unreachable on 2026-12-31), so expect to self-host a tiny one.
+2. **File / link (explicit)** — the whole document as `{ format, formatVersion, schemaVersion, spaceId, name, update }`, where `update` is `Y.encodeStateAsUpdate(doc)`, compressed (deflate) and base64url-encoded:
+   - *File* → via the share sheet or as a download → *Import* on the other device. It is JSON, but named `.txt`: Chrome refuses to share `.json` files.
+   - *Link* → `…/#/join?…` with the same content. 100 ticks take about 2,500 characters, all 307 about 6,000–7,300. Above 4,000 the app recommends the file, as Telegram allows 4,096 per message.
+   - *Import* takes a file, an opened link or a pasted link. It never merges blindly, because a Yjs merge can't be undone and would happily mix two unrelated spaces: check format, versions, size and space ID, load into a temporary doc, show a preview ("Adds 12 explored places"), then merge. The backup is an export.
+   - Importing is idempotent; importing the same file twice does nothing. Each import goes one way, so the app offers to send your version back if you have changes that the import lacked.
+3. **Live peer-to-peer (planned)** — [Trystero](https://github.com/dmotz/trystero): devices find each other through public Nostr relays and connect directly with WebRTC, in a room derived from space ID and secret. It attaches to the `Y.Doc` of the open space (`stores/progress.ts`) and ends when that is destroyed. Limits:
+   - It relies on public relays. (y-webrtc doesn't work without an own server: its public signaling servers are down.)
    - Without a TURN relay, some connections will fail, especially between two phones on mobile data.
    - Both people must have the app open at the same time — acceptable.
-3. **File / link (explicit)** — `Y.encodeStateAsUpdate(doc)`, wrapped as `{ format, schemaVersion, spaceId, update }` and compressed:
-   - *Export file* → drop into a shared Nextcloud folder or send via messenger → *Import* on the other device.
-   - *Share link* → `…/#/join?…` with the same content. Compression matters: 175 ticks are roughly 15,600 characters as plain base64, but about 2,100 compressed.
-   - *Import* never merges blindly, because a Yjs merge can't be undone and would happily mix two unrelated spaces: check format and space ID, load into a temporary doc, show a preview ("adds 12 ticks"), save a snapshot of the current state, then merge.
-   - Importing is idempotent; importing the same file twice does nothing. Each import goes one way, so a full sync needs an export from both sides.
 
-Joining a space: the creator shares an invite (link or QR) containing the space ID and room secret. A link can also carry the current state; the QR code can't, as it would become too dense to scan. Phone and laptop of the same person are simply two peers.
+A QR code can't carry the current state, as it would become too dense to scan; with live sync it only needs space ID and secret. Phone and laptop of the same person are simply two peers.
 
-On iPhones, an installed Home Screen app does not share storage with Safari, and a link tapped in a messenger is expected to open in Safari (to be confirmed on a real device). So the app itself needs **paste invite**, **scan QR** and **import file**; links alone are not enough.
+On iPhones, an installed Home Screen app does not share storage with Safari, and a link tapped in a messenger is expected to open in Safari (to be confirmed on a real device). So the page for joining explains this there and offers to copy the link, to be pasted in the installed app.
 
 ## App structure (Vue 3 + TypeScript)
 
@@ -147,18 +150,22 @@ On iPhones, an installed Home Screen app does not share storage with Safari, and
 ```
 src/
   packs/        index.ts            – finds all packs/*.json, lookup by pack ID
-                filter.ts           – search, group filter, sorting (plain functions)
-  stores/       progress.ts (Pinia) – loads the local space, ticks, undo, counts
-                spaces.ts           – (planned) create/list/delete spaces
-  sync/         space.ts            – layout of the Yjs doc, schema version
-                indexeddb.ts        – y-indexeddb provider
-                file.ts             – (planned) export/import update files, share links, QR
-                webrtc.ts           – (planned) y-webrtc provider, connect/disconnect, peer count
+                filter.ts, count.ts – search, group filter, sorting, counting (plain functions)
+  stores/       spaces.ts (Pinia)   – lists on this device, nickname; create, edit, delete, export, import
+                progress.ts         – the open list: ticks, undo, counts
+  sync/         space.ts            – layout of the Yjs doc, schema version, tolerant reading
+                indexeddb.ts        – y-indexeddb provider, one database per space
+                envelope.ts         – file and link format, checks on import
+                compare.ts          – differences between two states, for previews
+                live.ts             – (planned) Trystero provider, connect/disconnect, peer count
+  router/       /space/:spaceId/:packId, /lists, /join
   views/        ListView.vue        – checklist
+                OverviewView.vue    – all lists, nickname
+                ImportView.vue      – join or merge from a file or link
+                StartView.vue       – creates the first list
                 MapView.vue         – (planned) map for packs with coords/geometry (MapLibre)
-                SpacesView.vue      – (planned) space overview, invite/join, nickname, sync status
   composables/  useListFilter.ts    – filter settings of the list view
-  components/   parts of the list view, toasts
+  components/   parts of the views, dialogs, toasts
 e2e/            browser tests against the production build
 packs/
   *.json, *.geojson
@@ -188,16 +195,16 @@ npm run check                     # everything CI checks; run before pushing
 ## Roadmap
 
 1. **MVP** — Vue PWA, Berlin U-/S-Bahn packs in one local space, Yjs + IndexedDB, list view with group filters, search, sorting and undo. **Done.**
-2. **File/link sync** — export/import, invites (link, QR, paste), multiple spaces, nicknames.
-3. **More packs + map view** — countries, regions; MapLibre with GeoJSON fill by progress.
-4. **Live sync (optional)** — y-webrtc with shared secret, sync status indicator. Start with a short test between two phones on mobile data.
+2. **File/link sync** — several lists, export/import by file and link with preview, nicknames. **Done.**
+3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status indicator. Start with a short test between two phones on mobile data.
+4. **More packs + map view** — countries, regions; MapLibre with GeoJSON fill by progress.
 5. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
 ## Risks & open questions
 
-- **Live sync may not connect** (signaling availability, no TURN relay) → file/link sync is the dependable channel; live sync is optional and comes last.
-- **No backup until phase 2** → the MVP has no export, so treat its data as test data that can be lost.
-- **iOS invite links open outside the installed app** → join and import from inside the app; test on a real iPhone early in phase 2.
+- **Live sync may not connect** (relays unavailable, no TURN relay) → file/link sync stays as the dependable channel.
+- **iOS invite links open outside the installed app** → explained on the join page; still to be tested on a real iPhone.
+- **Two open tabs** don't see each other's changes until reloaded. Nothing is lost, as both save to the same database.
 - **Changing the web address loses local data** → keep <https://explore.sleidig.de>.
 - **Data loss** when browser storage is cleared on all devices → encourage periodic export (e.g. into a Nextcloud-synced folder); consider auto-export reminder.
 - **iOS storage eviction** → install as PWA; request persistent storage (`navigator.storage.persist()`).

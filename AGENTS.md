@@ -13,7 +13,12 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | Lists are data ("list packs", `packs/*.json`), app is generic | Adding a list must not require code | One-off pages per list (fine for 1–2 lists, the prototype did this) |
 | Progress in a **Yjs** doc, persisted with `y-indexeddb` | Offline-first, CRDT merge for free, use an existing package rather than custom sync | Automerge (fine too, more server-leaning), RxDB/PouchDB (need a server), hand-rolled event log / LWW map |
 | **One joint list** per "space", shared by a few people | Owner's explicit aim: "jointly update and maintain the list" | Separate per-person lists (tried in prototype, not what's wanted) |
-| Sync: live **y-webrtc** when both online + **export/import file or link** | Being online at the same time or syncing explicitly is acceptable; no server to run | CouchDB (hosting), Nextcloud Tables API (server-backed, not offline-first, rough API), Nextcloud WebDAV from the browser (CORS/auth issues) |
+| Sync: **export/import file or link**, plus live **Trystero** (next) when both online | Being online at the same time or syncing explicitly is acceptable; no server to run. Trystero signals through public Nostr relays: a spike with 0.27.1 synced two Yjs docs in 0.4 s. File/link stays as the fallback | y-webrtc (its public signaling servers are down), CouchDB (hosting), Nextcloud Tables API (server-backed, not offline-first, rough API), Nextcloud WebDAV from the browser (CORS/auth issues) |
+| Each space has its **own Yjs doc and IndexedDB database**; `localStorage` only has a registry of IDs | Lists can't mix; deleting one is simple | One database for everything |
+| Every export contains the space `secret`, so **any file or link is a full invite** | One concept for backup, sync and invite. The UI says so | Separate invites and backups |
+| **Imports are untrusted**: check, load into a temporary doc, preview, then merge | A Yjs merge can't be undone | Merging directly; a snapshot before each merge (an export is the backup) |
+| Exported files are `.txt`; no `accept` on the file input | Chrome refuses to share `.json`; iOS greys out files it doesn't recognise | `.json` |
+| No migrations while in **alpha**: the storage format may change and ticks may be lost | Owner's call; keeps the code small | Migration code |
 | Hosting on **GitHub Pages**, deployed by GitHub Actions from `main` | Static files only, free; publishes exactly the build that passed the tests | Deploying from a branch (built files in git, not tied to the checks) |
 | **Relative base** (`base: './'`) and **hash routing** | One build works in a subfolder and at the root of a domain; needs no 404 fallback; keeps invite secrets out of server logs | Fixed base path (rebuild when the address changes), history routing |
 | The address is **https://explore.sleidig.de** (custom domain on GitHub Pages) | Independent of where the app is hosted; browser storage belongs to the address, so it must stay the same | `sleidig.github.io/explore/` (now redirects) |
@@ -34,6 +39,7 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - **List controls:** search (diacritic-insensitive: "schonhauser" and "ß"→"ss" match), "Hide explored", "A–Z" vs line order.
 - **Item row:** checkbox, station name in a condensed bold face (Barlow Condensed), line badges for every line serving it (interchanges show several), "Explored 12 Dec 2026" under the name once ticked, ticked rows struck through and muted.
 - **Undo toast** for 5 s after every tick/untick — cheap insurance against mis-taps on a phone.
+- **Overview of lists** behind "‹ All lists"; a first visit still lands directly in a usable list. Rows say "by Alex" if a nickname is set (optional, asked when first sharing or joining).
 - **Sync status line** in the header ("saved on this device only" / "synced") so users know where their data lives.
 - **Badge contrast:** light line colours (U4 yellow, S45–S47 tan) need dark text — packs carry `textColor` for these.
 - Dark mode via `light-dark()` CSS colours; respect `prefers-reduced-motion`.
@@ -44,6 +50,7 @@ See `packs/README.md` for pack format details, sources and how the Berlin packs 
 
 ## Conventions
 
+- Read shared documents only through the tolerant functions in `src/sync/space.ts`: their content may come from others.
 - TypeScript strict mode; Vue SFCs with `<script setup lang="ts">`.
 - Keep pack JSON human-diffable (2-space indent, one item per entry).
 - Never change a published item `id`; retire items with `"retired": true` instead of deleting.
