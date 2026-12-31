@@ -17,6 +17,8 @@
     "check": "run-p format:check lint type-check test:unit build && npm run test:e2e"
   },
   "dependencies": {
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1",

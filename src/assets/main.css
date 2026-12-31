@@ -1,11 +1,17 @@
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #0f1622);
+  --card: light-dark(#f4f6f9, #172131);
   --ink: light-dark(#121a26, #eef2f7);
   --muted: light-dark(#5b6575, #9aa6b8);
   --line: light-dark(#e4e8ee, #243041);
   --sign: #0d3b70;
   --accent: #f0d722;
+  --focus: light-dark(var(--sign), var(--accent));
+  --condensed: 'Barlow Condensed', Barlow, system-ui, sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -15,19 +21,21 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    16px/1.5 system-ui,
+    16px/1.5 Barlow,
+    system-ui,
     sans-serif;
 }
 button,
 input {
   font: inherit;
+  color: inherit;
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .wrap {
   max-width: 1000px;
   margin-inline: auto;
-  padding-inline: 16px;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
 }

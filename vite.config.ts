@@ -25,7 +25,7 @@ export default defineConfig({
     VitePWA({
       // Never reload mid-use: the app asks first (see UpdateToast.vue).
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
         name: 'Explore',
         short_name: 'Explore',
