@@ -1,4 +1,5 @@
 import * as Y from 'yjs'
+import { uuid } from './uuid'
 
 /** Raise only for changes that older app versions would misread. */
 export const SCHEMA_VERSION = 1
@@ -28,7 +29,7 @@ export function initSpace(doc: Y.Doc, name: string, packIds: string[], today: st
   const { meta, packs } = spaceMaps(doc)
   doc.transact(() => {
     meta.set('schemaVersion', SCHEMA_VERSION)
-    meta.set('spaceId', crypto.randomUUID())
+    meta.set('spaceId', uuid())
     meta.set('name', name)
     meta.set('created', today)
     for (const id of packIds) packs.set(id, true)
