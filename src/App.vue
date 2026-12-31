@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import UndoToast from '@/components/UndoToast.vue'
 import UpdateToast from '@/components/UpdateToast.vue'
+import { formatDay } from '@/format'
 import { useProgressStore } from '@/stores/progress'
 
 void useProgressStore().load()
 
 const commit = __APP_COMMIT__
-const built = new Date(__BUILD_DATE__).toLocaleString(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
+const built = formatDay(__BUILD_DATE__.slice(0, 10))
 </script>
 
 <template>
@@ -17,13 +16,26 @@ const built = new Date(__BUILD_DATE__).toLocaleString(undefined, {
   <footer class="wrap">
     Test version: ticks may still be lost. Build {{ commit }}, {{ built }}
   </footer>
-  <UpdateToast />
+  <div class="toasts">
+    <UpdateToast />
+    <UndoToast />
+  </div>
 </template>
 
 <style scoped>
 footer {
-  padding-block: 28px 80px;
+  /* Room for two toasts, so that they never cover the last rows for good. */
+  padding-block: 8px calc(150px + env(safe-area-inset-bottom));
   color: var(--muted);
   font-size: 13px;
+}
+.toasts {
+  position: fixed;
+  z-index: 2;
+  inset-inline: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 400px;
+  margin-inline: auto;
+  pointer-events: none;
 }
 </style>

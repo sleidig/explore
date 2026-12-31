@@ -72,6 +72,12 @@ for (const visit of ['first', 'later']) {
     await expect(reload).toBeVisible()
     await expect(page).toHaveTitle('Explore')
 
+    // Both toasts at once: undo must stay reachable, and so must the update.
+    await page.getByRole('checkbox', { name: 'Uhlandstraße' }).check()
+    const undoBox = (await page.getByRole('button', { name: 'Undo' }).boundingBox())!
+    const reloadBox = (await reload.boundingBox())!
+    expect(reloadBox.y + reloadBox.height).toBeLessThanOrEqual(undoBox.y)
+
     await reload.click()
     await expect(page).toHaveTitle('Explore v2')
     await expect(station).toBeChecked()

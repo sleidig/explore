@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onScopeDispose } from 'vue'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
+import AppToast from './AppToast.vue'
 
 let registration: ServiceWorkerRegistration | undefined
 
@@ -38,35 +39,5 @@ onScopeDispose(() => document.removeEventListener('visibilitychange', checkForUp
 </script>
 
 <template>
-  <div v-if="needRefresh" class="toast" role="status">
-    <span>New version available</span>
-    <button type="button" @click="reload">Reload</button>
-  </div>
+  <AppToast :text="needRefresh ? 'New version available' : null" action="Reload" @action="reload" />
 </template>
-
-<style scoped>
-.toast {
-  position: fixed;
-  inset-inline: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  max-width: 400px;
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--ink);
-  color: var(--bg);
-}
-button {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #111;
-  font-weight: 600;
-}
-</style>

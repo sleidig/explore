@@ -1,6 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
-test('keeps ticks after reloading offline', async ({ page, context }) => {
+/** Fonts in use that have really been loaded, e.g. "Barlow 400". */
+function loadedFonts(page: Page) {
+  return page.evaluate(async () => {
+    await document.fonts.ready
+    const loaded = [...document.fonts].filter((font) => font.status === 'loaded')
+    return loaded.map((font) => `${font.family.replaceAll('"', '')} ${font.weight}`).sort()
+  })
+}
+
+test('keeps ticks and fonts after reloading offline', async ({ page, context }) => {
+  const requested = new Set<string>()
+  page.on('request', (request) => requested.add(new URL(request.url()).origin))
   await page.goto('./')
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.getByRole('link', { name: 'Berlin U-Bahn' }).click()
@@ -10,8 +21,12 @@ test('keeps ticks after reloading offline', async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: '1 of 175 explored' })).toBeVisible()
 
   await context.setOffline(true)
+  // Only what the service worker has stored may be used, not the browser's HTTP cache.
+  await (await context.newCDPSession(page)).send('Network.clearBrowserCache')
   await page.reload()
   await expect(station).toBeChecked()
+  expect(await loadedFonts(page)).toEqual(['Barlow 400', 'Barlow Condensed 700'])
+  expect([...requested]).toEqual([new URL(page.url()).origin])
 
   await page.getByRole('link', { name: 'Berlin S-Bahn' }).click()
   await expect(page.getByRole('heading', { name: '0 of 132 explored' })).toBeVisible()
