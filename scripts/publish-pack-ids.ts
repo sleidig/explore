@@ -1,0 +1,24 @@
+// Records all pack item IDs as published. Only ever adds: a test fails if a published ID disappears.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+const packsDir = new URL('../packs/', import.meta.url)
+const target = new URL('../src/packs/__tests__/published-ids.json', import.meta.url)
+
+function readJson(url: URL) {
+  return JSON.parse(readFileSync(url, 'utf8'))
+}
+
+let published: Record<string, string[]> = {}
+try {
+  published = readJson(target)
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+}
+
+for (const file of readdirSync(packsDir).filter((name) => name.endsWith('.json'))) {
+  const pack: { id: string; items: { id: string }[] } = readJson(new URL(file, packsDir))
+  const ids = new Set([...(published[pack.id] ?? []), ...pack.items.map((item) => item.id)])
+  published[pack.id] = [...ids].sort()
+}
+
+writeFileSync(target, JSON.stringify(published, null, 2) + '\n')
