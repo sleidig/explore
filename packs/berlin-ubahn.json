@@ -1,12 +1,13 @@
 {
   "id": "berlin-ubahn",
-  "version": 1,
+  "version": 2,
   "title": "Berlin U-Bahn",
   "description": "All 175 U-Bahn stations on lines U1–U9",
   "asOf": "2026-12",
   "notes": [
     "Group item order follows the line from one terminus to the other.",
-    "U3 extension to Mexikoplatz is under construction (opening planned ~2030), not included yet."
+    "U3 extension to Mexikoplatz is under construction (opening planned ~2030), not included yet.",
+    "Anton-Wilhelm-Amo-Straße is the former Mohrenstraße (renamed 2025)."
   ],
   "groups": [
     {
@@ -389,7 +390,7 @@
     },
     {
       "id": "mohrenstrasse",
-      "name": "Mohrenstraße"
+      "name": "Anton-Wilhelm-Amo-Straße"
     },
     {
       "id": "stadtmitte",

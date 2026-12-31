@@ -19,6 +19,7 @@ Item IDs are slugs of the station name: lowercase, diacritics stripped, `ß` →
 ### `berlin-ubahn.json` — 175 stations, U1–U9
 - Hand-curated line by line; 175 unique stations matches the official network size.
 - Includes the U5 extension stations (Unter den Linden, Museumsinsel, Rotes Rathaus, opened 2020–21) and current names such as `Freie Universität (Thielplatz)`, `Kienberg (Gärten der Welt)`, `Kochstraße/Checkpoint Charlie`.
+- `Anton-Wilhelm-Amo-Straße` = former Mohrenstraße (renamed 2025). Its ID stays `mohrenstrasse`.
 - Not included: U3 extension Krumme Lanke → Mexikoplatz (under construction, opening planned around 2030).
 
 ### `berlin-sbahn.json` — 132 stations within Berlin

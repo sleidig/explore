@@ -1,12 +1,13 @@
 {
   "id": "berlin-sbahn",
-  "version": 1,
+  "version": 2,
   "title": "Berlin S-Bahn",
   "description": "The 132 S-Bahn stations within Berlin's city limits",
   "asOf": "2026-12",
   "notes": [
     "Only stations inside Berlin; the 36 stations in Brandenburg are excluded (168 in the whole network).",
     "Groups are simplified to main lines: S41 and S42 merged as the ring; S85, S26 and short-route variants omitted. Station list is complete, line membership is approximate.",
+    "S9 bypasses Ostkreuz: its trains run directly between Warschauer Straße and Treptower Park.",
     "Station names cross-checked against berlin.kauperts.de/adressen/s-bahnhoefe (Dec 2026).",
     "Johannisthal is the former Betriebsbahnhof Schöneweide (renamed Dec 2023)."
   ],
@@ -366,7 +367,6 @@
         "jannowitzbrucke",
         "ostbahnhof",
         "warschauer-strasse",
-        "ostkreuz",
         "treptower-park",
         "planterwald",
         "baumschulenweg",
