@@ -2,7 +2,7 @@
 
 A small, offline-first app for **exploration checklists**: tick off every U-Bahn station in Berlin, every country of the world, every region of a country — and keep the list together with a friend.
 
-> Status: architectural concept + first list packs (`packs/berlin-ubahn.json`, `packs/berlin-sbahn.json`). No app code yet.
+> Status: a deliberately thin first version of the app. It shows the Berlin U- and S-Bahn packs, saves ticks on the device, works offline and can be installed. Not yet for real use: there is no backup, so ticks may be lost. See the [roadmap](#roadmap) for what's missing.
 >
 > Continuing this work (human or agent)? Read [`AGENTS.md`](AGENTS.md) for decisions, UX learnings and conventions. A working single-file UX prototype is in [`docs/prototype/`](docs/prototype/berlin-checklist.html).
 
@@ -146,27 +146,47 @@ On iPhones, an installed Home Screen app does not share storage with Safari, and
 
 ```
 src/
-  packs/        usePacks()          – load & cache list packs (JSON), lookup by item ID
-  stores/       spaces.ts (Pinia)   – create/list/delete spaces; holds a Y.Doc (markRaw) per space
-                progress.ts (Pinia) – reactive done set, counts per group, toggle(itemId)
-  sync/         indexeddb.ts        – y-indexeddb provider
-                webrtc.ts           – y-webrtc provider, connect/disconnect, peer count
-                file.ts             – export/import update files, share links, QR
-  views/
-    ListView.vue    checklist: progress, groups as filters, search, hide done, A–Z
-    MapView.vue     optional map for packs with coords/geometry (MapLibre)
-    SpacesView.vue  space overview, invite/join, nickname, sync status
-  components/   shared UI (progress bar, group chips, item row)
+  packs/        index.ts            – finds all packs/*.json, lookup by pack ID
+  stores/       progress.ts (Pinia) – loads the local space, ticks, counts
+                spaces.ts           – (planned) create/list/delete spaces
+  sync/         space.ts            – layout of the Yjs doc, schema version
+                indexeddb.ts        – y-indexeddb provider
+                file.ts             – (planned) export/import update files, share links, QR
+                webrtc.ts           – (planned) y-webrtc provider, connect/disconnect, peer count
+  views/        ListView.vue        – checklist
+                MapView.vue         – (planned) map for packs with coords/geometry (MapLibre)
+                SpacesView.vue      – (planned) space overview, invite/join, nickname, sync status
+  components/   shared UI (UpdateToast.vue)
+e2e/            browser tests against the production build
 packs/
   *.json, *.geojson
-  scripts/      generators (Wikidata SPARQL, boundaries)
+  scripts/      (planned) generators (Wikidata SPARQL, boundaries)
+scripts/        publish-pack-ids.ts – records item IDs as published
 ```
 
 UI is pack-agnostic: the checklist view only knows `items` and `groups`. Pack-specific styling (line colours) comes from the pack data.
 
+## Development
+
+Needs the Node version in `.nvmrc`.
+
+```sh
+npm ci
+npx playwright install chromium   # once, for the browser tests
+npm run dev                       # dev server (without offline support)
+npm run check                     # everything CI checks; run before pushing
+```
+
+- **Checks** (`.github/workflows/ci.yml`): formatting, lint, types, unit tests, build, then browser tests of that build, both at the root of a domain and in a subfolder.
+- **Deployment**: every push to `main` that passes is published to <https://sleidig.github.io/explore/> with GitHub Pages; what goes live is the exact build that was tested. The page footer shows its commit.
+- **Updates**: the app looks for a new version when it's opened or brought back to the foreground, and offers a reload. It never reloads by itself.
+- **Pull requests** (for later; for now, work happens on `main`): they run the same checks with read-only permissions and never deploy. A new push cancels the older run. To enforce this, protect `main` and require the `check` job.
+- **After adding pack items**: run `npm run packs:publish-ids` and commit the result. From then on, a test fails if one of these IDs disappears.
+
 ## Roadmap
 
 1. **MVP** — Vue PWA, Berlin U-/S-Bahn packs in one local space, Yjs + IndexedDB. *(≈ 1 weekend)*
+   Still missing: search, line cards as filters, line badges, line order, "Hide explored", undo, and the overall count across packs.
 2. **File/link sync** — export/import, invites (link, QR, paste), multiple spaces, nicknames.
 3. **More packs + map view** — countries, regions; MapLibre with GeoJSON fill by progress.
 4. **Live sync (optional)** — y-webrtc with shared secret, sync status indicator. Start with a short test between two phones on mobile data.
