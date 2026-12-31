@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #0f1622);
+  --ink: light-dark(#121a26, #eef2f7);
+  --muted: light-dark(#5b6575, #9aa6b8);
+  --line: light-dark(#e4e8ee, #243041);
+  --sign: #0d3b70;
+  --accent: #f0d722;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+button,
+input {
+  font: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.wrap {
+  max-width: 1000px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
