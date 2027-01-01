@@ -16,7 +16,12 @@ const route = useRoute()
 const store = useProgressStore()
 const spaces = useSpacesStore()
 
-useSelectedInView(useTemplateRef('packTabs'), '[aria-current]', () => [props.pack, props.showsMap])
+useSelectedInView(useTemplateRef('packTabs'), '[aria-current]', () => [
+  props.pack,
+  props.showsMap,
+  // After a reload, the address tells the pack before the tabs are there.
+  store.enabledPacks,
+])
 
 const count = computed(() => props.pack && store.count(props.pack))
 const space = computed(() => spaces.find(store.openId ?? ''))

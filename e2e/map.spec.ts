@@ -170,6 +170,32 @@ test('shows places that have only coordinates', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: 'Nowhere' })).toBeVisible()
 })
 
+test('keeps the selected tab in view', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await openMap(page)
+  const stations = link(page, 'Test stations')
+  const areas = link(page, 'Test areas')
+  await expect(stations).not.toBeInViewport({ ratio: 1 })
+  await stations.click()
+  await expect(canvas(page)).toHaveAccessibleName(/^Map of Test stations/)
+  await expect(stations).toBeInViewport({ ratio: 1 })
+
+  await page.reload()
+  await expect(stations).toBeInViewport({ ratio: 1 })
+  await expect(areas).not.toBeInViewport({ ratio: 1 })
+
+  await page.goBack()
+  await expect(canvas(page)).toHaveAccessibleName(/^Map of Test areas/)
+  await expect(areas).toBeInViewport({ ratio: 1 })
+
+  // Only the row may move: someone who has scrolled down to the map stays there.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(areas).not.toBeInViewport()
+  await page.reload()
+  await expect(button(page, 'Zoom in')).toBeVisible()
+  await expect(areas).not.toBeInViewport()
+})
+
 test('goes to the selected group and ignores the rest', async ({ page }) => {
   await openMap(page)
   const right = card(page, /^Right /)
