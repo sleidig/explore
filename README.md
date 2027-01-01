@@ -90,6 +90,7 @@ Rules:
 - An item may belong to several groups (interchange stations).
 - Removed items stay in the pack with `"retired": true` so old progress still resolves. They don't count towards "N of M explored" (neither number), but existing ticks stay visible.
 - Automated tests check every pack: unique IDs, no group references to missing items, no published ID removed, and geometry that matches the items.
+- No pack may have the ID `changes`: its address is taken by the page with recent changes.
 - Small scripts in `packs/scripts/` build the packs from Wikidata and public boundary data, with the output committed. Sources, licences and decisions are in [`packs/README.md`](packs/README.md).
 
 Packs so far: Berlin U-Bahn (175 stations), Berlin S-Bahn (132, within city limits), countries of the world (197), German states (16) and districts (401). A first visit starts with the two Berlin packs.
@@ -104,11 +105,12 @@ Document layout — **one Yjs doc per shared list** ("space"). A space can conta
 // Y.Doc for one space, e.g. "Berlin with Alex"
 meta:     Y.Map  { schemaVersion: 1, spaceId: '<uuid>', secret: '<random>', name: 'Berlin with Alex', created: '2026-12-31' }
 packs:    Y.Map<packId, true>                 // enabled packs, e.g. 'berlin-ubahn', 'berlin-sbahn'
-progress: Y.Map<`${packId}/${itemId}`, { done: boolean; date: string; by: string }>
+progress: Y.Map<`${packId}/${itemId}`, { done: boolean; date: string; time?: string; by: string }>
 notes:    Y.Map<`${packId}/${itemId}`, string> // later; separate so that a tick can't overwrite a note
 ```
 
-- Ticking sets the item's `progress` entry; unticking replaces it with `done: false` plus who/when. Only the latest state is kept, not a history.
+- Ticking sets the item's `progress` entry; unticking replaces it with `done: false` plus who/when. Only the latest state is kept, not a history. So "Recent changes" shows the latest change of each place.
+- `date` and `time` (`HH:MM:SS`) are local to whoever ticked, so they always fit together. Entries of older app versions have no `time`, and older versions ignore it. Malformed times are ignored, and dates in the future are listed last, as they come from a wrong clock.
 - Concurrent edits to the same item: all devices converge on the same value, but it is effectively arbitrary which edit wins, not the later one. Once a device has seen a change, its next edit replaces it as expected.
 - `meta` is written when a space is created (and `name` when renaming), never as a default on load; otherwise a joining device could overwrite it.
 - `secret` is for live sync. It is part of every export and invite, so any of them lets people join. Never log it.
@@ -143,6 +145,7 @@ All channels exchange Yjs updates, so they can be mixed freely.
    - *Invite* → a short link `…/#/join?id=…&name=…&secret=…`, also shown as a QR code. Phone cameras can open it, and so can the scanner on the import page. It has no content: a list joined this way is empty until someone who has it is online too. Until then the app must not write anything into it.
    - *Exchange* (`sync/exchange.ts`) → both sides greet each other (schema version, nickname), send what the other one lacks, and then every change. Changes are passed on, as not all devices may reach each other.
    - *Untrusted data* → every update is tried on a copy first. Updates that are too big, damaged, or change space ID, secret or schema version never reach the list. Devices with different schema versions don't sync.
+   - *Messages* → what others change is announced in the open list ("Alex explored Gleisdreieck", "12 changes from Alex"). Own changes, also from other tabs, and the first content of a list are not: the origin of each Yjs transaction tells them apart, not the nickname.
    - *Phones* → connects anew after sleep and network changes, and disconnects after 5 minutes in the background.
    - *Tabs* of the same browser use the same exchange through a `BroadcastChannel`, also without live sync.
 
@@ -183,8 +186,12 @@ src/
                 exchange.ts         – keeps a document in sync over any transport, checks what arrives
                 tabs.ts, peers.ts   – transports: other tabs, other devices (Trystero, loaded on demand)
                 connection.ts       – connects, reconnects and pauses; status for the header
-  router/       /space/:spaceId/:packId, /lists, /join
-  views/        ListView.vue        – checklist
+  changes.ts    recent changes by day
+  incoming.ts   collects what others change, and the message about it
+  router/       /space/:spaceId/:packId, /space/:spaceId/changes, /lists, /join
+  views/        SpaceView.vue       – keeps a list open and connected while switching between its pages
+                ListView.vue        – checklist
+                ChangesView.vue     – recent changes of a list
                 OverviewView.vue    – all lists, nickname
                 ImportView.vue      – join or merge from a code, file or link
                 StartView.vue       – creates the first list
@@ -192,6 +199,7 @@ src/
   composables/  useListFilter.ts    – filter settings of the list view
   components/   parts of the views, dialogs, toasts
 e2e/            browser tests against the production build
+  people.ts     several people with a shared list
   relay.ts      minimal Nostr relay, so that tests don't need the internet
 packs/
   *.json, *.geojson

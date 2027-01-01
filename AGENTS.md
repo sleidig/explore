@@ -27,6 +27,10 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | **Relative base** (`base: './'`) and **hash routing** | One build works in a subfolder and at the root of a domain; needs no 404 fallback; keeps invite secrets out of server logs | Fixed base path (rebuild when the address changes), history routing |
 | The address is **https://explore.sleidig.de** (custom domain on GitHub Pages) | Independent of where the app is hosted; browser storage belongs to the address, so it must stay the same | `sleidig.github.io/explore/` (now redirects) |
 | App updates **ask before reloading** (`registerType: 'prompt'`) | Never interrupts someone who is ticking items | `autoUpdate` (reloads mid-use) |
+| Entries have an **optional local time** (`time`), without raising `schemaVersion` | Older apps ignore it. Local like `date`, so that both always belong to the same day | UTC timestamp (may fall on another day than `date`) |
+| **Recent changes = latest state of each place** | The document has no history, and doesn't grow | History log |
+| Messages about others' changes go by the **Yjs transaction origin and device ID** (`isFromOthers`) | Nicknames can be equal or missing | Comparing `by` |
+| **Messages wait while undo is offered**, and 1 s longer; then one message sums up everything | Nothing may move or replace "Undo", or take its place just before a late tap | Stacking them, a queue |
 | No clock-skew handling, no accounts | Hobby project — don't over-engineer | Hybrid logical clocks, auth |
 | Stable item IDs (slugs, or Wikidata QIDs for new packs) | Progress references IDs; renames must not lose progress | Using display names as keys |
 
@@ -45,6 +49,7 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - **Undo toast** for 5 s after every tick/untick — cheap insurance against mis-taps on a phone.
 - **Overview of lists** behind "‹ All lists"; a first visit still lands directly in a usable list. Rows say "by Alex" if a nickname is set (optional, asked when first sharing or joining).
 - **Sync status line** in the header ("Saved on this device only" / "Connected with …") so users know where their data lives.
+- **"Recent changes"** is linked next to the sync status and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background.
 - **Badge contrast:** light line colours (U4 yellow, S45–S47 tan) need dark text — packs carry `textColor` for these.
 - Dark mode via `light-dark()` CSS colours; respect `prefers-reduced-motion`.
 
@@ -55,6 +60,7 @@ See `packs/README.md` for pack format details, sources and how the Berlin packs 
 ## Conventions
 
 - Read shared documents only through the tolerant functions in `src/sync/space.ts`: their content may come from others.
+- Pages of a list are children of `SpaceView` in the router. It opens and closes the list, so live sync stays connected between them.
 - TypeScript strict mode; Vue SFCs with `<script setup lang="ts">`.
 - Keep pack JSON human-diffable (2-space indent, one item per entry).
 - Never change a published item `id`; retire items with `"retired": true` instead of deleting.
