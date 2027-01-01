@@ -2,13 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Y from 'yjs'
 import { BACKGROUND_MS, keepConnected, type LiveStatus } from '../connection'
 import type { TransportHandlers } from '../exchange'
+import type { RelayedOptions } from '../relayed'
 import { initSpace, SCHEMA_VERSION, spaceMaps } from '../space'
 
 /** One entry per connection that was made: what the app sees, and how a test can act on it. */
 interface Room {
+  /** Of direct connections. */
   handlers: TransportHandlers
+  /** Of connections through the relays. */
+  relayed: TransportHandlers
+  isDirect: RelayedOptions['isDirect']
   reachable: boolean
-  closed: boolean
+  /** What was closed, in this order. */
+  closed: string[]
   failPeer: () => void
 }
 
@@ -22,29 +28,45 @@ let online: boolean
 let stop: () => void
 
 const room = () => rooms.at(-1)!
-const openRooms = () => rooms.filter(({ closed }) => !closed).length
+const openRooms = () => rooms.filter(({ closed }) => closed.length < 2).length
 
 function start(loadPeers?: () => Promise<never>) {
   const { meta } = spaceMaps(doc)
   stop = keepConnected(doc, {
-    spaceId: String(meta.get('spaceId')),
-    secret: String(meta.get('secret')),
+    spaceId: String(meta.get('spaceId') ?? 'new'),
+    secret: String(meta.get('secret') ?? 'secret'),
     me: { device: 'me', name: 'Me' },
     onStatus: (current) => (status = current),
     onSynced: () => onSynced(),
     onSaveError: () => {},
     loadPeers:
       loadPeers ??
-      (async () => (_spaceId, _secret, failPeer) => {
-        const created: Room = { handlers: null!, reachable: true, closed: false, failPeer }
-        rooms.push(created)
-        return {
-          listen: (handlers) => void (created.handlers = handlers),
-          send: () => {},
-          isReachable: () => created.reachable,
-          close: () => void (created.closed = true),
-        }
-      }),
+      (async () => ({
+        connectPeers: (_spaceId, _secret, failPeer) => {
+          const created = { reachable: true, closed: [] as string[], failPeer } as Room
+          rooms.push(created)
+          const socket = {
+            get readyState() {
+              return created.reachable ? WebSocket.OPEN : WebSocket.CLOSED
+            },
+          }
+          return {
+            listen: (handlers) => void (created.handlers = handlers),
+            send: () => {},
+            sockets: () => [socket as WebSocket],
+            close: () => void created.closed.push('direct'),
+          }
+        },
+        connectRelayed: ({ isDirect }) => {
+          const created = room()
+          created.isDirect = isDirect
+          return {
+            listen: (handlers) => void (created.relayed = handlers),
+            send: () => {},
+            close: () => void created.closed.push('relayed'),
+          }
+        },
+      })),
   })
 }
 
@@ -61,8 +83,7 @@ function setOnline(value: boolean) {
 }
 
 /** Someone joins and has the same content already. */
-function meet(id: string, hello: object = {}) {
-  const { handlers } = room()
+function meet(id: string, hello: object = {}, handlers = room().handlers) {
   const spaceId = spaceMaps(doc).meta.get('spaceId')
   const greeting = { schemaVersion: SCHEMA_VERSION, spaceId, device: id, name: id, ...hello }
   handlers.onJoin(id)
@@ -100,11 +121,11 @@ describe('status', () => {
     meet('second-tab', { device: 'me', name: 'Me' })
     expect(status).toEqual({ state: 'waiting' })
     meet('Bob')
-    expect(status).toEqual({ state: 'connected', names: ['Bob'], unnamed: 0 })
+    expect(status).toEqual({ state: 'connected', names: ['Bob'], unnamed: 0, relayed: false })
     expect(synced).toBe(1)
     meet('Bobs-second-tab', { device: 'Bob', name: 'Bob' })
     meet('Eve', { name: '' })
-    expect(status).toEqual({ state: 'connected', names: ['Bob'], unnamed: 1 })
+    expect(status).toEqual({ state: 'connected', names: ['Bob'], unnamed: 1, relayed: false })
 
     synced = 0
     for (const id of ['Bobs-second-tab', 'Bob', 'Eve']) room().handlers.onLeave(id)
@@ -159,7 +180,7 @@ describe('status', () => {
     room().reachable = false
     await seconds(5 * 60)
     expect(rooms).toHaveLength(2)
-    expect(rooms[0]!.closed).toBe(true)
+    expect(rooms[0]!.closed).toEqual(['relayed', 'direct'])
   })
 
   it('says when this browser cannot do it', async () => {
@@ -168,6 +189,83 @@ describe('status', () => {
     await seconds(10)
     expect(status).toEqual({ state: 'failed' })
   })
+})
+
+describe('through the relays', () => {
+  const meetRelayed = (id: string, hello?: object) => meet(id, hello, room().relayed)
+
+  it('is connected too, and says so if nobody is connected directly', async () => {
+    start()
+    await seconds(2)
+    meetRelayed('Bob')
+    expect(status).toEqual({ state: 'connected', names: ['Bob'], unnamed: 0, relayed: true })
+    expect(synced).toBe(1)
+    meet('Kim')
+    expect(status).toMatchObject({ names: ['Bob', 'Kim'], relayed: false })
+    meet('Bob')
+    room().handlers.onLeave('Kim')
+    expect(status).toEqual({ state: 'connected', names: ['Bob'], unnamed: 0, relayed: false })
+    room().handlers.onLeave('Bob')
+    expect(status).toEqual({ state: 'connected', names: ['Bob'], unnamed: 0, relayed: true })
+    room().relayed.onLeave('Bob')
+    expect(status).toEqual({ state: 'waiting' })
+  })
+
+  it('isn’t needed for those who are connected directly and up to date', async () => {
+    start()
+    await seconds(2)
+    expect(room().isDirect('Bob')).toBe(false)
+    room().handlers.onJoin('Bob')
+    expect(room().isDirect('Bob')).toBe(false)
+    meet('Bob')
+    expect(room().isDirect('Bob')).toBe(true)
+    room().handlers.onLeave('Bob')
+    expect(room().isDirect('Bob')).toBe(false)
+  })
+
+  it('is fine without a direct connection, also just after someone has left', async () => {
+    start()
+    await seconds(2)
+    // It doesn't work yet.
+    room().relayed.onJoin('Bob')
+    room().failPeer()
+    expect(status).toEqual({ state: 'blocked' })
+    meetRelayed('Bob')
+    expect(status).toMatchObject({ state: 'connected' })
+    room().failPeer()
+    room().relayed.onLeave('Bob')
+    expect(status).toEqual({ state: 'waiting' })
+    await seconds(20)
+    room().failPeer()
+    expect(status).toEqual({ state: 'waiting' })
+    await seconds(20)
+    room().failPeer()
+    expect(status).toEqual({ state: 'blocked' })
+  })
+
+  it('isn’t blocked while nobody has the content of the list', async () => {
+    doc = new Y.Doc()
+    start()
+    await seconds(2)
+    const hello = { schemaVersion: SCHEMA_VERSION, spaceId: 'new', device: 'Bob', name: 'Bob' }
+    room().relayed.onJoin('Bob')
+    room().relayed.onMessage(
+      'Bob',
+      Uint8Array.of(0, ...new TextEncoder().encode(JSON.stringify(hello))),
+    )
+    room().failPeer()
+    expect(status).toEqual({ state: 'waiting' })
+  })
+})
+
+it('says goodbye when the page is left, and comes back with it', async () => {
+  start()
+  await seconds(2)
+  meet('Bob')
+  window.dispatchEvent(new Event('pagehide'))
+  expect(openRooms()).toBe(0)
+  await seconds(2)
+  expect(openRooms()).toBe(1)
 })
 
 it('ends once, even if noting the time of the last sync ends it again', async () => {
@@ -225,7 +323,7 @@ describe('on a phone', () => {
     if (inBackground) setHidden(false)
     await seconds(3)
     expect(rooms).toHaveLength(2)
-    expect(rooms[0]!.closed).toBe(true)
+    expect(openRooms()).toBe(1)
   })
 
   it('disconnects when offline and returns with the network', async () => {

@@ -5,6 +5,7 @@ import {
   connectedPair,
   copyInvite,
   explored,
+  exploreEverything,
   invite,
   join,
   openPack,
@@ -90,19 +91,7 @@ test('waits for the first data, also after a reload', async ({ newPerson }) => {
 test('also transfers a full list, which takes several messages', async ({ newPerson }) => {
   const [alice, bob] = [await newPerson(), await newPerson()]
   await alice.goto('./')
-  for (const [pack, total] of [
-    ['Berlin U-Bahn', 175],
-    ['Berlin S-Bahn', 132],
-  ] as const) {
-    await alice.getByRole('link', { name: pack }).click()
-    await expect(alice.getByRole('heading', { name: `0 of ${total} explored` })).toBeVisible()
-    await alice.evaluate(() => {
-      for (const box of document.querySelectorAll<HTMLElement>('main input[type=checkbox]')) {
-        box.click()
-      }
-    })
-    await expect(explored(alice)).toHaveCount(total)
-  }
+  await exploreEverything(alice)
   await openShareDialog(alice)
   await button(alice, 'Invite with live sync').click()
   await join(bob, await copyInvite(alice), 'Bob')

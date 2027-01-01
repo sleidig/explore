@@ -8,18 +8,25 @@ import {
 import { startRelay, type Relay } from './relay'
 
 /** Every person has an own browser context, so they share nothing but the relay. */
-export const test = base.extend<{ relay: Relay; newPerson: () => Promise<Page> }>({
+export const test = base.extend<{
+  relay: Relay
+  newPerson: () => Promise<Page>
+  hasDirectPath: boolean
+}>({
+  /** False stands for networks that don't allow direct connections, like most mobile ones. */
+  hasDirectPath: [true, { option: true }],
   relay: async ({}, use) => {
     const relay = await startRelay()
     await use(relay)
     await relay.stop().catch(() => {})
   },
-  newPerson: async ({ browser, relay }, use) => {
+  newPerson: async ({ browser, relay, hasDirectPath }, use) => {
     const contexts: BrowserContext[] = []
     await use(async () => {
       const context = await browser.newContext()
       contexts.push(context)
       await useRelay(context, relay.url)
+      if (!hasDirectPath) await context.addInitScript(blockDirectPath)
       return context.newPage()
     })
     await Promise.all(contexts.map((context) => context.close()))
@@ -33,6 +40,16 @@ export function useRelay(context: BrowserContext, url: string) {
   )
 }
 
+/** Only a TURN server could connect these browsers, and there is none. */
+function blockDirectPath() {
+  const Original = window.RTCPeerConnection
+  window.RTCPeerConnection = class extends Original {
+    constructor(config?: RTCConfiguration) {
+      super({ ...config, iceTransportPolicy: 'relay' })
+    }
+  }
+}
+
 export const station = (page: Page, name: string) => page.getByRole('checkbox', { name })
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 export const status = (page: Page | Locator) =>
@@ -44,6 +61,23 @@ export const waitingPage = (page: Page) =>
 export async function openPack(page: Page) {
   await page.getByRole('link', { name: 'Berlin U-Bahn' }).click()
   await expect(station(page, 'Alexanderplatz')).toBeEnabled()
+}
+
+/** Ticks all 307 stations, starting from the overview of packs. */
+export async function exploreEverything(page: Page) {
+  for (const [pack, total] of [
+    ['Berlin U-Bahn', 175],
+    ['Berlin S-Bahn', 132],
+  ] as const) {
+    await page.getByRole('link', { name: pack }).click()
+    await expect(page.getByRole('heading', { name: `0 of ${total} explored` })).toBeVisible()
+    await page.evaluate(() => {
+      for (const box of document.querySelectorAll<HTMLElement>('main input[type=checkbox]')) {
+        box.click()
+      }
+    })
+    await expect(explored(page)).toHaveCount(total)
+  }
 }
 
 export async function openShareDialog(page: Page) {
@@ -88,15 +122,19 @@ export async function backToList(page: Page) {
   await openPack(page)
 }
 
+/** Patient, as it takes a few seconds until the relay is used instead of a direct connection. */
+export const expectConnected = (page: Page, name: string) =>
+  expect(status(page)).toContainText(`Connected with ${name}`, { timeout: 20_000 })
+
 /** Alice and Bob, both looking at the same connected list. */
 export async function connectedPair(newPerson: () => Promise<Page>) {
   const [alice, bob] = [await newPerson(), await newPerson()]
   const link = await invite(alice, 'Alice')
   await join(bob, link, 'Bob')
-  await expect(status(alice)).toContainText('Connected with Bob')
+  await expectConnected(alice, 'Bob')
   await backToList(alice)
   await openPack(bob)
-  await expect(status(alice)).toContainText('Connected with Bob')
-  await expect(status(bob)).toContainText('Connected with Alice')
+  await expectConnected(alice, 'Bob')
+  await expectConnected(bob, 'Alice')
   return { alice, bob, link }
 }

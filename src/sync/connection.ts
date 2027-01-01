@@ -1,5 +1,5 @@
 import type * as Y from 'yjs'
-import { startExchange, type ExchangeOptions, type Peer } from './exchange'
+import { startExchange, type ExchangeOptions, type Peer, type Transport } from './exchange'
 import type { PeerTransport } from './peers'
 
 export type LiveStatus =
@@ -10,7 +10,7 @@ export type LiveStatus =
         | 'offline'
         /** No relay answers, so nobody can be found. */
         | 'unreachable'
-        /** Someone is there, but a direct connection isn't possible. */
+        /** Someone is there, but can't be reached: neither directly nor through the relays. */
         | 'blocked'
         | 'update-here'
         | 'update-there'
@@ -18,9 +18,10 @@ export type LiveStatus =
         /** This browser can't do it. */
         | 'failed'
     }
-  | { state: 'connected'; names: string[]; unnamed: number }
+  /** `relayed`: with all of them only through the relays. */
+  | { state: 'connected'; names: string[]; unnamed: number; relayed: boolean }
 
-type ConnectPeers = typeof import('./peers').connectPeers
+type Transports = Pick<typeof import('./peers'), 'connectPeers' | 'connectRelayed'>
 
 export interface ConnectionOptions extends Pick<ExchangeOptions, 'spaceId' | 'secret' | 'me'> {
   onStatus: (status: LiveStatus) => void
@@ -28,7 +29,7 @@ export interface ConnectionOptions extends Pick<ExchangeOptions, 'spaceId' | 'se
   onSynced: () => void
   onSaveError: (error: unknown) => void
   /** For tests. */
-  loadPeers?: () => Promise<ConnectPeers>
+  loadPeers?: () => Promise<Transports>
 }
 
 const CHECK_MS = 2000
@@ -42,25 +43,32 @@ export const BACKGROUND_MS = 5 * 60_000
 const UNREACHABLE_AFTER_MS = 10_000
 /** A failed attempt says little after a while: maybe that person has left. */
 const FAILED_PEER_MS = 2 * 60_000
+/** Longer than an attempt takes. Those that fail right after someone has left are about them. */
+const ATTEMPT_MS = 30_000
 /** Relays that have refused us are only tried again after joining anew. */
 const REJOIN_AFTER_MS = 5 * 60_000
 
-const loadPeersModule = async () => (await import('./peers')).connectPeers
+const loadPeersModule = () => import('./peers')
 
 /**
  * Keeps a list connected with other devices for as long as it is open, through sleep, network
  * changes and time in the background. Ends with the document or by calling the returned function.
+ *
+ * Devices sync directly if they can, and otherwise through the relays. For a while it may be both,
+ * which does no harm: Yjs ignores what it has already.
  */
 export function keepConnected(doc: Y.Doc, options: ConnectionOptions): () => void {
   const { loadPeers = loadPeersModule } = options
   let transport: PeerTransport | null = null
-  let stopExchange: (() => void) | null = null
+  let stopExchanges: (() => void)[] = []
   /** Raised with every start and end, to notice when loading was overtaken. */
   let attempt = 0
   let stopped = false
   let hasFailed = false
-  let peers: Peer[] = []
+  let direct: Peer[] = []
+  let relayed: Peer[] = []
   let failedPeerAt = -Infinity
+  let lastReachedAt = -Infinity
   /** Null while not connected on purpose: in the background or offline. */
   let startedAt: number | null = null
   let lastCheck = Date.now()
@@ -75,25 +83,43 @@ export function keepConnected(doc: Y.Doc, options: ConnectionOptions): () => voi
     failedPeerAt = -Infinity
     report()
     try {
-      const connectPeers = await loadPeers()
+      const { connectPeers, connectRelayed } = await loadPeers()
       if (stopped || current !== attempt) return
-      transport = connectPeers(options.spaceId, options.secret, () => {
+      const peers = connectPeers(options.spaceId, options.secret, () => {
         // While others are connected, it may just be someone who left in the middle of connecting.
-        if (current !== attempt || others().length) return
+        if (current !== attempt || isReaching()) return
+        if (Date.now() - lastReachedAt < ATTEMPT_MS) return
         failedPeerAt = Date.now()
         report()
       })
+      transport = peers
+      const relays = connectRelayed({
+        ...options,
+        device: options.me.device,
+        sockets: peers.sockets,
+        isDirect: (device) => synced(direct).some((peer) => peer.device === device),
+      })
+      // The relays come first, so that they still hear the goodbye when everything ends.
+      stopExchanges = [
+        exchange(relays, (peers) => (relayed = peers)),
+        exchange(peers, (peers) => (direct = peers)),
+      ]
     } catch (error) {
       // Only the kind of error: the message could contain the ID of the list.
       console.error('Live sync is not possible', error instanceof Error ? error.name : '')
       if (current === attempt) hasFailed = true
-      return report()
+      report()
     }
-    stopExchange = startExchange(doc, transport, {
+  }
+
+  function exchange(through: Transport, setPeers: (peers: Peer[]) => void) {
+    return startExchange(doc, through, {
       ...options,
       onPeersChange(changed) {
         const wasSynced = others().length
-        peers = changed
+        if (isReaching()) lastReachedAt = Date.now()
+        setPeers(changed)
+        if (isReaching()) failedPeerAt = -Infinity
         if (others().length !== wasSynced) options.onSynced()
         report()
       },
@@ -105,9 +131,10 @@ export function keepConnected(doc: Y.Doc, options: ConnectionOptions): () => voi
     const wasSynced = others().length > 0
     attempt++
     startedAt = null
-    peers = []
-    stopExchange?.()
-    stopExchange = null
+    direct = []
+    relayed = []
+    for (const stopExchange of stopExchanges) stopExchange()
+    stopExchanges = []
     transport = null
     // Last, as this may lead to another call of this function.
     if (wasSynced) options.onSynced()
@@ -118,30 +145,38 @@ export function keepConnected(doc: Y.Doc, options: ConnectionOptions): () => voi
     void start()
   }
 
-  /** Synced devices, without further tabs of this one. */
+  /** Without further tabs of this device. */
+  const synced = (peers: Peer[]) =>
+    peers.filter(({ state, device }) => state === 'synced' && device !== options.me.device)
+
+  /** Synced devices, each one once. */
   function others(): Peer[] {
-    const byDevice = new Map(
-      peers
-        .filter(({ state, device }) => state === 'synced' && device !== options.me.device)
-        .map((peer) => [peer.device, peer]),
-    )
-    return [...byDevice.values()]
+    const all = [...synced(relayed), ...synced(direct)]
+    return [...new Map(all.map((peer) => [peer.device, peer])).values()]
   }
+
+  /** True if messages from someone arrive, even if nobody has the content of the list yet. */
+  const isReaching = () => others().length > 0 || relayed.some(({ device }) => device)
+
+  const isReachable = () =>
+    transport?.sockets().some(({ readyState }) => readyState === WebSocket.OPEN) ?? false
 
   function status(): LiveStatus {
     if (!navigator.onLine) return { state: 'offline' }
     if (hasFailed) return { state: 'failed' }
-    const synced = others()
-    if (synced.length) {
-      const names = [...new Set(synced.map(({ name }) => name).filter(Boolean))]
-      return { state: 'connected', names, unnamed: synced.filter(({ name }) => !name).length }
+    const connected = others()
+    if (connected.length) {
+      const names = [...new Set(connected.map(({ name }) => name).filter(Boolean))]
+      const unnamed = connected.filter(({ name }) => !name).length
+      return { state: 'connected', names, unnamed, relayed: !synced(direct).length }
     }
+    const peers = [...direct, ...relayed]
     const has = (state: Peer['state']) => peers.some((peer) => peer.state === state)
     if (has('newer-app')) return { state: 'update-here' }
     if (has('older-app')) return { state: 'update-there' }
     if (has('refused')) return { state: 'refused' }
     if (Date.now() - failedPeerAt < FAILED_PEER_MS) return { state: 'blocked' }
-    if (peers.length || transport?.isReachable()) return { state: 'waiting' }
+    if (peers.length || isReachable()) return { state: 'waiting' }
     const isLate = Date.now() - (startedAt ?? Infinity) > UNREACHABLE_AFTER_MS
     return { state: isLate ? 'unreachable' : 'connecting' }
   }
@@ -164,7 +199,8 @@ export function keepConnected(doc: Y.Doc, options: ConnectionOptions): () => voi
       return
     }
     if (startedAt === null) return void start()
-    const isStuck = now - startedAt > REJOIN_AFTER_MS && !peers.length && !transport?.isReachable()
+    const isAlone = !direct.length && !relayed.length
+    const isStuck = now - startedAt > REJOIN_AFTER_MS && isAlone && !isReachable()
     if (wasAsleep || (isStuck && !hasFailed)) restart()
     else report()
   }
@@ -194,6 +230,8 @@ export function keepConnected(doc: Y.Doc, options: ConnectionOptions): () => voi
     },
     { signal },
   )
+  // Lets others know at once. If the browser brings the page back, `check` connects again.
+  window.addEventListener('pagehide', pause, { signal })
   watchNetworkType(restart, signal)
   const timer = setInterval(check, CHECK_MS)
 

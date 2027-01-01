@@ -21,7 +21,7 @@ const liveText: Record<Exclude<LiveStatus['state'], 'connected'>, string> = {
   offline: 'Offline. Changes are sent later.',
   unreachable: 'Can’t look for others right now. Trying again…',
   blocked:
-    'Someone is there, but your devices can’t connect directly. Try the same Wi-Fi, or send the list as a file.',
+    'Someone is there, but your devices can’t connect. Update the app on both, try the same Wi-Fi, or send the list as a file.',
   'update-here': 'Someone has a newer version of this app. Please update yours to sync.',
   'update-there': 'Someone has an older version of this app and needs to update it.',
   refused: 'Someone sent data that doesn’t fit this list. It was ignored.',
@@ -44,7 +44,9 @@ export function noteText({ date, by, edited }: Note): string {
 
 /** Where the changes of a list go. `status` is null while the list isn't open. */
 export function syncText(status: LiveStatus | null, space: Space | undefined): string {
-  if (status?.state === 'connected') return `Connected with ${connectedWith(status)}`
+  if (status?.state === 'connected') {
+    return `Connected with ${connectedWith(status)}${status.relayed ? ' through a server' : ''}`
+  }
   const lastSynced = space?.lastSynced ? `Last synced ${formatMoment(space.lastSynced)}.` : ''
   if (space?.live === undefined) return statusText.ready
   const text = !space.live ? 'Live sync is off.' : status ? liveText[status.state] : ''

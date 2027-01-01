@@ -23,6 +23,7 @@ export async function startRelay(port = 0) {
   let connections = 0
   let messages = 0
   const peerIds = new Set<string>()
+  const relayed: number[] = []
 
   server.on('connection', (socket) => {
     connections++
@@ -41,7 +42,10 @@ export async function startRelay(port = 0) {
       } else if (type === 'EVENT') {
         const event = first as NostrEvent
         reply('OK', event.id, true, '')
-        peerIds.add((JSON.parse(event.content) as { peerId: string }).peerId)
+        // Requests to connect directly are JSON, and everything else is encrypted.
+        if (event.content.startsWith('{')) {
+          peerIds.add((JSON.parse(event.content) as { peerId: string }).peerId)
+        } else relayed.push(event.content.length)
         for (const [receiver, all] of subscriptions) {
           for (const [id, filters] of all) {
             if (filters.some((filter) => matches(filter, event))) {
@@ -61,6 +65,8 @@ export async function startRelay(port = 0) {
     traffic: () => ({ connections, messages }),
     /** The IDs under which devices have appeared so far. */
     peerIds: () => [...peerIds],
+    /** The sizes of all packets that went through the relay instead of a direct connection. */
+    relayed: () => [...relayed],
     async stop() {
       for (const client of server.clients) client.terminate()
       await new Promise((resolve) => server.close(resolve))

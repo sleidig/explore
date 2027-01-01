@@ -2,11 +2,13 @@ import { clearUserIdentity, getRelaySockets, joinRoom } from 'trystero'
 import { MAX_MESSAGE_BYTES, type Transport } from './exchange'
 
 // Load this file only when it is needed: Trystero is large.
+export { connectRelayed } from './relayed'
 
 /**
- * Public Nostr relays through which devices find each other. All of them see the same requests, so
- * one that both devices can reach is enough. Two devices only meet on relays that both use:
- * never replace all of them at once, as people don't update the app at the same time.
+ * Public Nostr relays through which devices find each other, and sync if there is no direct way. All
+ * of them see the same requests, so one that both devices can reach is enough. Two devices only meet
+ * on relays that both use: never replace all of them at once, as people don't update the app at the
+ * same time.
  */
 const RELAYS = [
   'wss://nos.lol',
@@ -36,8 +38,8 @@ function readSettings(): Settings {
 }
 
 export interface PeerTransport extends Transport {
-  /** True if at least one relay can be reached. */
-  isReachable(): boolean
+  /** The connections to the relays. */
+  sockets(): WebSocket[]
 }
 
 /** Connects directly with the other devices that have this list open. */
@@ -77,7 +79,7 @@ export function connectPeers(
         onLeave(peerId)
       })
       room.onError(({ code }) => {
-        // The other errors are about strangers, or about relays (see isReachable).
+        // The other errors are about strangers, or about relays (see `sockets`).
         if (code === 'peer-connect-failed' || code === 'handshake-failed') onFailedPeer()
       })
       room.onPeerJoin(({ peerId }) => onJoin(peerId), { replay: true })
@@ -86,8 +88,7 @@ export function connectPeers(
       const send = () => action.send(message, { target: peerId }).catch(() => {})
       queues.set(peerId, (queues.get(peerId) ?? Promise.resolve()).then(send))
     },
-    isReachable: () =>
-      Object.values(getRelaySockets()).some(({ readyState }) => readyState === WebSocket.OPEN),
+    sockets: () => Object.values(getRelaySockets()),
     close() {
       queues.clear()
       void room.leave().catch(() => {})
