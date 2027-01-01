@@ -2,7 +2,7 @@
 
 Each `*.json` file is one list pack (format: see the main `README.md`, section "List packs"). A `*.geojson` file of the same name has its shapes for the map, one feature per line.
 
-`npm run packs:build` rebuilds everything with the scripts in `scripts/`. They refuse to drop a published item. Running them again gives the same files unless a source has changed, so look at the diff.
+`npm run packs:build` rebuilds everything with the scripts in `scripts/`. They refuse to write a pack that breaks the rules in `scripts/rules.ts`, such as one that lacks a published item. `npm run packs:check` checks the same. Running them again gives the same files unless a source has changed, so look at the diff.
 
 ## Fields
 

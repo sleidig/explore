@@ -17,6 +17,7 @@
     "packs:build:berlin": "node packs/scripts/berlin.ts",
     "packs:build:countries": "node packs/scripts/countries.ts",
     "packs:build:germany": "node packs/scripts/germany.ts",
+    "packs:check": "node packs/scripts/check.ts",
     "packs:publish-ids": "node scripts/publish-pack-ids.ts",
     "check": "run-p format:check lint type-check test:unit build && npm run test:e2e"
   },

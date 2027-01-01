@@ -1,5 +1,8 @@
+// @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { positions, type Feature, type Position } from '../../../packs/scripts/rules'
+import { checkPackFile } from '../../../packs/scripts/shared'
 import { packs } from '..'
 import type { Pack } from '../types'
 import published from './published-ids.json'
@@ -11,97 +14,43 @@ describe('list packs', () => {
     expect(packs.map((pack) => pack.id)).toEqual(expect.arrayContaining(Object.keys(publishedIds)))
   })
 
-  it.each(packs)('$id is consistent', (pack) => {
-    const ids = pack.items.map((item) => item.id)
-    expect(new Set(ids).size, 'item IDs are unique').toBe(ids.length)
-    expect(
-      ids.filter((id) => id.includes('/')),
-      '"/" separates pack and item ID in progress keys',
-    ).toEqual([])
-    for (const group of pack.groups ?? []) {
-      expect(new Set(group.items).size, `${group.id} lists items once`).toBe(group.items.length)
-      expect(
-        group.items.filter((id) => !ids.includes(id)),
-        `${group.id} only refers to existing items`,
-      ).toEqual([])
-    }
-  })
-
-  it.each(packs)('$id keeps its published item IDs', (pack) => {
-    const ids = pack.items.map((item) => item.id)
-    const known = publishedIds[pack.id] ?? []
-    expect(
-      known.filter((id) => !ids.includes(id)),
-      'removed IDs would orphan progress: set "retired": true instead',
-    ).toEqual([])
-    expect(
-      ids.filter((id) => !known.includes(id)),
-      'new IDs: run `npm run packs:publish-ids`',
-    ).toEqual([])
+  // The rules are in packs/scripts/rules.ts: `npm run packs:check` checks the same and says what to do.
+  it.each(packs)('$id follows the rules', ({ id }) => {
+    const { errors, unpublished } = checkPackFile(id)
+    expect(errors).toEqual([])
+    expect(unpublished, 'new IDs: run `npm run packs:publish-ids`').toEqual([])
   })
 })
-
-type Position = [lon: number, lat: number]
-
-interface Feature {
-  properties: { id: string; kind?: string }
-  geometry: { type: string; coordinates: unknown[] }
-}
 
 function readGeometry(pack: Pack): Feature[] {
   return JSON.parse(readFileSync(`packs/${pack.geometry}`, 'utf8')).features
 }
 
-function positions({ geometry }: Feature): Position[] {
-  const depth = { LineString: 0, MultiLineString: 1, Polygon: 1, MultiPolygon: 2 }[geometry.type]
-  return geometry.coordinates.flat(depth) as Position[]
-}
-
 const berlin = { west: 13.08, south: 52.33, east: 13.77, north: 52.68 }
 const germany = { west: 5.8, south: 47.2, east: 15.1, north: 55.1 }
-const world = { west: -180, south: -90, east: 180, north: 90 }
-const bounds: Record<string, typeof world> = {
+const bounds: Record<string, typeof berlin> = {
   'berlin-ubahn': berlin,
   'berlin-sbahn': berlin,
   'german-states': germany,
   'german-districts': germany,
 }
 
-const withGeometry = packs.filter((pack) => pack.geometry)
-const stationPacks = withGeometry.filter((pack) => pack.id.startsWith('berlin-'))
-const areaPacks = withGeometry.filter((pack) => !stationPacks.includes(pack))
+// What is special about these packs. What follows from the format is checked above.
+const networks = packs.filter((pack) => ['berlin-ubahn', 'berlin-sbahn'].includes(pack.id))
 
 describe('pack geometry', () => {
-  it.each(withGeometry)('$id lies where it should', (pack) => {
-    const { west, south, east, north } = bounds[pack.id] ?? world
-    const features = readGeometry(pack)
+  it.each(packs.filter(({ id }) => id in bounds))('$id lies where it should', (pack) => {
+    const { west, south, east, north } = bounds[pack.id]!
     const all: Position[] = pack.items.flatMap(({ coords }) => (coords ? [coords] : []))
-    for (const feature of features) all.push(...positions(feature))
+    for (const feature of readGeometry(pack)) all.push(...positions(feature))
     expect(
       all.filter(([lon, lat]) => !(lon >= west && lon <= east && lat >= south && lat <= north)),
     ).toEqual([])
-    expect(
-      features
-        .filter((feature) => positions(feature).length < 2)
-        .map(({ properties }) => properties),
-      'shapes are not empty',
-    ).toEqual([])
   })
 
-  it.each(areaPacks)('$id has one shape per item', (pack) => {
-    const areas = readGeometry(pack).filter(({ properties }) => properties.kind !== 'background')
-    expect(areas.map(({ properties }) => properties.id).sort()).toEqual(
-      pack.items.map((item) => item.id).sort(),
-    )
-    expect(new Set(areas.map(({ geometry }) => geometry.type.replace('Multi', '')))).toEqual(
-      new Set(['Polygon']),
-    )
-  })
-
-  it.each(stationPacks)('$id has coordinates, QIDs and one line per group', (pack) => {
+  it.each(networks)('$id has QIDs, a city and lines through all stations', (pack) => {
     const coords = new Map(pack.items.map((item) => [item.id, item.coords]))
     expect(pack.items.filter((item) => !item.coords || !item.wikidata)).toEqual([])
-    expect(new Set(pack.items.map((item) => item.wikidata)).size).toBe(pack.items.length)
 
     const features = readGeometry(pack)
     const lines = features.filter(({ properties }) => properties.kind === 'line')
@@ -117,10 +66,6 @@ describe('pack geometry', () => {
     const pack = packs.find(({ id }) => id === 'berlin-sbahn')!
     const ring = positions(readGeometry(pack).find(({ properties }) => properties.id === 's41-42')!)
     expect(ring.at(-1)).toEqual(ring[0])
-  })
-
-  it.each(withGeometry)('$id credits its sources', (pack) => {
-    expect(pack.attribution).toBeTruthy()
   })
 
   it('credits German boundaries as their licence demands', () => {

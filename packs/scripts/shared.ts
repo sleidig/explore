@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -14,15 +15,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
 import type { Pack, PackGroup } from '../../src/packs/types.ts'
+import { checkPack, contrast, type Feature, type Position, type Report } from './rules.ts'
 
-export type Position = [lon: number, lat: number]
-
-export interface Feature {
-  type: 'Feature'
-  properties: { id: string; kind?: 'line' | 'background'; [key: string]: unknown }
-  geometry: { type: string; coordinates: unknown }
-}
+export type { Feature, Position } from './rules.ts'
 
 const MAPSHAPER = 'mapshaper@0.8.23'
 const packsDir = new URL('../', import.meta.url)
@@ -52,7 +49,8 @@ export async function download(url: string, body?: URLSearchParams): Promise<str
       Accept: 'application/json, application/sparql-results+json, */*',
     },
   })
-  if (!response.ok) throw new Error(`${response.status} for ${url}`)
+  if (!response.ok)
+    throw new Error(`${response.status} for ${url}. Try again later, or ask for less at once`)
   mkdirSync(cacheDir, { recursive: true })
   // Renamed at the end, so that an interrupted download never counts as complete.
   writeFileSync(`${path}.part`, Buffer.from(await response.arrayBuffer()))
@@ -61,7 +59,14 @@ export async function download(url: string, body?: URLSearchParams): Promise<str
 }
 
 export async function downloadJson<T>(url: string, body?: URLSearchParams): Promise<T> {
-  return readJson(await download(url, body))
+  const path = await download(url, body)
+  try {
+    return readJson(path)
+  } catch {
+    // Wikidata reports success and sends half an answer if a query takes too long.
+    rmSync(path)
+    throw new Error(`Incomplete answer from ${url}. Try again later, or ask for less at once`)
+  }
 }
 
 function readJson<T>(path: string | URL): T {
@@ -117,10 +122,15 @@ export async function wikidataCoords(qids: string[]): Promise<Map<string, Positi
   for (const { item, point } of rows) {
     const qid = item!.split('/').pop()!
     if (coords.has(qid)) throw new Error(`${qid} has several coordinates`)
-    const [lon, lat] = point!.match(/-?[\d.]+/g)!.map(Number)
-    coords.set(qid, roundPosition([lon!, lat!], 5))
+    coords.set(qid, parsePoint(point!))
   }
   return coords
+}
+
+/** Reads coordinates as Wikidata writes them: "Point(13.4 52.5)". */
+export function parsePoint(point: string): Position {
+  const [lon, lat] = point.match(/-?[\d.]+/g)!.map(Number)
+  return roundPosition([lon!, lat!], 5)
 }
 
 // --- Geometry ---
@@ -157,12 +167,7 @@ export function roundPosition([lon, lat]: Position, digits: number): Position {
 
 /** White or dark text, whichever is readable on this colour. */
 export function textColor(color: string): Pick<PackGroup, 'textColor'> {
-  const [red, green, blue] = [1, 3, 5].map((start) => {
-    const value = parseInt(color.slice(start, start + 2), 16) / 255
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-  })
-  const luminance = 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!
-  return 1.05 / (luminance + 0.05) >= 4.5 ? {} : { textColor: '#111111' }
+  return contrast(color, '#ffffff') >= 4.5 ? {} : { textColor: '#111111' }
 }
 
 /** Sorts in the alphabetical order of the given language, without depending on the system. */
@@ -171,40 +176,61 @@ export function byName(language: string) {
   return (a: { name: string }, b: { name: string }) => compare(a.name, b.name)
 }
 
-export function readPack(id: string): Pack {
-  return readJson(new URL(`${id}.json`, packsDir))
+const packFile = (name: string) => new URL(name, packsDir)
+
+/** The IDs of all packs, by file name. */
+export function packIds(): string[] {
+  return readdirSync(packsDir)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => name.slice(0, -'.json'.length))
 }
 
-/** Writes pack and geometry, but only if they belong together and no published item is missing. */
-export function writePack(pack: Pack, features: Feature[]) {
-  check(pack, features)
+export function readPack(id: string): Pack {
+  return readJson(packFile(`${id}.json`))
+}
+
+/** The shapes of a pack for the map. None if it has only dots, or no map. */
+export function readShapes({ geometry }: Pack): Feature[] {
+  return geometry ? readJson<{ features: Feature[] }>(packFile(geometry)).features : []
+}
+
+/** How much everyone has to download for the map of a pack, in bytes. */
+export const shapesSize = (geometry: string) => gzipSync(readFileSync(packFile(geometry))).length
+
+/** All item IDs that were ever published, by pack. */
+export const readPublishedIds = () => readJson<Record<string, string[]>>(publishedIds)
+
+/** Checks a pack as it is in the files. */
+export function checkPackFile(id: string): Report {
+  let pack: Pack
+  let features: Feature[]
+  try {
+    pack = readPack(id)
+    features = readShapes(pack)
+  } catch (error) {
+    return { errors: [`Can't read it: ${(error as Error).message}`], warnings: [], unpublished: [] }
+  }
+  const report = checkPack(pack, features, readPublishedIds()[pack.id])
+  if (pack.id !== id) report.errors.unshift(`The file must be named ${pack.id}.json, like its "id"`)
+  return report
+}
+
+/**
+ * Writes a pack, and its geometry if it has any. Refuses if something is wrong, such as shapes that
+ * don't belong to an item, or a missing published item.
+ */
+export function writePack(pack: Pack, features: Feature[] = []) {
+  const { errors } = checkPack(pack, features, readPublishedIds()[pack.id])
+  if (errors.length) throw new Error(`${pack.id} was not written:\n  ${errors.join('\n  ')}`)
   const json = JSON.stringify(pack, null, 2)
     // One line for coordinates keeps the file readable.
     .replace(/"coords": \[\s+(\S+)\s+(\S+)\s+\]/g, '"coords": [$1 $2]')
-  writeFileSync(new URL(`${pack.id}.json`, packsDir), `${json}\n`)
+  writeFileSync(packFile(`${pack.id}.json`), `${json}\n`)
 
-  const lines = features.map((feature) => JSON.stringify(feature)).join(',\n')
-  const collection = `{"type":"FeatureCollection","features":[\n${lines}\n]}\n`
-  writeFileSync(new URL(pack.geometry!, packsDir), collection)
+  if (pack.geometry) {
+    const lines = features.map((feature) => JSON.stringify(feature)).join(',\n')
+    const collection = `{"type":"FeatureCollection","features":[\n${lines}\n]}\n`
+    writeFileSync(packFile(pack.geometry), collection)
+  }
   console.log(`${pack.id}: ${pack.items.length} items, ${features.length} features`)
-}
-
-function check(pack: Pack, features: Feature[]) {
-  const ids = new Set(pack.items.map((item) => item.id))
-  const published = readJson<Record<string, string[]>>(publishedIds)[pack.id] ?? []
-  const missing = published.filter((id) => !ids.has(id))
-  if (missing.length) {
-    throw new Error(`Published items are missing, they must stay as "retired": ${missing}`)
-  }
-  const expected = features.some(({ properties }) => properties.kind === 'line')
-    ? pack.groups!.map((group) => group.id)
-    : pack.items.map((item) => item.id)
-  const actual = features
-    .filter(({ properties }) => properties.kind !== 'background')
-    .map(({ properties }) => properties.id)
-  if (actual.toSorted().join() !== expected.toSorted().join()) {
-    const without = expected.filter((id) => !actual.includes(id))
-    const unknown = actual.filter((id) => !expected.includes(id))
-    throw new Error(`${pack.id}: without a shape: ${without}. Unknown shapes: ${unknown}`)
-  }
 }
