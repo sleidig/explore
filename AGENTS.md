@@ -74,6 +74,7 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - Say "focus", not "exploring": that sounds like the tick "Explored".
 - **Outline** (packs with regions): a chevron that turns on the left unfolds in place, an arrow on the right leads to a page. Keep these two apart. The heading of an open region sticks below the search, and stays in view when it is folded there. A search never changes what is unfolded afterwards.
 - **"Timeline"** is linked next to the sync status, and "Recent changes" from there and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background. It opens the page if it is about one country or region only, and there is none about a note that appears in view.
+- **Changing the date of a tick** is an edge case, so it is only on the page of a place and, for places without one, in the timeline. Keep it out of the list, the map and "Now".
 - **Map:** fills what is left of the first screen, as one-finger dragging has to move the map. Header and filters are more compact there, and a strip beside the map always stays free for scrolling the page. Asking for two fingers instead would be tedious for a main view.
 - **Map panel** at the bottom, with toasts above it: a new toast must not move the button that was just tapped. The map moves up if the panel would cover the tapped place.
 - **Going to a group** leaves out a single huge place among many: with all of Russia in view, the rest of Europe would be tiny.

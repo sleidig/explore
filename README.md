@@ -112,7 +112,8 @@ Document layout — **one Yjs doc per shared list** ("space"). A space can conta
 // Y.Doc for one space, e.g. "Berlin with Alex"
 meta:     Y.Map  { schemaVersion: 1, spaceId: '<uuid>', secret: '<random>', name: 'Berlin with Alex', created: '2026-12-31' }
 packs:    Y.Map<packId, true>                 // enabled packs, e.g. 'berlin-ubahn', 'berlin-sbahn'
-progress: Y.Map<`${packId}/${itemId}`, { done: boolean; date: string; time?: string; by: string }>
+progress: Y.Map<`${packId}/${itemId}`, { done: boolean; date: string; time?: string; by: string;
+            edited?: { date: string; time?: string; by: string } }>
 notes:    Y.Map<'<random>', {                 // each note is one entry, and is replaced as a whole
             pack: string; subject: string;    // item or region ID; these never overlap
             topic: string;                    // topic ID of the pack, or the name of an own topic
@@ -122,6 +123,7 @@ focus:    Y.Map<`${packId}/${item or region ID}`, { on: boolean; date: string; t
 ```
 
 - Ticking sets the item's `progress` entry; unticking replaces it with `done: false` plus who/when. Only the latest state is kept, not a history. So "Recent changes" shows the latest change of each place.
+- The date of a tick can be changed. Then `date` is the day of exploring, without a `time`, `by` is still who ticked, and `edited` says who changed it and when. Unticking ends that. Older app versions just show the new date.
 - `focus` is what is being explored for a while. It is written like ticks, so ending it sets `on: false`. Several can be on at once, and ticks and notes don't change it.
 - `date` and `time` (`HH:MM:SS`) are local to whoever ticked, so they always fit together. Entries of older app versions have no `time`, and older versions ignore it. Malformed times are ignored, and dates in the future are listed last, as they come from a wrong clock.
 - Concurrent edits to the same item: all devices converge on the same value, but it is effectively arbitrary which edit wins, not the later one. Once a device has seen a change, its next edit replaces it as expected.
@@ -228,6 +230,7 @@ Two pages for the whole list, with all its packs. "Timeline" in the header leads
 - It ends with the day on which the list was created (`meta.created`), unless something is older.
 - **Recent changes** is the log: the latest change of each tick, note and focus.
 - On both, dates that can't be right come last.
+- **Dates of ticks** can be changed, for older trips: with "Change date" on the page of a country, or by tapping a place without a page in the timeline. It then moves to that day, and "Recent changes" has it at the time of the change.
 
 ## App structure (Vue 3 + TypeScript)
 
