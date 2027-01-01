@@ -2,7 +2,7 @@
 
 A small, offline-first app for **exploration checklists**: tick off every U-Bahn station in Berlin, every country of the world, every region of a country — and keep the list together with a friend.
 
-> Status: live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn as checklists that work offline and can be installed, in several lists that can be shared and synced by file or link. Ticks may still be lost: keep a backup by sharing a list as a file. Next is live sync, see the [roadmap](#roadmap).
+> Status: live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn as checklists that work offline and can be installed, in several lists that sync live between devices, or by file or link. Ticks may still be lost: keep a backup by sharing a list as a file. For what is next, see the [roadmap](#roadmap).
 >
 > Continuing this work (human or agent)? Read [`AGENTS.md`](AGENTS.md) for decisions, UX learnings and conventions. A working single-file UX prototype is in [`docs/prototype/`](docs/prototype/berlin-checklist.html).
 
@@ -33,9 +33,11 @@ flowchart LR
     UI_B[Vue PWA] --> S_B[Progress store<br/>Yjs doc]
     S_B <--> IDB_B[(IndexedDB)]
   end
-  S_A <-. live (planned): WebRTC<br/>Trystero .-> S_B
+  S_A <-- live: WebRTC, direct --> S_B
   S_A -. export update file / link .-> F[(Messenger, Nextcloud folder, …)]
   F -. import .-> S_B
+  S_A <-. find each other .-> R[Public Nostr relays]
+  R <-.-> S_B
 ```
 
 Two strictly separated kinds of data:
@@ -102,12 +104,12 @@ notes:    Y.Map<`${packId}/${itemId}`, string> // later; separate so that a tick
 - Ticking sets the item's `progress` entry; unticking replaces it with `done: false` plus who/when. Only the latest state is kept, not a history.
 - Concurrent edits to the same item: all devices converge on the same value, but it is effectively arbitrary which edit wins, not the later one. Once a device has seen a change, its next edit replaces it as expected.
 - `meta` is written when a space is created (and `name` when renaming), never as a default on load; otherwise a joining device could overwrite it.
-- `secret` is for live sync. It is part of every export, so any file or link is a full invite. Never log it.
+- `secret` is for live sync. It is part of every export and invite, so any of them lets people join. Never log it.
 - `schemaVersion` lets an app that is older than the document say "please update" instead of misreading it. Progress for unknown packs or items is kept, just not shown.
 - `by` is a free-text nickname set per device — not an account.
 - Documents also come from other people: malformed entries are skipped and texts are shortened when reading.
 
-A device can hold many spaces (personal list, list shared with a friend, …). Each has its own `Y.Doc` in its own IndexedDB database, `explore:<spaceId>`. `localStorage` holds what only this device needs (`explore:device`): the IDs of its spaces with a copy of their names, the last opened one and the nickname.
+A device can hold many spaces (personal list, list shared with a friend, …). Each has its own `Y.Doc` in its own IndexedDB database, `explore:<spaceId>`. `localStorage` holds what only this device needs (`explore:device`): its spaces (ID, a copy of the name, live sync on or off, when last synced), the last opened one, the nickname and a random device ID. The secret of a space is only there while waiting for its first data.
 
 Why Yjs over the alternatives:
 
@@ -129,14 +131,27 @@ All channels exchange Yjs updates, so they can be mixed freely.
    - *Link* → `…/#/join?…` with the same content. 100 ticks take about 2,500 characters, all 307 about 6,000–7,300. Above 4,000 the app recommends the file, as Telegram allows 4,096 per message.
    - *Import* takes a file, an opened link or a pasted link. It never merges blindly, because a Yjs merge can't be undone and would happily mix two unrelated spaces: check format, versions, size and space ID, load into a temporary doc, show a preview ("Adds 12 explored places"), then merge. The backup is an export.
    - Importing is idempotent; importing the same file twice does nothing. Each import goes one way, so the app offers to send your version back if you have changes that the import lacked.
-3. **Live peer-to-peer (planned)** — [Trystero](https://github.com/dmotz/trystero): devices find each other through public Nostr relays and connect directly with WebRTC, in a room derived from space ID and secret. It attaches to the `Y.Doc` of the open space (`stores/progress.ts`) and ends when that is destroyed. Limits:
-   - It relies on public relays. (y-webrtc doesn't work without an own server: its public signaling servers are down.)
-   - Without a TURN relay, some connections will fail, especially between two phones on mobile data.
-   - Both people must have the app open at the same time — acceptable.
+3. **Live peer-to-peer** — the devices of everyone who has the list open connect directly with WebRTC and exchange changes at once. [Trystero](https://github.com/dmotz/trystero) does the connecting: devices find each other through public Nostr relays, in a room made of space ID and secret. (y-webrtc doesn't work without an own server: its public signaling servers are down.)
+   - *Off by default*, per list and per device. Sharing an invite or joining a list switches it on, the share dialog switches it off. A list that was never shared connects nowhere.
+   - *Invite* → a short link `…/#/join?id=…&name=…&secret=…`, also shown as a QR code. Phone cameras can open it, and so can the scanner on the import page. It has no content: a list joined this way is empty until someone who has it is online too. Until then the app must not write anything into it.
+   - *Exchange* (`sync/exchange.ts`) → both sides greet each other (schema version, nickname), send what the other one lacks, and then every change. Changes are passed on, as not all devices may reach each other.
+   - *Untrusted data* → every update is tried on a copy first. Updates that are too big, damaged, or change space ID, secret or schema version never reach the list. Devices with different schema versions don't sync.
+   - *Phones* → connects anew after sleep and network changes, and disconnects after 5 minutes in the background.
+   - *Tabs* of the same browser use the same exchange through a `BroadcastChannel`, also without live sync.
 
-A QR code can't carry the current state, as it would become too dense to scan; with live sync it only needs space ID and secret. Phone and laptop of the same person are simply two peers.
+What others can see with live sync:
 
-On iPhones, an installed Home Screen app does not share storage with Safari, and a link tapped in a messenger is expected to open in Safari (to be confirmed on a real device). So the page for joining explains this there and offers to copy the link, to be pasted in the installed app.
+- **Relays** see your IP address, a hash that stands for the list (always the same, so they can tell which addresses belong together, and when), and random IDs (new ones each time the list is opened). Connection details are encrypted with the list's secret. Ticks and names never go there.
+- **STUN servers** (Google, Cloudflare) see your IP address, as they are asked for it.
+- **People on the list** see your IP address, nickname and everything in the list.
+
+Limits:
+
+- Both people must have the list open at the same time. The overview of all lists doesn't connect.
+- There is no TURN server, so some networks don't allow a direct connection. This is most likely with two phones on mobile data, which **hasn't been tested yet**. The app then suggests the same Wi-Fi or sending a file.
+- Two devices only meet on relays that both use, so never replace the whole list of relays (`sync/peers.ts`) at once.
+
+On iPhones, an installed Home Screen app does not share storage with Safari, and a link tapped in a messenger is expected to open in Safari (to be confirmed on a real device). So the page for joining explains this there and offers to copy the link, to be pasted in the installed app. The installed app can also scan the code itself.
 
 ## App structure (Vue 3 + TypeScript)
 
@@ -157,16 +172,20 @@ src/
                 indexeddb.ts        – y-indexeddb provider, one database per space
                 envelope.ts         – file and link format, checks on import
                 compare.ts          – differences between two states, for previews
-                live.ts             – (planned) Trystero provider, connect/disconnect, peer count
+                invite.ts           – short link for QR codes
+                exchange.ts         – keeps a document in sync over any transport, checks what arrives
+                tabs.ts, peers.ts   – transports: other tabs, other devices (Trystero, loaded on demand)
+                connection.ts       – connects, reconnects and pauses; status for the header
   router/       /space/:spaceId/:packId, /lists, /join
   views/        ListView.vue        – checklist
                 OverviewView.vue    – all lists, nickname
-                ImportView.vue      – join or merge from a file or link
+                ImportView.vue      – join or merge from a code, file or link
                 StartView.vue       – creates the first list
                 MapView.vue         – (planned) map for packs with coords/geometry (MapLibre)
   composables/  useListFilter.ts    – filter settings of the list view
   components/   parts of the views, dialogs, toasts
 e2e/            browser tests against the production build
+  relay.ts      minimal Nostr relay, so that tests don't need the internet
 packs/
   *.json, *.geojson
   scripts/      (planned) generators (Wikidata SPARQL, boundaries)
@@ -192,19 +211,29 @@ npm run check                     # everything CI checks; run before pushing
 - **Pull requests** (for later; for now, work happens on `main`): they run the same checks with read-only permissions and never deploy. A new push cancels the older run. To enforce this, protect `main` and require the `check` job.
 - **After adding pack items**: run `npm run packs:publish-ids` and commit the result. From then on, a test fails if one of these IDs disappears.
 
+### Own relays
+
+To use other relays than the public ones, set them on every device, in the browser console:
+
+```js
+localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }')
+```
+
+`iceServers` can be set in the same way, e.g. for an own TURN server. The browser tests use this with a local relay.
+
 ## Roadmap
 
 1. **MVP** — Vue PWA, Berlin U-/S-Bahn packs in one local space, Yjs + IndexedDB, list view with group filters, search, sorting and undo. **Done.**
 2. **File/link sync** — several lists, export/import by file and link with preview, nicknames. **Done.**
-3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status indicator. Start with a short test between two phones on mobile data.
+3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status. **Done**, except for a test between two phones on mobile data.
 4. **More packs + map view** — countries, regions; MapLibre with GeoJSON fill by progress.
 5. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
 ## Risks & open questions
 
-- **Live sync may not connect** (relays unavailable, no TURN relay) → file/link sync stays as the dependable channel.
+- **Live sync may not connect** (relays unavailable, no TURN server) → the app says so, and file/link sync stays as the dependable channel. Two phones on mobile data are still to be tested.
+- **An invite can't be taken back**: whoever has the secret can join for good. Start a new list if one gets into the wrong hands.
 - **iOS invite links open outside the installed app** → explained on the join page; still to be tested on a real iPhone.
-- **Two open tabs** don't see each other's changes until reloaded. Nothing is lost, as both save to the same database.
 - **Changing the web address loses local data** → keep <https://explore.sleidig.de>.
 - **Data loss** when browser storage is cleared on all devices → encourage periodic export (e.g. into a Nextcloud-synced folder); consider auto-export reminder.
 - **iOS storage eviction** → install as PWA; request persistent storage (`navigator.storage.persist()`).

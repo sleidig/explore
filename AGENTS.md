@@ -13,7 +13,11 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | Lists are data ("list packs", `packs/*.json`), app is generic | Adding a list must not require code | One-off pages per list (fine for 1–2 lists, the prototype did this) |
 | Progress in a **Yjs** doc, persisted with `y-indexeddb` | Offline-first, CRDT merge for free, use an existing package rather than custom sync | Automerge (fine too, more server-leaning), RxDB/PouchDB (need a server), hand-rolled event log / LWW map |
 | **One joint list** per "space", shared by a few people | Owner's explicit aim: "jointly update and maintain the list" | Separate per-person lists (tried in prototype, not what's wanted) |
-| Sync: **export/import file or link**, plus live **Trystero** (next) when both online | Being online at the same time or syncing explicitly is acceptable; no server to run. Trystero signals through public Nostr relays: a spike with 0.27.1 synced two Yjs docs in 0.4 s. File/link stays as the fallback | y-webrtc (its public signaling servers are down), CouchDB (hosting), Nextcloud Tables API (server-backed, not offline-first, rough API), Nextcloud WebDAV from the browser (CORS/auth issues) |
+| Sync: live **Trystero** when both are online, plus **export/import file or link** | Being online at the same time or syncing explicitly is acceptable; no server to run. Trystero signals through public Nostr relays, with a fixed list of them, as devices only meet on relays that both use. File/link stays as the fallback | y-webrtc (its public signaling servers are down), CouchDB (hosting), Nextcloud Tables API (server-backed, not offline-first, rough API), Nextcloud WebDAV from the browser (CORS/auth issues), TURN server (needs hosting) |
+| Live sync is **off until an invite is shared or a list joined**, per list and device | It shows the IP address to public servers, so say so first | Always on |
+| **Own small sync protocol** on top of Yjs (`sync/exchange.ts`), also for tabs | Has to check updates before applying them, and never touch a list that waits for its first data | y-protocols/sync (applies everything at once), separate code for tabs |
+| **QR invites hold ID, secret and name only** | The content would make the code too dense. It follows by live sync | Whole list in the code |
+| **`qr`** for showing and scanning codes | One small package without dependencies for both; iPhones have no `BarcodeDetector` | jsQR (unmaintained, scans only), zxing-wasm (about 1 MB) |
 | Each space has its **own Yjs doc and IndexedDB database**; `localStorage` only has a registry of IDs | Lists can't mix; deleting one is simple | One database for everything |
 | Every export contains the space `secret`, so **any file or link is a full invite** | One concept for backup, sync and invite. The UI says so | Separate invites and backups |
 | **Imports are untrusted**: check, load into a temporary doc, preview, then merge | A Yjs merge can't be undone | Merging directly; a snapshot before each merge (an export is the backup) |
@@ -40,7 +44,7 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - **Item row:** checkbox, station name in a condensed bold face (Barlow Condensed), line badges for every line serving it (interchanges show several), "Explored 12 Dec 2026" under the name once ticked, ticked rows struck through and muted.
 - **Undo toast** for 5 s after every tick/untick — cheap insurance against mis-taps on a phone.
 - **Overview of lists** behind "‹ All lists"; a first visit still lands directly in a usable list. Rows say "by Alex" if a nickname is set (optional, asked when first sharing or joining).
-- **Sync status line** in the header ("saved on this device only" / "synced") so users know where their data lives.
+- **Sync status line** in the header ("Saved on this device only" / "Connected with …") so users know where their data lives.
 - **Badge contrast:** light line colours (U4 yellow, S45–S47 tan) need dark text — packs carry `textColor` for these.
 - Dark mode via `light-dark()` CSS colours; respect `prefers-reduced-motion`.
 
