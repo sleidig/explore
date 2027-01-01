@@ -96,7 +96,7 @@ Rules:
 - An item may belong to several groups (interchange stations), but not in packs with `regions`.
 - Removed items stay in the pack with `"retired": true` so old progress still resolves. They don't count towards "N of M explored" (neither number), but existing ticks stay visible.
 - `npm run packs:check` and the automated tests check every pack: unique IDs, no group references to missing items, no published ID removed, geometry that matches the items, and more (`packs/scripts/rules.ts`).
-- No pack may have the ID `changes`: its address is taken by the page with recent changes.
+- No pack may have the ID `timeline` or `changes`: these addresses are taken by the pages about what has happened in a list.
 - **New packs**: the [guide](packs/GUIDE.md) goes from the idea to the live app. `npm run packs:new` starts a pack from a list of names, or from a kind of place in an area.
 - Small scripts in `packs/scripts/` build the packs from Wikidata and public boundary data, with the output committed. Sources, licences and decisions are in [`packs/README.md`](packs/README.md).
 
@@ -218,6 +218,17 @@ In packs with `topics`, such as the countries, every item has a page (`…/<pack
 - The links go through Wikidata (`Special:GoToLinkedPage`), so they only need the QID. `noWikivoyage` is set where there is no page.
 - Text that isn't saved yet stays on the device until it is saved or cancelled, also after a reload. If someone else changes or deletes a note that is being edited, the form says so and keeps the text.
 
+## Timeline and recent changes
+
+Two pages for the whole list, with all its packs. "Timeline" in the header leads to them, and a switch at the top changes between them.
+
+- **Timeline** tells the story: places on the day they were ticked, and notes on the day they were written, newest first by month and day. What was unticked, edited or in focus isn't there.
+- A place with notes from that day is a card with their first lines, and links to the whole text. Other places are small chips, and long days show twelve of them until unfolded.
+- Names are only said where they differ: "by Alex" stands for the whole day.
+- It ends with the day on which the list was created (`meta.created`), unless something is older.
+- **Recent changes** is the log: the latest change of each tick, note and focus.
+- On both, dates that can't be right come last.
+
 ## App structure (Vue 3 + TypeScript)
 
 - **Vue 3** with `<script setup lang="ts">` single-file components, built with **Vite** (scaffold: `npm create vue@latest` with TypeScript, Router, Pinia, Vitest).
@@ -255,11 +266,13 @@ src/
   focus.ts      what is in focus, by region
   listViews.ts  which views a pack has, and which one to start with
   changes.ts    what someone has changed, in one shape for all kinds; recent changes by day
+  timeline.ts   what was explored and written, by month and day
   incoming.ts   collects what others change, and the message about it
-  router/       /space/:spaceId/:packId, …/:packId/about/:subject, /space/:spaceId/changes, /lists, /join
+  router/       /space/:spaceId/:packId, …/:packId/about/:subject, /space/:spaceId/timeline, …/changes, /lists, /join
   views/        SpaceView.vue       – keeps a list open and connected while switching between its pages
                 ListView.vue        – what is in focus, checklist or map
                 SubjectView.vue     – page of an item
+                TimelineView.vue    – when places were explored and notes written
                 ChangesView.vue     – recent changes of a list
                 OverviewView.vue    – all lists, nickname
                 ImportView.vue      – join or merge from a code, file or link
@@ -327,7 +340,8 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
    - Step 2: the current focus, messages about notes, and notes in "Recent changes".
    - Step 3: one list that unfolds instead of pages for regions.
    - Step 4: a view with what is in focus and its notes.
-7. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
+7. **Timeline** — what was explored and written when. **Done.**
+8. Nice to have — stats/milestones, pack loading from URL (community packs).
 
 ## Risks & open questions
 

@@ -29,6 +29,7 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | The address is **https://explore.sleidig.de** (custom domain on GitHub Pages) | Independent of where the app is hosted; browser storage belongs to the address, so it must stay the same | `sleidig.github.io/explore/` (now redirects) |
 | App updates **ask before reloading** (`registerType: 'prompt'`) | Never interrupts someone who is ticking items | `autoUpdate` (reloads mid-use) |
 | Entries have an **optional local time** (`time`), without raising `schemaVersion` | Older apps ignore it. Local like `date`, so that both always belong to the same day | UTC timestamp (may fall on another day than `date`) |
+| **Timeline and recent changes are two pages** behind one link and a switch | A story has no unticks and edits, a log needs them. One link keeps the header simple | One page with a filter, two links in the header |
 | **Recent changes = latest state** of each tick, note and focus | The document has no history, and doesn't grow | History log |
 | Messages about others' changes go by the **Yjs transaction origin and device ID** (`isFromOthers`) | Nicknames can be equal or missing | Comparing `by` |
 | **Messages wait while undo is offered**, and 1 s longer; then one message sums up everything | Nothing may move or replace "Undo", or take its place just before a late tap | Stacking them, a queue |
@@ -72,7 +73,7 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - **Nothing changes by itself while someone is looking** at "Now": the view stays, what others end stays until leaving, and what they add is folded so that it doesn't push the rest down.
 - Say "focus", not "exploring": that sounds like the tick "Explored".
 - **Outline** (packs with regions): a chevron that turns on the left unfolds in place, an arrow on the right leads to a page. Keep these two apart. The heading of an open region sticks below the search, and stays in view when it is folded there. A search never changes what is unfolded afterwards.
-- **"Recent changes"** is linked next to the sync status and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background. It opens the page if it is about one country or region only, and there is none about a note that appears in view.
+- **"Timeline"** is linked next to the sync status, and "Recent changes" from there and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background. It opens the page if it is about one country or region only, and there is none about a note that appears in view.
 - **Map:** fills what is left of the first screen, as one-finger dragging has to move the map. Header and filters are more compact there, and a strip beside the map always stays free for scrolling the page. Asking for two fingers instead would be tedious for a main view.
 - **Map panel** at the bottom, with toasts above it: a new toast must not move the button that was just tapped. The map moves up if the panel would cover the tapped place.
 - **Going to a group** leaves out a single huge place among many: with all of Russia in view, the rest of Europe would be tiny.
@@ -89,7 +90,7 @@ See `packs/README.md` for pack format details, sources and how the packs were ve
 
 - Read shared documents only through the tolerant functions in `src/sync/space.ts`: their content may come from others.
 - Pages of a list are children of `SpaceView` in the router. It opens and closes the list, so live sync stays connected between them.
-- `ListView` is kept alive while another page of the list is shown, and in it "Now" and the list while the other one is. So their effects still run there, and what they teleport has to be hidden.
+- `ListView` is kept alive while another page of the list is shown, and in it "Now" and the list while the other one is. So their effects still run there, and what they teleport has to be hidden. `TimelineView` is kept alive too, for what is unfolded.
 - What sticks at the top has its height in `--controls` (`PackList.vue`). Change it together with `ListControls.vue`, as scrolling and the focus rely on it.
 - Anything set on the MapLibre map from outside its style, like feature states, is lost when the browser takes away the graphics memory. Set it again on `style.load`.
 - TypeScript strict mode; Vue SFCs with `<script setup lang="ts">`.
