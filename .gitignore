@@ -37,3 +37,6 @@ __screenshots__/
 
 test-results/
 playwright-report/
+
+# Input for packs:new
+packs/*.txt
