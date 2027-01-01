@@ -38,6 +38,12 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | Map tests use an **own build with small packs** (`e2e/packs/`) | Known positions for taps and colours, independent of real data, which stays out of the real build | Test hooks in the app |
 | Disputed areas in `countries.json`: **a few changed to follow the UN** (listed in `packs/README.md`), the rest as in Natural Earth | Confirmed by the owner | Natural Earth unchanged, which shows who controls an area |
 | No clock-skew handling, no accounts | Hobby project — don't over-engineer | Hybrid logical clocks, auth |
+| Notes are **dated entries**, each with an author and a random ID | A journal shows who explored what and when, and two people who write at the same time both keep their text | One text per topic, as in a wiki: a merge keeps only one version, or needs an editor for shared text |
+| **Own topics by name**, which exist while they have notes | Nothing to store, sync or clean up. Names that differ in case or accents are the same topic | A list of topics in the document |
+| **Regions of the UN** (M49) with common names, next to the **continents**, which stay the groups of the list | Regions have pages of their own. As groups, 22 cards would be too many, and everyone knows the continents | Regions as groups; own regions, which would be a matter of taste |
+| Topics and regions are **data in the pack** | The app stays generic: any pack can have pages | Code for countries only |
+| **Joplin later**, if at all (owner: "not yet") | Notes in the app are enough for now | Linking or syncing with Joplin |
+| Notes came **without a new schema version** | Older versions keep the map and pass it on, which a test proves | Raising it, which would stop sync until everyone has updated |
 | Stable item IDs (slugs, or Wikidata QIDs for new packs) | Progress references IDs; renames must not lose progress | Using display names as keys |
 
 Prior art checked (Dec 2026): AdventureLog (self-hosted Django/Svelte travel tracker with countries/regions; heavy, server-based, no custom lists), goto-eof/been (countries only), pfalcon/visited_places (static D3 map, inactive), Mapsake (iOS, local-first, countries only). None is a generic offline-first checklist with peer sync.
@@ -54,6 +60,7 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - **Item row:** checkbox, station name in a condensed bold face (Barlow Condensed), line badges for every line serving it (interchanges show several), "Explored 12 Dec 2026" under the name once ticked, ticked rows struck through and muted.
 - **Undo toast** for 5 s after every tick/untick — cheap insurance against mis-taps on a phone.
 - **Overview of lists** behind "‹ All lists"; a first visit still lands directly in a usable list. Rows say "by Alex" if a nickname is set (optional, asked when first sharing or joining).
+- **The way to a page is an own target** at the end of the row (arrow, with the number of notes), apart from the tick. The link back names where it leads, such as the region you came from.
 - **Sync status line** in the header ("Saved on this device only" / "Connected with …") so users know where their data lives.
 - **"Recent changes"** is linked next to the sync status and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background.
 - **Map:** fills what is left of the first screen, as one-finger dragging has to move the map. Header and filters are more compact there, and a strip beside the map always stays free for scrolling the page. Asking for two fingers instead would be tedious for a main view.
@@ -76,5 +83,5 @@ See `packs/README.md` for pack format details, sources and how the packs were ve
 - Anything set on the MapLibre map from outside its style, like feature states, is lost when the browser takes away the graphics memory. Set it again on `style.load`.
 - TypeScript strict mode; Vue SFCs with `<script setup lang="ts">`.
 - Keep pack JSON human-diffable (2-space indent, one item per entry).
-- Never change a published item `id`; retire items with `"retired": true` instead of deleting.
+- Never change a published item or region `id`; retire items with `"retired": true` instead of deleting.
 - Prefer small, well-known dependencies; ask before adding anything that needs a server.

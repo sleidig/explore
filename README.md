@@ -2,7 +2,7 @@
 
 A small, offline-first app for **exploration checklists**: tick off every U-Bahn station in Berlin, every country of the world, every region of a country — and keep the list together with a friend.
 
-> Status: live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn, countries of the world, German states and districts as checklists with maps that work offline and can be installed, in several lists that sync live between devices, or by file or link. Ticks may still be lost: keep a backup by sharing a list as a file. For what is next, see the [roadmap](#roadmap).
+> Status: live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn, countries of the world, German states and districts as checklists with maps, and pages with notes about countries and regions. It works offline, can be installed, and keeps several lists that sync live between devices, or by file or link. Ticks and notes may still be lost: keep a backup by sharing a list as a file. For what is next, see the [roadmap](#roadmap).
 >
 > Continuing this work (human or agent)? Read [`AGENTS.md`](AGENTS.md) for decisions, UX learnings and conventions. A working single-file UX prototype is in [`docs/prototype/`](docs/prototype/berlin-checklist.html).
 
@@ -44,7 +44,7 @@ Two strictly separated kinds of data:
 
 | | List packs | Progress |
 |---|---|---|
-| What | Reference data: stations, countries, regions | Who ticked what, when |
+| What | Reference data: stations, countries, regions | Who ticked what, when; notes |
 | Changes | Rarely, by the developer | Constantly, by users |
 | Storage | Static JSON shipped with the app (or loaded by URL) | Yjs document in IndexedDB |
 | Synced | No (versioned with the app) | Yes |
@@ -73,6 +73,12 @@ A list pack is a JSON file describing the items to explore. Items have **stable 
       "wikidata": "Q…"                         // optional Wikidata QID
     }
   ],
+  "topics": [                                  // optional: every item and region has a page for notes
+    { "id": "culture", "name": "Culture", "hint": "Language, film, books, music" }
+  ],
+  "regions": [                                 // optional, needs topics: several items with a page together
+    { "id": "southeast-asia", "name": "Southeast Asia", "wikidata": "Q11708", "items": ["…"] }
+  ],
   "geometry": "berlin-ubahn.geojson",           // optional, for the map
   "attribution": "Stations: Wikidata (CC0). …"  // optional: credit for the sources, plain text
 }
@@ -86,7 +92,7 @@ A list pack is a JSON file describing the items to explore. Items have **stable 
 
 Rules:
 
-- `id` (pack) and `items[].id` must never change once published. Item IDs are unique within a pack only: 27 station IDs exist in both Berlin packs. Prefer Wikidata QIDs where they exist, slugs otherwise.
+- `id` (pack), `items[].id` and `regions[].id` must never change once published, as ticks and notes refer to them. Region IDs differ from all item IDs of the pack. Item IDs are unique within a pack only: 27 station IDs exist in both Berlin packs. Prefer Wikidata QIDs where they exist, slugs otherwise.
 - An item may belong to several groups (interchange stations).
 - Removed items stay in the pack with `"retired": true` so old progress still resolves. They don't count towards "N of M explored" (neither number), but existing ticks stay visible.
 - `npm run packs:check` and the automated tests check every pack: unique IDs, no group references to missing items, no published ID removed, geometry that matches the items, and more (`packs/scripts/rules.ts`).
@@ -94,7 +100,7 @@ Rules:
 - **New packs**: the [guide](packs/GUIDE.md) goes from the idea to the live app. `npm run packs:new` starts a pack from a list of names, or from a kind of place in an area.
 - Small scripts in `packs/scripts/` build the packs from Wikidata and public boundary data, with the output committed. Sources, licences and decisions are in [`packs/README.md`](packs/README.md).
 
-Packs so far: Berlin U-Bahn (175 stations), Berlin S-Bahn (132, within city limits), countries of the world (197), German states (16) and districts (401). A first visit starts with the two Berlin packs.
+Packs so far: Berlin U-Bahn (175 stations), Berlin S-Bahn (132, within city limits), countries of the world (197, in 22 regions), German states (16) and districts (401). A first visit starts with the two Berlin packs.
 
 ## Progress store (Yjs)
 
@@ -107,19 +113,26 @@ Document layout — **one Yjs doc per shared list** ("space"). A space can conta
 meta:     Y.Map  { schemaVersion: 1, spaceId: '<uuid>', secret: '<random>', name: 'Berlin with Alex', created: '2026-12-31' }
 packs:    Y.Map<packId, true>                 // enabled packs, e.g. 'berlin-ubahn', 'berlin-sbahn'
 progress: Y.Map<`${packId}/${itemId}`, { done: boolean; date: string; time?: string; by: string }>
-notes:    Y.Map<`${packId}/${itemId}`, string> // later; separate so that a tick can't overwrite a note
+notes:    Y.Map<'<random>', {                 // each note is one entry, and is replaced as a whole
+            pack: string; subject: string;    // item or region ID; these never overlap
+            topic: string;                    // topic ID of the pack, or the name of an own topic
+            text: string; date: string; time?: string; by: string;
+            edited?: { date: string; by: string } }>
 ```
 
 - Ticking sets the item's `progress` entry; unticking replaces it with `done: false` plus who/when. Only the latest state is kept, not a history. So "Recent changes" shows the latest change of each place.
 - `date` and `time` (`HH:MM:SS`) are local to whoever ticked, so they always fit together. Entries of older app versions have no `time`, and older versions ignore it. Malformed times are ignored, and dates in the future are listed last, as they come from a wrong clock.
 - Concurrent edits to the same item: all devices converge on the same value, but it is effectively arbitrary which edit wins, not the later one. Once a device has seen a change, its next edit replaces it as expected.
+- Notes have random IDs, so two people who write at the same time both keep theirs. An edit keeps author and date. If one edits a note while another one deletes it, the note stays.
+- Own topics aren't stored: one exists while it has notes. Topics are the same if their names only differ in case, accents or punctuation (`notes.ts`).
+- Notes came later than the rest, without a new `schemaVersion`: older app versions ignore the map, but keep it and pass it on.
 - `meta` is written when a space is created (and `name` when renaming), never as a default on load; otherwise a joining device could overwrite it.
 - `secret` is for live sync. It is part of every export and invite, so any of them lets people join. Never log it.
-- `schemaVersion` lets an app that is older than the document say "please update" instead of misreading it. Progress for unknown packs or items is kept, just not shown.
+- `schemaVersion` lets an app that is older than the document say "please update" instead of misreading it. Progress and notes for unknown packs or items are kept, just not shown. A topic that the pack no longer has is shown like an own one.
 - `by` is a free-text nickname set per device — not an account.
-- Documents also come from other people: malformed entries are skipped and texts are shortened when reading.
+- Documents also come from other people: malformed entries are skipped and texts are shortened when reading (notes: 5,000 characters). Notes are plain text and never become HTML. Only `http(s)` addresses in them become links, which show where they really lead.
 
-A device can hold many spaces (personal list, list shared with a friend, …). Each has its own `Y.Doc` in its own IndexedDB database, `explore:<spaceId>`. `localStorage` holds what only this device needs (`explore:device`): its spaces (ID, a copy of the name, live sync on or off, when last synced), the last opened one, the nickname and a random device ID. The secret of a space is only there while waiting for its first data.
+A device can hold many spaces (personal list, list shared with a friend, …). Each has its own `Y.Doc` in its own IndexedDB database, `explore:<spaceId>`. `localStorage` holds what only this device needs (`explore:device`): its spaces (ID, a copy of the name, live sync on or off, when last synced), the last opened one, the nickname and a random device ID. The secret of a space is only there while waiting for its first data. Notes that someone is still writing are drafts in `explore:draft/…`, and are never shared.
 
 Why Yjs over the alternatives:
 
@@ -138,8 +151,8 @@ All channels exchange Yjs updates, so they can be mixed freely.
 1. **Local persistence (always on)** — `y-indexeddb`. The app is usable offline at all times.
 2. **File / link (explicit)** — the whole document as `{ format, formatVersion, schemaVersion, spaceId, name, update }`, where `update` is `Y.encodeStateAsUpdate(doc)`, compressed (deflate) and base64url-encoded:
    - *File* → via the share sheet or as a download → *Import* on the other device. It is JSON, but named `.txt`: Chrome refuses to share `.json` files.
-   - *Link* → `…/#/join?…` with the same content. 100 ticks take about 2,500 characters, all 307 about 6,000–7,300. Above 4,000 the app recommends the file, as Telegram allows 4,096 per message.
-   - *Import* takes a file, an opened link or a pasted link. It never merges blindly, because a Yjs merge can't be undone and would happily mix two unrelated spaces: check format, versions, size and space ID, load into a temporary doc, show a preview ("Adds 12 explored places"), then merge. The backup is an export.
+   - *Link* → `…/#/join?…` with the same content. 100 ticks take about 2,500 characters, all 307 about 6,000–7,300. Above 4,000 the app recommends the file, as Telegram allows 4,096 per message. Notes make links long: 20 notes of 200 characters or 10 of 500 already reach this limit. So with more than a few notes, the file is the better way.
+   - *Import* takes a file, an opened link or a pasted link. It never merges blindly, because a Yjs merge can't be undone and would happily mix two unrelated spaces: check format, versions, size and space ID, load into a temporary doc, show a preview ("Adds 12 explored places and 3 notes"), then merge. The backup is an export.
    - Importing is idempotent; importing the same file twice does nothing. Each import goes one way, so the app offers to send your version back if you have changes that the import lacked.
 3. **Live peer-to-peer** — the devices of everyone who has the list open connect directly with WebRTC and exchange changes at once. [Trystero](https://github.com/dmotz/trystero) does the connecting: devices find each other through public Nostr relays, in a room made of space ID and secret. (y-webrtc doesn't work without an own server: its public signaling servers are down.)
    - *Off by default*, per list and per device. Sharing an invite or joining a list switches it on, the share dialog switches it off. A list that was never shared connects nowhere.
@@ -152,9 +165,9 @@ All channels exchange Yjs updates, so they can be mixed freely.
 
 What others can see with live sync:
 
-- **Relays** see your IP address, a hash that stands for the list (always the same, so they can tell which addresses belong together, and when), and random IDs (new ones each time the list is opened). Connection details are encrypted with the list's secret. Ticks and names never go there.
+- **Relays** see your IP address, a hash that stands for the list (always the same, so they can tell which addresses belong together, and when), and random IDs (new ones each time the list is opened). Connection details are encrypted with the list's secret. Ticks, notes and names never go there.
 - **STUN servers** (Google, Cloudflare) see your IP address, as they are asked for it.
-- **People on the list** see your IP address, nickname and everything in the list.
+- **People on the list** see your IP address, nickname and everything in the list, including all notes. The same goes for everyone who gets hold of an exported file or a link with the content. Anyone on the list can also edit and delete all notes.
 
 Limits:
 
@@ -176,6 +189,15 @@ Packs with `geometry` or `coords` have a switch between *List* and *Map*. [MapLi
 
 The service worker stores the map with everything else on the first visit, so that a map that was never opened works offline too. That is most of the download: about 850 KB compressed in total, of which the map library is 420 KB and the shapes are 250 KB. Shapes are built into scripts (`?raw`), as web hosts compress those, but often not `.geojson`.
 
+## Pages with notes
+
+In packs with `topics`, such as the countries, every item and region has a page (`…/<packId>/about/<ID>`) with links to Wikipedia and Wikivoyage, and dated notes by topic. Together they are a shared journal.
+
+- Ways there: the arrow in each row of the list, which also shows how many notes there are, and "About" on the map. Regions are headings in the list when a group such as a continent is chosen, and the search finds them.
+- A region can't be ticked. It shows how many of its items are.
+- The links go through Wikidata (`Special:GoToLinkedPage`), so they only need the QID. `noWikivoyage` is set where there is no page.
+- Text that isn't saved yet stays on the device until it is saved or cancelled, also after a reload. If someone else changes or deletes a note that is being edited, the form says so and keeps the text.
+
 ## App structure (Vue 3 + TypeScript)
 
 - **Vue 3** with `<script setup lang="ts">` single-file components, built with **Vite** (scaffold: `npm create vue@latest` with TypeScript, Router, Pinia, Vitest).
@@ -188,9 +210,10 @@ The service worker stores the map with everything else on the first visit, so th
 ```
 src/
   packs/        index.ts            – finds all packs/*.json, lookup by pack ID
-                filter.ts, count.ts – search, group filter, sorting, counting (plain functions)
+                filter.ts, count.ts – search, group filter, sorting, regions, counting (plain functions)
+                subject.ts          – what has a page: items and regions
   stores/       spaces.ts (Pinia)   – lists on this device, nickname; create, edit, delete, export, import
-                progress.ts         – the open list: ticks, undo, counts
+                progress.ts         – the open list: ticks, notes, undo, counts
   sync/         space.ts            – layout of the Yjs doc, schema version, tolerant reading
                 indexeddb.ts        – y-indexeddb provider, one database per space
                 envelope.ts         – file and link format, checks on import
@@ -203,21 +226,25 @@ src/
                 places.ts, box.ts   – where items are, which part of the map to show
                 layers.ts           – what is drawn and how
                 pick.ts             – which place a tap meant
-                credit.ts           – links in the source credit
+  notes.ts      topics, and which notes belong to them
+  drafts.ts     notes that aren't saved yet, on this device only
+  links.ts      web addresses in plain text, for notes and source credits
   changes.ts    recent changes by day
   incoming.ts   collects what others change, and the message about it
-  router/       /space/:spaceId/:packId, /space/:spaceId/changes, /lists, /join
+  router/       /space/:spaceId/:packId, …/:packId/about/:subject, /space/:spaceId/changes, /lists, /join
   views/        SpaceView.vue       – keeps a list open and connected while switching between its pages
                 ListView.vue        – checklist, as list or map
+                SubjectView.vue     – page of an item or region
                 ChangesView.vue     – recent changes of a list
                 OverviewView.vue    – all lists, nickname
                 ImportView.vue      – join or merge from a code, file or link
                 StartView.vue       – creates the first list
   composables/  useListFilter.ts    – filter settings of the list view
+                useNoteForms.ts     – open forms for notes, and their drafts
                 usePackMap.ts       – draws a pack with MapLibre, loaded on demand
   components/   parts of the views, dialogs, toasts
 e2e/            browser tests against the production build
-  packs/        small packs for testing the map
+  packs/        small packs for testing the map and the pages
   people.ts     several people with a shared list
   relay.ts      minimal Nostr relay, so that tests don't need the internet
 packs/
@@ -227,7 +254,7 @@ packs/
                 rules.ts, check.ts  – what every pack must fulfil; `packs:check`
                 new.ts, list.ts     – `packs:new`: starts a pack from a text file or from Wikidata
                 berlin.ts, countries.ts, germany.ts – build the packs
-scripts/        publish-pack-ids.ts – records item IDs as published
+scripts/        publish-pack-ids.ts – records IDs of items and regions as published
 ```
 
 UI is pack-agnostic: the checklist view only knows `items` and `groups`. Pack-specific styling (line colours) comes from the pack data.
@@ -243,13 +270,13 @@ npm run dev                       # dev server (without offline support)
 npm run check                     # everything CI checks; run before pushing
 ```
 
-- **Checks** (`.github/workflows/ci.yml`): formatting, lint, types, unit tests, build, then browser tests of that build, both at the root of a domain and in a subfolder. `e2e/map.spec.ts` uses an own build with the packs in `e2e/packs/` instead (`EXPLORE_PACKS`), so that it knows where things are on the map.
+- **Checks** (`.github/workflows/ci.yml`): formatting, lint, types, unit tests, build, then browser tests of that build, both at the root of a domain and in a subfolder. `e2e/map.spec.ts` and `e2e/pages.spec.ts` use an own build with the packs in `e2e/packs/` instead (`EXPLORE_PACKS`), so that they know where things are on the map and don't depend on real data.
 - **Deployment**: every push to `main` that passes is published to <https://explore.sleidig.de> with GitHub Pages (<https://sleidig.github.io/explore/> redirects there); what goes live is the exact build that was tested. The page footer shows its commit.
 - **Updates**: the app looks for a new version when it's opened or brought back to the foreground, and offers a reload. It never reloads by itself.
 - **Pull requests** (for later; for now, work happens on `main`): they run the same checks with read-only permissions and never deploy. A new push cancels the older run. To enforce this, protect `main` and require the `check` job.
 - **New packs**: see the [guide](packs/GUIDE.md).
 - **Rebuilding packs**: `npm run packs:build`, or e.g. `npm run packs:build:berlin`. Downloads are kept in `node_modules/.cache/packs`; delete that folder for newer data.
-- **After adding pack items**: run `npm run packs:publish-ids` and commit the result. From then on, a test fails if one of these IDs disappears.
+- **After adding pack items or regions**: run `npm run packs:publish-ids` and commit the result. From then on, a test fails if one of these IDs disappears.
 
 ### Own relays
 
@@ -268,7 +295,10 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
 3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status. **Done.**
 4. **More packs + map view** — countries of the world, German states and districts, with coordinates and shapes for all packs; an offline map that shows progress. **Done.**
 5. **Pack tooling** — a [guide](packs/GUIDE.md) for making new list packs, `packs:new` to start one from Wikidata, `packs:check` to check it. **Done.**
-6. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
+6. **Country and region pages** — explore one country or region for a while, and keep a shared journal about it. **Current.**
+   - Step 1: pages with topics and dated notes, for countries and the regions of the UN. **Done.**
+   - Step 2: mark what you are exploring now, messages about new notes, and notes in "Recent changes". **Next.**
+7. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
 ## Risks & open questions
 
