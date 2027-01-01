@@ -101,3 +101,18 @@ test('offers undo for 5 seconds after the latest change', async ({ page }) => {
   await expect(undo).toBeHidden()
   await expect(station(page, 'Wittenbergplatz')).toBeChecked()
 })
+
+test('keeps the last tick even if the page is left at once', async ({ page }) => {
+  const url = page.url()
+  const leaving = page.waitForURL('about:blank')
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('main input[type=checkbox]')?.click()
+    location.href = 'about:blank'
+    // Like a slow phone: the browser can't tell the page any more that the change is saved.
+    const start = Date.now()
+    while (Date.now() - start < 1000);
+  })
+  await leaving
+  await page.goto(url)
+  await expect(page.getByRole('main').getByRole('checkbox').first()).toBeChecked()
+})

@@ -150,7 +150,7 @@ Why Yjs over the alternatives:
 
 All channels exchange Yjs updates, so they can be mixed freely.
 
-1. **Local persistence (always on)** — `y-indexeddb`. The app is usable offline at all times.
+1. **Local persistence (always on)** — `y-indexeddb`. The app is usable offline at all times. Every change is committed at once (`sync/indexeddb.ts`), so that it isn't lost if the app is closed right after a tick.
 2. **File / link (explicit)** — the whole document as `{ format, formatVersion, schemaVersion, spaceId, name, update }`, where `update` is `Y.encodeStateAsUpdate(doc)`, compressed (deflate) and base64url-encoded:
    - *File* → via the share sheet or as a download → *Import* on the other device. It is JSON, but named `.txt`: Chrome refuses to share `.json` files.
    - *Link* → `…/#/join?…` with the same content. 100 ticks take about 2,500 characters, all 307 about 6,000–7,300. Above 4,000 the app recommends the file, as Telegram allows 4,096 per message. Notes make links long: 20 notes of 200 characters or 10 of 500 already reach this limit. So with more than a few notes, the file is the better way.
