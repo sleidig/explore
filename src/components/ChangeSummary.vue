@@ -11,9 +11,9 @@ const titles = (ids: string[]) => selectPacks(ids).map((pack) => pack.title)
 const lines = computed(() => {
   const { added, changed, unticked, newName, packsAdded, packsRemoved } = props.changes
   return [
-    `Adds ${plural(added, 'explored place')}`,
-    `Changes the date or name of ${plural(changed, 'place')}`,
-    `Unticks ${plural(unticked, 'place')}`,
+    ...(added ? [`Adds ${plural(added, 'explored place')}`] : []),
+    ...(changed ? [`Changes the date or name of ${plural(changed, 'place')}`] : []),
+    ...(unticked ? [`Unticks ${plural(unticked, 'place')}`] : []),
     ...(newName === null ? [] : [`Renames the list to “${newName}”`]),
     ...titles(packsAdded).map((title) => `Shows ${title}`),
     ...titles(packsRemoved).map((title) => `Hides ${title}`),

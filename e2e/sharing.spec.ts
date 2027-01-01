@@ -98,11 +98,10 @@ test('two people keep one list by exchanging files', async ({ page: alice, brows
   const fromAlice = await saveFile(alice)
 
   await chooseFile(bob, fromAlice)
-  await expect(bob.getByRole('listitem')).toContainText([
-    'Adds 1 explored place',
-    /^Changes the date or name of [01] places?$/,
-    'Unticks 1 place',
-  ])
+  await expect(bob.getByText('Adds 1 explored place')).toBeVisible()
+  await expect(bob.getByText('Unticks 1 place')).toBeVisible()
+  // Which of the two ticks for the same station wins is arbitrary. Nothing is said about no changes.
+  await expect(bob.getByText(/ 0 /)).toBeHidden()
   await button(bob, 'Merge').click()
   await expect(bob.getByText('Send your version back?')).toBeVisible()
   await button(bob, 'Send my version').click()
