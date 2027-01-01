@@ -6,6 +6,7 @@ import PackList from '@/components/PackList.vue'
 import FocusTab from '@/components/FocusTab.vue'
 import { firstView, viewIn } from '@/listViews'
 import { findPack } from '@/packs'
+import type { Pack } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
 import { useSpacesStore } from '@/stores/spaces'
 
@@ -34,8 +35,10 @@ const pack = computed(() => {
 
 watchEffect(() => {
   // Stays alive behind other pages of the list.
-  if (route.name !== 'list') return
-  const first = store.enabledPacks[0]
+  if (route.name !== 'list' || !store.isLoaded) return
+  // If the address names no part of the list, start where something is in focus.
+  const inFocus = (p: Pack) => !props.packId && firstView(p, store.focus) === 'now'
+  const first = store.enabledPacks.find(inFocus) ?? store.enabledPacks[0]
   if (first && !pack.value)
     void router.replace({ params: { packId: first.id }, query: route.query })
 })

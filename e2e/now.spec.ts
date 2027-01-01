@@ -9,6 +9,7 @@ import {
   link,
   newNote,
   title,
+  unfold,
 } from './pages'
 import { button, test } from './people'
 
@@ -84,6 +85,28 @@ test('opens with what is in focus, where a note takes one tap', async ({ page })
   await expect(notes(page, 'West')).toContainText('Hello')
   await page.goBack()
   await expect(button(page, 'Zoom in')).toBeVisible()
+})
+
+test('opens the part of the list in which something is in focus', async ({ page }) => {
+  await createList(page)
+  await link(page, 'All lists').click()
+  await button(page, 'Edit My list').click()
+  await page.getByRole('checkbox', { name: 'Test areas' }).check()
+  await button(page, 'Save').click()
+  await link(page, 'My list').click()
+  await expect(link(page, 'Test areas')).toHaveAttribute('aria-current', 'page')
+  await expect(link(page, 'Now')).toHaveCount(0)
+
+  await link(page, 'Test pages').click()
+  await unfold(page)
+  await setFocus(page, 'West')
+  await reopen(page)
+  await expect(link(page, 'Test pages')).toHaveAttribute('aria-current', 'page')
+  await expectView(page, 'Now')
+  await link(page, 'Test areas').click()
+  await expectView(page, 'List')
+  await link(page, 'Test pages').click()
+  await expectView(page, 'Now')
 })
 
 test('has the same unsaved text as the page', async ({ page }) => {
@@ -171,7 +194,7 @@ test('has places below their region, and folds them', async ({ page }) => {
   // A region leads to its place in the whole list. Everything is as before when coming back.
   await link(page, 'About Inner region').click()
   await expectView(page, 'All')
-  await expect(aboutRegion(page)).toHaveAttribute('aria-expanded', 'true')
+  await expect(aboutRegion(page).first()).toHaveAttribute('aria-expanded', 'true')
   await expect(heading(page, 'Inner region')).toBeFocused()
   await page.goBack()
   await expectView(page, 'Now')
