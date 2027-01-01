@@ -12,6 +12,8 @@ export interface ProgressEntry {
   done: boolean
   /** Local calendar date, YYYY-MM-DD. */
   date: string
+  /** Local time on that day, HH:MM:SS. Missing if an older app version wrote the entry. */
+  time?: string
   by: string
 }
 
@@ -88,8 +90,12 @@ export function readProgress(doc: Y.Doc): Map<string, ProgressEntry> {
 
 function readEntry(value: unknown): ProgressEntry | undefined {
   if (typeof value !== 'object' || value === null) return undefined
-  const { done, date, by } = value as Record<string, unknown>
+  const { done, date, time, by } = value as Record<string, unknown>
   if (typeof done !== 'boolean') return undefined
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined
-  return { done, date, by: cleanText(by, MAX_NICKNAME) }
+  return { done, date, ...(isTime(time) && { time }), by: cleanText(by, MAX_NICKNAME) }
+}
+
+function isTime(value: unknown): value is string {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(value)
 }

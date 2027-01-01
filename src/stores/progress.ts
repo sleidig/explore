@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import * as Y from 'yjs'
-import { today } from '@/format'
+import { localMoment } from '@/format'
 import { selectPacks } from '@/packs'
 import { countPack, countPacks } from '@/packs/count'
 import type { Pack, PackItem } from '@/packs/types'
@@ -188,9 +188,15 @@ export const useProgressStore = defineStore('progress', () => {
 
   function setDone(packId: string, itemId: string, done: boolean) {
     if (status.value !== 'ready') return
-    const previous = entry(packId, itemId)
-    const value = { done, date: today(), by: spaces.nickname ?? '' }
-    const saved = save((progress) => progress.set(progressKey(packId, itemId), value))
+    const key = progressKey(packId, itemId)
+    const value = { done, ...localMoment(), by: spaces.nickname ?? '' }
+    let previous: ProgressEntry | undefined
+    const saved = save((progress) => {
+      // As it is in the document: a newer app version may have written more than this one reads.
+      const stored = progress.get(key)
+      previous = stored instanceof Y.AbstractType ? undefined : stored
+      progress.set(key, value)
+    })
     lastChange.value = saved ? { packId, itemId, value, previous } : null
   }
 

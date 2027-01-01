@@ -26,11 +26,19 @@ function format(formatter: Intl.DateTimeFormat, iso: string, fallback: string): 
   return Number.isNaN(date.getTime()) ? fallback : formatter.format(date)
 }
 
+/** A moment as local calendar date, YYYY-MM-DD, and local time, HH:MM:SS. */
+export function localMoment(moment = new Date()): { date: string; time: string } {
+  const join = (separator: string, ...parts: number[]) =>
+    parts.map((n) => String(n).padStart(2, '0')).join(separator)
+  return {
+    date: join('-', moment.getFullYear(), moment.getMonth() + 1, moment.getDate()),
+    time: join(':', moment.getHours(), moment.getMinutes(), moment.getSeconds()),
+  }
+}
+
 /** Today as a local calendar date, YYYY-MM-DD. */
 export function today(): string {
-  const now = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  return localMoment().date
 }
 
 /** 1, "tick" → "1 tick"; 2, "tick" → "2 ticks" */

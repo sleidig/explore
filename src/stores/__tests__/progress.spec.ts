@@ -85,6 +85,15 @@ describe('progress store', () => {
       expect(progress.get('test/old')).toEqual(before)
     })
 
+    it('also restores what only other app versions understand', async () => {
+      const { store, progress } = await openStore()
+      const before = { done: true, date: '2020-05-17', time: '08:15:00', by: 'Alex', mood: 'great' }
+      progress.set('test/old', before)
+      store.setDone('test', 'old', false)
+      store.undo()
+      expect(progress.get('test/old')).toEqual(before)
+    })
+
     it('removes the entry if there was none before', async () => {
       const { store, progress } = await openStore()
       store.setDone('test', 'new', true)
@@ -154,6 +163,19 @@ describe('progress store', () => {
     }
     expect(store.entry('test', 'by')?.by).toBe('')
     expect(store.entry('test', 'long')?.by).toBe(`a ${'b'.repeat(28)}`)
+  })
+
+  it('writes the local day and time', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 31, 9, 5, 7) })
+    try {
+      const store = useProgressStore()
+      await store.open('id', newSpace)
+      store.setDone('test', 'a', true)
+      const expected = { done: true, date: '2026-12-31', time: '09:05:07', by: '' }
+      expect(store.entry('test', 'a')).toEqual(expected)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('writes the nickname of this device', async () => {
