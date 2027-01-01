@@ -21,8 +21,10 @@ onBeforeUnmount(store.close)
 </script>
 
 <template>
-  <RouterView v-slot="{ Component }">
-    <!-- Coming back from "Recent changes", search, filters and the map are as before. -->
-    <KeepAlive include="ListView"><component :is="Component" /></KeepAlive>
+  <RouterView v-slot="{ Component, route }">
+    <!-- Coming back from other pages, search, filters and the map are as before. -->
+    <KeepAlive include="ListView">
+      <component :is="Component" :key="route.name === 'about' ? route.path : undefined" />
+    </KeepAlive>
   </RouterView>
 </template>

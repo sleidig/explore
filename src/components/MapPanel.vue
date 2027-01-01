@@ -4,12 +4,15 @@ import { exploredText } from '@/statusText'
 import type { PackGroup, PackItem } from '@/packs/types'
 import type { ProgressEntry } from '@/sync/space'
 import GroupBadge from './GroupBadge.vue'
+import SubjectLink from './SubjectLink.vue'
 
 defineProps<{
   item: PackItem
   groups: PackGroup[] | undefined
   entry: ProgressEntry | undefined
   disabled: boolean
+  /** Set if the items of this pack have pages. */
+  pagesIn?: string | undefined
 }>()
 const emit = defineEmits<{ toggle: [done: boolean]; close: [] }>()
 
@@ -29,15 +32,18 @@ defineExpose({ top: () => panel.value?.getBoundingClientRect().top ?? Infinity }
       </span>
       <span aria-live="polite">{{ exploredText(entry) ?? 'Not explored yet' }}</span>
     </p>
-    <button
-      type="button"
-      class="btn toggle"
-      :class="{ primary: !entry?.done }"
-      :disabled="disabled"
-      @click="emit('toggle', !entry?.done)"
-    >
-      {{ entry?.done ? 'Untick' : 'Tick as explored' }}
-    </button>
+    <div class="actions">
+      <button
+        type="button"
+        class="btn toggle"
+        :class="{ primary: !entry?.done }"
+        :disabled="disabled"
+        @click="emit('toggle', !entry?.done)"
+      >
+        {{ entry?.done ? 'Untick' : 'Tick as explored' }}
+      </button>
+      <SubjectLink v-if="pagesIn" :pack-id="pagesIn" :subject="item" class="btn">About</SubjectLink>
+    </div>
   </section>
 </template>
 
@@ -86,8 +92,15 @@ p {
   flex-wrap: wrap;
   gap: 4px;
 }
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.actions a {
+  flex: none;
+}
 .toggle {
-  width: 100%;
+  flex: 1;
   min-height: 52px;
   font: 700 21px/1 var(--condensed);
 }

@@ -56,6 +56,10 @@ export async function invite(page: Page, nickname: string): Promise<string> {
   await page.goto('./')
   await openPack(page)
   await station(page, 'Alexanderplatz').check()
+  return inviteToOpenList(page, nickname)
+}
+
+export async function inviteToOpenList(page: Page, nickname: string): Promise<string> {
   await openShareDialog(page)
   await page.getByRole('dialog').getByLabel('Your name (optional)').fill(nickname)
   await button(page, 'Invite with live sync').click()

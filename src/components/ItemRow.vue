@@ -3,18 +3,21 @@ import type { PackGroup, PackItem } from '@/packs/types'
 import { exploredText } from '@/statusText'
 import type { ProgressEntry } from '@/sync/space'
 import GroupBadge from './GroupBadge.vue'
+import SubjectLink from './SubjectLink.vue'
 
 defineProps<{
   item: PackItem
   groups: PackGroup[] | undefined
   entry: ProgressEntry | undefined
   disabled: boolean
+  /** Set if the items of this pack have pages. */
+  pagesIn?: string | undefined
 }>()
 const emit = defineEmits<{ toggle: [done: boolean] }>()
 </script>
 
 <template>
-  <li>
+  <li :class="{ 'with-page': pagesIn }">
     <label :class="{ done: entry?.done }">
       <input
         type="checkbox"
@@ -30,6 +33,7 @@ const emit = defineEmits<{ toggle: [done: boolean] }>()
         <GroupBadge v-for="group in groups" :key="group.id" :group="group" />
       </span>
     </label>
+    <SubjectLink v-if="pagesIn" :pack-id="pagesIn" :subject="item" class="page" />
   </li>
 </template>
 
@@ -42,6 +46,19 @@ label {
   padding: 10px 4px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
+}
+.with-page {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.with-page label {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-bottom: 0;
+}
+.page {
+  flex: none;
+  padding-inline: 12px 4px;
 }
 input {
   flex: none;

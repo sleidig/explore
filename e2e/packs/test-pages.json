@@ -1,0 +1,36 @@
+{
+  "id": "test-pages",
+  "title": "Test pages",
+  "description": "The squares of the test areas, with topics and regions",
+  "version": 1,
+  "asOf": "2027-01",
+  "geometry": "test-areas.geojson",
+  "attribution": "Made up.",
+  "groups": [
+    {
+      "id": "all",
+      "name": "World",
+      "items": ["west", "middle", "east", "tiny"]
+    }
+  ],
+  "topics": [
+    { "id": "food", "name": "Food & drink" },
+    { "id": "culture", "name": "Culture", "hint": "Film, books, music" }
+  ],
+  "regions": [
+    {
+      "id": "inner-region",
+      "name": "Inner region",
+      "wikidata": "Q1",
+      "noWikivoyage": true,
+      "items": ["middle", "tiny"]
+    },
+    { "id": "outer-region", "name": "Outer region", "wikidata": "Q2", "items": ["west", "east"] }
+  ],
+  "items": [
+    { "id": "west", "name": "West" },
+    { "id": "middle", "name": "Middle", "wikidata": "Q3" },
+    { "id": "east", "name": "East" },
+    { "id": "tiny", "name": "Tiny", "coords": [0, 0.7] }
+  ]
+}

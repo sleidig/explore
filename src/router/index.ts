@@ -6,6 +6,7 @@ import ListView from '@/views/ListView.vue'
 import OverviewView from '@/views/OverviewView.vue'
 import SpaceView from '@/views/SpaceView.vue'
 import StartView from '@/views/StartView.vue'
+import SubjectView from '@/views/SubjectView.vue'
 
 // Part of the address, so that the back button, a reload and changing the pack keep or undo the choice.
 function listProps({ params, query }: RouteLocationNormalized) {
@@ -38,6 +39,12 @@ const router = createRouter({
       props: true,
       children: [
         { path: ':packId?', name: 'list', component: ListView, props: listProps },
+        {
+          path: ':packId/about/:subject',
+          name: 'about',
+          component: SubjectView,
+          props: true,
+        },
         // Comes before a pack with the same ID, so no pack may be called "changes".
         { path: 'changes', name: 'changes', component: ChangesView, props: true },
       ],

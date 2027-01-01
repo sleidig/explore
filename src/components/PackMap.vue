@@ -12,6 +12,7 @@ import {
 import { RouterLink } from 'vue-router'
 import { usePackMap } from '@/composables/usePackMap'
 import { groupsByItem } from '@/packs/filter'
+import { hasPages } from '@/packs/subject'
 import type { Pack, PackItem } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
 import MapLoading from './MapLoading.vue'
@@ -87,6 +88,7 @@ watch(selectedId, async () => {
       :groups="groups.get(selected.id)"
       :entry="store.entry(pack.id, selected.id)"
       :disabled="store.status !== 'ready'"
+      :pages-in="hasPages(pack) ? pack.id : undefined"
       @toggle="store.setDone(pack.id, selected.id, $event)"
       @close="selectedId = null"
     />

@@ -1,25 +1,44 @@
 <script setup lang="ts">
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import { findPack } from '@/packs'
+import { findSubject } from '@/packs/subject'
 
-defineProps<{ name: string | undefined }>()
+/** Leads back to where someone came from, if it was the list or a page about something in it. */
+const props = defineProps<{ name: string | undefined }>()
+const route = useRoute()
 const router = useRouter()
+
+const previous = findPrevious()
+// Inherits the ID of the list from the address.
+const target: RouteLocationRaw = previous?.fullPath ?? { name: 'list' }
+
+function findPrevious() {
+  const path: unknown = window.history.state?.back
+  if (typeof path !== 'string') return undefined
+  const location = router.resolve(path)
+  const isSameList = location.params.spaceId === route.params.spaceId
+  return isSameList && ['list', 'about'].includes(String(location.name)) ? location : undefined
+}
+
+function label(): string | undefined {
+  const { packId, subject } = previous?.params ?? {}
+  const pack = subject ? findPack(String(packId)) : undefined
+  return (pack && findSubject(pack, String(subject))?.name) ?? props.name
+}
 
 /** Like the back button if possible: shows the same part of the list, at the same position. */
 function goBack(event: MouseEvent, navigate: (event: MouseEvent) => void) {
-  const previous: unknown = window.history.state?.back
   const isNewTab = event.ctrlKey || event.metaKey || event.shiftKey
-  const cameFromList = typeof previous === 'string' && router.resolve(previous).name === 'list'
-  if (isNewTab || !cameFromList) return navigate(event)
+  if (isNewTab || !previous) return navigate(event)
   event.preventDefault()
   router.back()
 }
 </script>
 
 <template>
-  <!-- Inherits the ID of the list from the address. -->
-  <RouterLink v-slot="{ href, navigate }" :to="{ name: 'list' }" custom>
+  <RouterLink v-slot="{ href, navigate }" :to="target" custom>
     <a :href="href" @click="goBack($event, navigate)">
-      <span aria-hidden="true">‹</span><span class="name">{{ name ?? 'Back' }}</span>
+      <span aria-hidden="true">‹</span><span class="name">{{ label() ?? 'Back' }}</span>
     </a>
   </RouterLink>
 </template>

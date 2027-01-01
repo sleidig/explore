@@ -1,5 +1,5 @@
 import { computed, reactive, watch, type Ref } from 'vue'
-import { filterItems, type ListFilter } from '@/packs/filter'
+import { filterItems, listSections, type ListFilter } from '@/packs/filter'
 import type { Pack, PackItem } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
 
@@ -15,6 +15,7 @@ export function useListFilter(pack: Ref<Pack>) {
 
   const isExplored = (item: PackItem) => !!store.entry(pack.value.id, item.id)?.done
   const items = computed(() => filterItems(pack.value, filter, isExplored))
+  const sections = computed(() => listSections(pack.value, filter, items.value))
   /** The map shows what is explored, so it doesn't hide it. */
   const mapItems = computed(() =>
     filterItems(pack.value, { ...filter, hideExplored: false }, isExplored),
@@ -30,5 +31,5 @@ export function useListFilter(pack: Ref<Pack>) {
 
   watch(pack, () => (filter.groupId = null))
 
-  return { filter, items, mapItems, toggleGroup, clear }
+  return { filter, sections, mapItems, toggleGroup, clear }
 }

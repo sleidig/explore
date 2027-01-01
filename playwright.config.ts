@@ -8,8 +8,9 @@ const targets = [
   { name: 'subfolder', port: 4174, base: '/explore/' },
 ]
 
-// The map is tested with the small packs in e2e/packs/, which must not get into the real build.
-const map = { port: 4175, base: '/explore/', dir: 'node_modules/.tmp/map-test-build' }
+// Some tests need the small packs in e2e/packs/, which must not get into the real build.
+const testPacks = ['map.spec.ts', 'pages.spec.ts']
+const testBuild = { port: 4175, base: '/explore/', dir: 'node_modules/.tmp/test-packs-build' }
 
 // --bypass-lock: Vite otherwise refuses a second preview server for the same project.
 const preview = (port: number, base: string) =>
@@ -39,13 +40,13 @@ export default defineConfig({
   projects: [
     ...targets.map(({ name, port, base }) => ({
       name,
-      testIgnore: 'map.spec.ts',
+      testIgnore: testPacks,
       use: { baseURL: `http://localhost:${port}${base}` },
     })),
     {
-      name: 'map',
-      testMatch: 'map.spec.ts',
-      use: { baseURL: `http://localhost:${map.port}${map.base}` },
+      name: 'test-packs',
+      testMatch: testPacks,
+      use: { baseURL: `http://localhost:${testBuild.port}${testBuild.base}` },
     },
   ],
   webServer: [
@@ -55,9 +56,9 @@ export default defineConfig({
       reuseExistingServer: false,
     })),
     {
-      command: `npx vite build --outDir ${map.dir} && ${preview(map.port, map.base)} --outDir ${map.dir}`,
+      command: `npx vite build --outDir ${testBuild.dir} && ${preview(testBuild.port, testBuild.base)} --outDir ${testBuild.dir}`,
       env: { EXPLORE_PACKS: './e2e/packs' },
-      url: `http://localhost:${map.port}${map.base}`,
+      url: `http://localhost:${testBuild.port}${testBuild.base}`,
       reuseExistingServer: false,
     },
   ],

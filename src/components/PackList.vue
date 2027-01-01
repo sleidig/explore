@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, toRef, useTemplateRef, watch } from 'vue'
 import { useListFilter } from '@/composables/useListFilter'
 import { groupsByItem } from '@/packs/filter'
+import { hasPages } from '@/packs/subject'
 import type { Pack } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
 import GroupCards from './GroupCards.vue'
@@ -11,14 +12,19 @@ import MapLoading from './MapLoading.vue'
 import MapProblem from './MapProblem.vue'
 import PackCredit from './PackCredit.vue'
 import PackNotes from './PackNotes.vue'
+import RegionRow from './RegionRow.vue'
 
 const props = defineProps<{ pack: Pack; showsMap: boolean }>()
 const store = useProgressStore()
 
 const groups = computed(() => groupsByItem(props.pack))
-const { filter, items, mapItems, toggleGroup, clear } = useListFilter(toRef(() => props.pack))
+const { filter, sections, mapItems, toggleGroup, clear } = useListFilter(toRef(() => props.pack))
 
-const isEmpty = computed(() => !(props.showsMap ? mapItems : items).value.length)
+const isEmpty = computed(() =>
+  props.showsMap
+    ? !mapItems.value.length
+    : !sections.value.some(({ region, items }) => region || items.length),
+)
 
 // The map library is bigger than the rest of the app.
 const PackMap = defineAsyncComponent({
@@ -48,17 +54,23 @@ watch(filter, async () => {
       v-model:alphabetical="filter.alphabetical"
       :only-search="showsMap"
     />
-    <ul v-if="!showsMap">
-      <ItemRow
-        v-for="item in items"
-        :key="item.id"
-        :item="item"
-        :groups="groups.get(item.id)"
-        :entry="store.entry(pack.id, item.id)"
-        :disabled="store.status !== 'ready'"
-        @toggle="store.setDone(pack.id, item.id, $event)"
-      />
-    </ul>
+    <template v-if="!showsMap">
+      <template v-for="{ region, items } in sections" :key="region?.id ?? ''">
+        <RegionRow v-if="region" :pack="pack" :region="region" />
+        <ul v-if="items.length">
+          <ItemRow
+            v-for="item in items"
+            :key="item.id"
+            :item="item"
+            :groups="groups.get(item.id)"
+            :entry="store.entry(pack.id, item.id)"
+            :disabled="store.status !== 'ready'"
+            :pages-in="hasPages(pack) ? pack.id : undefined"
+            @toggle="store.setDone(pack.id, item.id, $event)"
+          />
+        </ul>
+      </template>
+    </template>
     <div role="status">
       <div v-if="isEmpty" class="empty">
         <p>

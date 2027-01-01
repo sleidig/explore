@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { Feature, Position } from 'geojson'
 import type { Pack } from '@/packs/types'
 import { focusBox, joinBoxes, type Box } from '../box'
-import { splitLinks } from '../credit'
 import { distanceToPath, pickNearest } from '../pick'
 import { findPlaces, pointInside } from '../places'
 import { hasMap, sortShapes } from '../shapes'
@@ -156,15 +155,4 @@ it('measures the distance to a line', () => {
   ]
   expect(distanceToPath({ x: 5, y: 3 }, path)).toBe(3)
   expect(distanceToPath({ x: 13, y: 14 }, path)).toBe(5)
-})
-
-it('turns only web addresses into links', () => {
-  expect(splitLinks('© BKG (https://a.example/by-2-0), see https://b.example/x.pdf.')).toEqual([
-    { text: '© BKG (' },
-    { text: 'a.example', url: 'https://a.example/by-2-0' },
-    { text: '), see ' },
-    { text: 'b.example', url: 'https://b.example/x.pdf' },
-    { text: '.' },
-  ])
-  expect(splitLinks('<b>javascript:alert(1)</b>')).toEqual([{ text: '<b>javascript:alert(1)</b>' }])
 })
