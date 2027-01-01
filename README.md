@@ -89,8 +89,9 @@ Rules:
 - `id` (pack) and `items[].id` must never change once published. Item IDs are unique within a pack only: 27 station IDs exist in both Berlin packs. Prefer Wikidata QIDs where they exist, slugs otherwise.
 - An item may belong to several groups (interchange stations).
 - Removed items stay in the pack with `"retired": true` so old progress still resolves. They don't count towards "N of M explored" (neither number), but existing ticks stay visible.
-- Automated tests check every pack: unique IDs, no group references to missing items, no published ID removed, and geometry that matches the items.
+- `npm run packs:check` and the automated tests check every pack: unique IDs, no group references to missing items, no published ID removed, geometry that matches the items, and more (`packs/scripts/rules.ts`).
 - No pack may have the ID `changes`: its address is taken by the page with recent changes.
+- **New packs**: the [guide](packs/GUIDE.md) goes from the idea to the live app. `npm run packs:new` starts a pack from a list of names, or from a kind of place in an area.
 - Small scripts in `packs/scripts/` build the packs from Wikidata and public boundary data, with the output committed. Sources, licences and decisions are in [`packs/README.md`](packs/README.md).
 
 Packs so far: Berlin U-Bahn (175 stations), Berlin S-Bahn (132, within city limits), countries of the world (197), German states (16) and districts (401). A first visit starts with the two Berlin packs.
@@ -221,7 +222,10 @@ e2e/            browser tests against the production build
   relay.ts      minimal Nostr relay, so that tests don't need the internet
 packs/
   *.json, *.geojson
-  scripts/      shared.ts           – fetching, matching to Wikidata, simplifying, checking, writing
+  GUIDE.md      how to make a new pack
+  scripts/      shared.ts           – fetching, matching to Wikidata, simplifying, writing
+                rules.ts, check.ts  – what every pack must fulfil; `packs:check`
+                new.ts, list.ts     – `packs:new`: starts a pack from a text file or from Wikidata
                 berlin.ts, countries.ts, germany.ts – build the packs
 scripts/        publish-pack-ids.ts – records item IDs as published
 ```
@@ -243,6 +247,7 @@ npm run check                     # everything CI checks; run before pushing
 - **Deployment**: every push to `main` that passes is published to <https://explore.sleidig.de> with GitHub Pages (<https://sleidig.github.io/explore/> redirects there); what goes live is the exact build that was tested. The page footer shows its commit.
 - **Updates**: the app looks for a new version when it's opened or brought back to the foreground, and offers a reload. It never reloads by itself.
 - **Pull requests** (for later; for now, work happens on `main`): they run the same checks with read-only permissions and never deploy. A new push cancels the older run. To enforce this, protect `main` and require the `check` job.
+- **New packs**: see the [guide](packs/GUIDE.md).
 - **Rebuilding packs**: `npm run packs:build`, or e.g. `npm run packs:build:berlin`. Downloads are kept in `node_modules/.cache/packs`; delete that folder for newer data.
 - **After adding pack items**: run `npm run packs:publish-ids` and commit the result. From then on, a test fails if one of these IDs disappears.
 
@@ -262,7 +267,7 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
 2. **File/link sync** — several lists, export/import by file and link with preview, nicknames. **Done.**
 3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status. **Done**, except for a test between two phones on mobile data.
 4. **More packs + map view** — countries of the world, German states and districts, with coordinates and shapes for all packs; an offline map that shows progress. **Done.**
-5. **Pack tooling** — a guide and scripts for making new list packs.
+5. **Pack tooling** — a [guide](packs/GUIDE.md) for making new list packs, `packs:new` to start one from Wikidata, `packs:check` to check it. **Done.**
 6. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
 ## Risks & open questions

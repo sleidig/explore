@@ -1,0 +1,252 @@
+# Making a new list pack
+
+From the idea to the live app. The fields of a pack are explained in [`README.md`](README.md) here, and the format in the [main README](../README.md#list-packs). A pack is only data: the app finds new files in `packs/` by itself.
+
+The short version:
+
+1. [Decide](#1-decide-what-is-on-the-list) what is on the list, before collecting anything.
+2. Make the pack: [a plain list](#2a-a-plain-list), [places as dots](#2b-places-as-dots) or [areas](#2c-areas).
+3. Run `npm run packs:check` and do what it says.
+4. [Compare](#3-check-it) with an official list and look at it in the app.
+5. [Publish](#4-publish-it). Only from then on are the item IDs permanent.
+
+## 1. Decide what is on the list
+
+**Which kind of pack?**
+
+| Kind | Examples | How |
+|---|---|---|
+| Plain list, no map | dishes, books | names in a text file, `packs:new --slugs` |
+| Places as dots | museums, national parks | `packs:new`, from Wikidata |
+| Areas | regions, countries | a short script with boundaries |
+| Lines with stations | U-Bahn | special case: see `scripts/berlin.ts`. Names and order are written by hand |
+
+Areas look best on the map, but are the most work. Dots are fine for everything that you would mark with a pin.
+
+**Where does the list end?** Answer these questions first and write the answers into `notes` of the pack. Ask the owner if it isn't obvious. Changing your mind later is hard, as published items can't be removed.
+
+- What counts? Is a collection or a memorial a museum?
+- Closed, former, planned or temporarily closed places?
+- Territories, exclaves, disputed areas? Whose view do you follow? See how `countries.json` does it.
+- Places on the border, or in two areas?
+- Is it a list that someone can finish? 20 to 400 items work well.
+- Which language do the names have? Use one for the whole pack.
+
+**Is there an official list?** Find one that you can compare with, at least its number of items.
+
+### Sources and licences
+
+The app is public, so everything in a pack is republished. In practice:
+
+| Licence | What it means here |
+|---|---|
+| CC0, public domain, dl-de/zero | Use it freely. Name the source anyway |
+| dl-de/by, CC BY | Use it, with the credit in the exact form that the source asks for. Say that the shapes were changed (simplified) |
+| ODbL (OpenStreetMap) | Don't store it. A database with parts of it has to be offered under the ODbL as well. Comparing with it is fine |
+| Non-commercial, or no licence given | Avoid it. Being visible on a website is not a permission |
+
+`attribution` is the credit. It is shown below the map and in "About this list". Web addresses in it become links. It is required as soon as a pack has shapes.
+
+## 2a. A plain list
+
+Write one name per line to `packs/<id>.txt`. Git ignores this file. Then run:
+
+```sh
+npm run packs:new -- german-dishes --slugs
+```
+
+This makes `packs/german-dishes.json`. The IDs are made of the names: `Grüne Soße` becomes `grune-sosse`. Without `--slugs`, the names are looked up in Wikidata as described below. That is better if most items have an entry there, as QIDs are unambiguous.
+
+Go on with [groups and colours](#groups-and-colours), or [check it](#3-check-it).
+
+## 2b. Places as dots
+
+You need the QIDs (the IDs in Wikidata) of a kind of place and of an area. Search for both on <https://www.wikidata.org>: "national park" is `Q46169`, Austria is `Q40`. Then:
+
+```console
+$ npm run packs:new -- austrian-parks --class Q46169 --in Q40
+Looking for "national park" in "Austria". This may take a minute.
+Created packs/austrian-parks.txt with 9 items.
+
+To decide:
+  Q123614565 has no name in "en". Write one before the QID, or remove the line:
+    … | Q123614565
+    https://www.wikidata.org/wiki/Q123614565
+  …
+Nothing written yet: 2 open. Change packs/austrian-parks.txt and run this again.
+```
+
+The text file now has everything that Wikidata knows, with its description. **Go through all of it**, not only the questions: Wikidata is often incomplete, and generous about what belongs to a class.
+
+```
+Kalkalpen National Park | Q686047 # national park
+National Park Thayatal | Q612901 # national park in Austria
+Salzburger Lungau and Kärntner Nockberge | Q700204 # biosphere reserve in Austria
+```
+
+- Remove lines that don't belong there. Here these are the biosphere reserve and the two without a name. `CLOSED` in a comment is a hint.
+- Change names as you like. Here, `National Park Thayatal` becomes `Thayatal National Park` like the others.
+- Add what is missing. A name is enough.
+
+Run the same command again. It doesn't search for everything anew, but reads your file, and writes `packs/austrian-parks.json` once nothing is open. The result has 6 parks, as many as [Nationalparks Austria](https://www.nationalparksaustria.at/en/) lists.
+
+**With your own list of names**, write `packs/<id>.txt` yourself and run the command without `--class` and `--in`, or with them to narrow the search. A name that exactly one item has is taken, and listed under "Matched by name": check the descriptions. Otherwise you get the candidates as lines to copy:
+
+```
+"Neues Museum" is the name of 3 items. Use one of these lines:
+    Neues Museum | Q157316 # Name eines der Museumsgebäude auf der Museumsinsel in Berlin
+    Neues Museum | Q63532863 # Hauptgebäude des Focke-Museums in Bremen-Schwachausen
+    …
+```
+
+Lines of the text file:
+
+| Line | Meaning |
+|---|---|
+| `Name` | look it up |
+| `Name \| Q123` | this item in Wikidata |
+| `Name \| Q123 \| 13.3777, 52.5163` | with own coordinates: **longitude first**, the other way round than in most map apps |
+| `Name \| -` | has no item in Wikidata, so the ID is made of the name |
+
+More to know:
+
+- `--language de` is for German names and descriptions.
+- Once the pack exists, `--overwrite` replaces its items. Title, notes, groups and shapes stay.
+- If Wikidata takes too long, choose a smaller area or a more specific class.
+- Answers are kept in `node_modules/.cache/packs`. Delete this folder if you have changed something in Wikidata.
+- Any other selection, such as World Heritage Sites, is possible with an own query on <https://query.wikidata.org>. Put the QIDs into the text file, one per line: the names are added.
+
+**A background** is optional. Without one, the dots are on a plain surface. For a border around them, add a script such as `scripts/austrian-parks.ts`, which can run again at any time:
+
+```ts
+import { download, mapshaper, readPack, writePack } from './shared.ts'
+
+const source =
+  'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson'
+const [country] = mapshaper(3, await download(source), '-filter', 'ADM0_A3 == "AUT"')
+writePack(
+  {
+    ...readPack('austrian-parks'),
+    geometry: 'austrian-parks.geojson',
+    attribution: 'Places: Wikidata (CC0). Border: made with Natural Earth.',
+  },
+  [
+    {
+      type: 'Feature',
+      properties: { id: 'austria', kind: 'background' },
+      geometry: country!.geometry,
+    },
+  ],
+)
+```
+
+## 2c. Areas
+
+**Find boundaries:**
+
+| Source | Good for | Licence |
+|---|---|---|
+| [Natural Earth](https://www.naturalearthdata.com/downloads/) | countries, states and provinces of the whole world, with QIDs. Less precise, and some provinces are out of date | public domain |
+| Mapping or statistics agency of the country, such as the [BKG](https://gdz.bkg.bund.de) for Germany | official and current boundaries | differs, often with credit |
+| [GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) (Eurostat) | regions of Europe (NUTS). These are for statistics and not always what people call a region | only non-commercial, with credit. Prefer another source |
+
+Prefer files made for small scales (1:1 million or less): they are smaller and already simplified well. Use the address of a fixed version, so that the result stays the same. To see what is in a file, and which fields it has, drop it on <https://mapshaper.org>.
+
+**Write a script.** This is a complete one, for the states of Austria:
+
+```ts
+// States of Austria, from Natural Earth (public domain).
+import { byName, download, mapshaper, writePack } from './shared.ts'
+
+// A fixed version, so that the result stays the same.
+const source =
+  'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson'
+
+const shapes = mapshaper(
+  3,
+  await download(source),
+  ...['-filter', 'adm0_a3 == "AUT"'],
+  ...['-simplify', 'weighted', 'keep-shapes', '40%', '-clean'],
+)
+const states = shapes
+  .map(({ geometry, properties }) => ({
+    id: properties.wikidataid as string,
+    name: properties.name_en as string,
+    geometry,
+  }))
+  .sort(byName('en'))
+
+writePack(
+  {
+    id: 'austrian-states',
+    version: 1,
+    title: 'Austrian states',
+    description: `The ${states.length} states of Austria`,
+    asOf: '2027-01',
+    geometry: 'austrian-states.geojson',
+    attribution: 'Made with Natural Earth.',
+    items: states.map(({ id, name }) => ({ id, name })),
+  },
+  states.map(({ id, geometry }) => ({ type: 'Feature', properties: { id }, geometry })),
+)
+```
+
+Save it as `scripts/austria.ts`, add `"packs:build:austria": "node packs/scripts/austria.ts"` to `package.json`, and run it:
+
+```console
+$ npm run packs:build:austria
+austrian-states: 9 items, 9 features
+```
+
+`mapshaper` takes the same commands as the [program of this name](https://github.com/mbloch/mapshaper/wiki/Command-Reference) and is downloaded on first use. Often needed:
+
+- `-proj wgs84` if the source isn't in degrees. `packs:check` notices that.
+- `-dissolve region` to merge smaller areas, here by the field `region`.
+- No QIDs in the source? Match by an official code: `wikidataByCode('P300')` finds items by their ISO 3166-2 code such as `AT-7`. `germany.ts` does this with district codes. Avoid matching by name.
+- Areas that are too small to tap need `coords` as well. `countries.ts` shows how.
+- Land that isn't on the list, but belongs on the map: `kind: 'background'`.
+
+**How much detail?** Everyone downloads the shapes of all packs on the first visit, also those who never open the map. All packs together have about 250 KB compressed now. `packs:check` shows the size. Aim for 30 KB for a few dozen areas and at most 100 KB for hundreds. Lower the percentage of `-simplify` until you see it at the zoom level of a whole screen, then go back a step. Three decimals (the first argument of `mapshaper`) are about 100 m and enough for anything bigger than a city.
+
+## Groups and colours
+
+`groups` are optional. They become cards with an own progress bar that filter the list. Use them for 3 to 20 groups that people know, such as states or continents. Nobody loses ticks if groups change later.
+
+- For a few groups, edit the JSON. For many, make them in a script, as in `countries.ts`.
+- `packs:check` tells if an item is in no group or a colour is hard to read. Dark colours with white text work best. Light ones need `"textColor": "#111111"`. In a script, `textColor(color)` does this.
+- Use official colours where there are any, such as those of lines. Otherwise choose ones that are easy to tell apart.
+
+## 3. Check it
+
+1. Edit `title`, `description` and `notes` in the JSON, or in the script if there is one.
+2. `npm run packs:check -- <id>` checks the pack without network. Errors must be fixed. Warnings may be fine, but need a reason.
+3. Compare with the official list: the number of items first, then the names. Doing this one by one is worth it, as ticks depend on it.
+4. Look at it with `npm run dev`. Create a new list with the pack. Try the search, every group, and the map on a narrow window: zoom in, tap the smallest places, and look for dots in the wrong country.
+5. Add sources, decisions and what you compared with to [`README.md`](README.md). For a region, you can also add its limits to `bounds` in `src/packs/__tests__/packs.spec.ts`, which finds misplaced items later.
+
+## 4. Publish it
+
+**Item IDs and the pack ID are permanent from here on.** Ticks only refer to them. Before this step, everything can still be changed or deleted.
+
+```sh
+npm run packs:publish-ids   # records the IDs in src/packs/__tests__/published-ids.json
+npm run check               # everything that CI checks
+```
+
+`packs:publish-ids` takes all packs in the folder, so remove experiments first. Look at the diff, then commit the pack, its shapes, its script and `published-ids.json` together. Change `README.md` (packs so far) as well.
+
+After a push to `main`, CI runs the same checks and puts the app online. It never builds packs or asks Wikidata: what is committed counts. The app then offers a reload to everyone. The new pack isn't in existing lists: people add it by editing a list.
+
+## 5. Change it later
+
+Edit the JSON, or the script if there is one. Increase `version`, update `asOf`, then run `packs:check`, and `packs:publish-ids` if there are new items.
+
+| Change | What to do |
+|---|---|
+| New name | Change only `name`. The ID stays, even if it is a slug of the old name |
+| New item | Add it, also to its group. Get QID and coordinates from its page in Wikidata |
+| Item no longer exists | Add `"retired": true`. It stays in the file, and ticks stay visible. It needs no shape anymore |
+| Two items become one | Retire both and add the new one. Or keep one of them, if most people would say it is the same |
+| Wrong QID as ID | Leave it. If it matters, retire the item and add the right one, but its ticks don't move |
+| Wrong coordinates | Correct them in Wikidata too, so that they don't come back |
+| New version of the boundaries | Change the address in the script. If an area is gone, the script refuses until the retired item is in `items` |

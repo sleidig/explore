@@ -63,7 +63,9 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 
 ## Data notes
 
-See `packs/README.md` for pack format details, sources and how the Berlin packs were verified.
+See `packs/README.md` for pack format details, sources and how the packs were verified.
+
+**To make or change a list pack, follow [`packs/GUIDE.md`](packs/GUIDE.md)** and run `npm run packs:check`. The rules are only in `packs/scripts/rules.ts`. Ask the owner about the scope of a list before publishing its IDs.
 
 ## Conventions
 
