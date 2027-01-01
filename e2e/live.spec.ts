@@ -1,4 +1,6 @@
+import { writeFile } from 'node:fs/promises'
 import {
+  chromium,
   expect,
   test as base,
   type BrowserContext,
@@ -357,3 +359,114 @@ test.describe('on an iPhone', () => {
     await expect(status(bob)).toContainText('Connected with Alice')
   })
 })
+
+test.describe('scanning', () => {
+  test('joins with the code that another device shows', async ({ newPerson, relay, baseURL }) => {
+    const alice = await newPerson()
+    await invite(alice, 'Alice')
+    const code = await alice.getByRole('img', { name: 'QR code with the invite' }).screenshot()
+
+    const file = test.info().outputPath('camera.y4m')
+    await writeFile(file, await toVideo(alice, code))
+    const phone = await chromium.launch({
+      args: [
+        ...test.info().project.use.launchOptions!.args!,
+        '--use-fake-ui-for-media-stream',
+        '--use-fake-device-for-media-stream',
+        `--use-file-for-fake-video-capture=${file}`,
+      ],
+    })
+    try {
+      const context = await phone.newContext({ baseURL })
+      await useRelay(context, relay.url)
+      const bob = await context.newPage()
+      await bob.goto('./#/join')
+      await button(bob, 'Scan code').click()
+      await expect(bob.getByRole('heading', { name: 'Join “My list”?' })).toBeVisible()
+      await expect(bob.locator('video')).toBeHidden()
+      await button(bob, 'Join list').click()
+      await expect(status(bob)).toContainText('Connected with Alice')
+      await openPack(bob)
+      await expect(station(bob, 'Alexanderplatz')).toBeChecked()
+    } finally {
+      await phone.close()
+    }
+  })
+
+  test('explains what to do when the camera may not be used', async ({ newPerson }) => {
+    const page = await newPerson()
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = () =>
+        Promise.reject(new DOMException('', 'NotAllowedError'))
+    })
+    await page.goto('./#/join')
+    await button(page, 'Scan code').click()
+    await expect(page.getByRole('status').first()).toHaveText(
+      /may not use the camera.*paste the link/,
+    )
+    await expect(page.getByLabel('Or paste a link')).toBeVisible()
+    await button(page, 'Close').click()
+    await expect(button(page, 'Scan code')).toBeVisible()
+  })
+
+  test('switches the camera off when leaving, even before it has started', async ({
+    newPerson,
+  }) => {
+    const page = await newPerson()
+    await page.addInitScript(() => {
+      const tracks: MediaStreamTrack[] = []
+      Object.assign(window, { tracks })
+      navigator.mediaDevices.getUserMedia = async () => {
+        await new Promise((resolve) => Object.assign(window, { allow: resolve }))
+        const stream = document.createElement('canvas').captureStream(5)
+        tracks.push(...stream.getTracks())
+        return stream
+      }
+    })
+    const allow = () => page.evaluate(() => (window as unknown as { allow: () => void }).allow())
+    const states = () =>
+      page.evaluate(() =>
+        (window as unknown as { tracks: MediaStreamTrack[] }).tracks.map((t) => t.readyState),
+      )
+    await page.goto('./#/join')
+    await button(page, 'Scan code').click()
+    await page.getByRole('link', { name: 'All lists' }).click()
+    await allow()
+    await expect.poll(states).toEqual(['ended'])
+
+    await page.goto('./#/join')
+    await button(page, 'Scan code').click()
+    await allow()
+    await expect.poll(states).toEqual(['ended', 'live'])
+    await button(page, 'Stop scanning').click()
+    await expect.poll(states).toEqual(['ended', 'ended'])
+  })
+})
+
+/** What a camera would see: the picture on a grey background, as an uncompressed Y4M video. */
+async function toVideo(page: Page, picture: Buffer): Promise<Buffer> {
+  const [width, height] = [640, 480]
+  const base64 = await page.evaluate(
+    async ([png, w, h]) => {
+      const blob = await (await fetch(`data:image/png;base64,${png}`)).blob()
+      const image = await createImageBitmap(blob)
+      const canvas = new OffscreenCanvas(w, h)
+      const context = canvas.getContext('2d')!
+      context.fillStyle = '#777'
+      context.fillRect(0, 0, w, h)
+      // Slightly turned, as nobody holds a phone straight.
+      context.translate(w / 2, h / 2)
+      context.rotate(0.1)
+      context.drawImage(image, -170, -170, 340, 340)
+      const { data } = context.getImageData(0, 0, w, h)
+      let luma = ''
+      for (let i = 0; i < data.length; i += 4) luma += String.fromCharCode(data[i]!)
+      return btoa(luma)
+    },
+    [picture.toString('base64'), width, height] as const,
+  )
+  const grey = Buffer.alloc((width * height) / 2, 128)
+  const frame = Buffer.concat([Buffer.from('FRAME\n'), Buffer.from(base64, 'base64'), grey])
+  const header = Buffer.from(`YUV4MPEG2 W${width} H${height} F10:1 Ip A1:1 C420mpeg2\n`)
+  return Buffer.concat([header, frame, frame])
+}

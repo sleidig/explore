@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import QrScanner from './QrScanner.vue'
 
 const emit = defineEmits<{ file: [file: File]; text: [text: string] }>()
 const text = ref('')
+const isScanning = ref(false)
+
+function useCode(link: string) {
+  isScanning.value = false
+  emit('text', link)
+}
 
 function chooseFile(event: Event) {
   const input = event.target as HTMLInputElement
@@ -14,12 +21,18 @@ function chooseFile(event: Event) {
 </script>
 
 <template>
-  <p>Open a list that someone sent you, or a backup of your own.</p>
-  <!-- No `accept`: iOS would grey out files whose type it doesn't recognise. -->
-  <label class="btn primary">
-    Choose file
-    <input type="file" @change="chooseFile" />
-  </label>
+  <p>Join someone’s list, or open one that you got or saved as a file.</p>
+  <QrScanner v-if="isScanning" @scan="useCode" @close="isScanning = false" />
+  <div class="buttons">
+    <button v-if="!isScanning" type="button" class="btn primary" @click="isScanning = true">
+      Scan code
+    </button>
+    <!-- No `accept`: iOS would grey out files whose type it doesn't recognise. -->
+    <label class="btn">
+      Choose file
+      <input type="file" @change="chooseFile" />
+    </label>
+  </div>
   <form @submit.prevent="emit('text', text)">
     <label class="field">
       Or paste a link
