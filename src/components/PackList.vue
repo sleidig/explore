@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, toRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, toRef, useTemplateRef, watch } from 'vue'
 import { useListFilter } from '@/composables/useListFilter'
 import { groupsByItem } from '@/packs/filter'
 import type { Pack } from '@/packs/types'
@@ -7,17 +7,30 @@ import { useProgressStore } from '@/stores/progress'
 import GroupCards from './GroupCards.vue'
 import ItemRow from './ItemRow.vue'
 import ListControls from './ListControls.vue'
+import MapLoading from './MapLoading.vue'
+import MapProblem from './MapProblem.vue'
+import PackCredit from './PackCredit.vue'
 import PackNotes from './PackNotes.vue'
 
-const props = defineProps<{ pack: Pack }>()
+const props = defineProps<{ pack: Pack; showsMap: boolean }>()
 const store = useProgressStore()
 
 const groups = computed(() => groupsByItem(props.pack))
-const { filter, items, toggleGroup, clear } = useListFilter(toRef(() => props.pack))
+const { filter, items, mapItems, toggleGroup, clear } = useListFilter(toRef(() => props.pack))
+
+const isEmpty = computed(() => !(props.showsMap ? mapItems : items).value.length)
+
+// The map library is bigger than the rest of the app.
+const PackMap = defineAsyncComponent({
+  loader: () => import('./PackMap.vue'),
+  loadingComponent: MapLoading,
+  errorComponent: MapProblem,
+})
 
 // After filtering, show the first match instead of some place further down.
 const list = useTemplateRef('list')
 watch(filter, async () => {
+  if (props.showsMap) return
   await nextTick()
   if (list.value && list.value.getBoundingClientRect().top < 0) list.value.scrollIntoView()
 })
@@ -25,16 +38,17 @@ watch(filter, async () => {
 
 <template>
   <div class="wrap">
-    <GroupCards :pack="pack" :selected="filter.groupId" @toggle="toggleGroup" />
+    <GroupCards :pack="pack" :selected="filter.groupId" :compact="showsMap" @toggle="toggleGroup" />
   </div>
 
-  <main ref="list" class="wrap">
+  <main ref="list" class="wrap" :class="{ 'with-map': showsMap }">
     <ListControls
       v-model:query="filter.query"
       v-model:hide-explored="filter.hideExplored"
       v-model:alphabetical="filter.alphabetical"
+      :only-search="showsMap"
     />
-    <ul>
+    <ul v-if="!showsMap">
       <ItemRow
         v-for="item in items"
         :key="item.id"
@@ -46,7 +60,7 @@ watch(filter, async () => {
       />
     </ul>
     <div role="status">
-      <div v-if="!items.length" class="empty">
+      <div v-if="isEmpty" class="empty">
         <p>
           {{
             filter.query.trim() ? 'Nothing matches your search.' : 'Everything here is explored.'
@@ -55,7 +69,17 @@ watch(filter, async () => {
         <button type="button" class="btn" @click="clear">Show everything</button>
       </div>
     </div>
-    <PackNotes :pack="pack" />
+    <template v-if="showsMap">
+      <PackMap
+        :key="pack.id"
+        :pack="pack"
+        :items="mapItems"
+        :group-id="filter.groupId"
+        :query="filter.query"
+      />
+      <PackCredit v-if="pack.attribution" class="credit" :text="pack.attribution" />
+    </template>
+    <PackNotes v-else :pack="pack" />
   </main>
 </template>
 
@@ -69,5 +93,21 @@ ul {
   padding-block: 30px;
   color: var(--muted);
   text-align: center;
+}
+.with-map {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-inline: 0;
+}
+.with-map > .controls,
+.credit {
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+.with-map .empty {
+  padding-block: 10px;
+}
+.credit {
+  margin: 4px 0;
 }
 </style>

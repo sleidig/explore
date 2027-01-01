@@ -1,4 +1,6 @@
 <script setup lang="ts">
+/** Hiding and sorting make no sense on a map. */
+defineProps<{ onlySearch?: boolean }>()
 const query = defineModel<string>('query', { required: true })
 const hideExplored = defineModel<boolean>('hideExplored', { required: true })
 const alphabetical = defineModel<boolean>('alphabetical', { required: true })
@@ -17,17 +19,19 @@ const alphabetical = defineModel<boolean>('alphabetical', { required: true })
       :value="query"
       @input="query = ($event.target as HTMLInputElement).value"
     />
-    <button type="button" :aria-pressed="hideExplored" @click="hideExplored = !hideExplored">
-      Hide explored
-    </button>
-    <button
-      type="button"
-      aria-label="Sort A–Z"
-      :aria-pressed="alphabetical"
-      @click="alphabetical = !alphabetical"
-    >
-      A–Z
-    </button>
+    <template v-if="!onlySearch">
+      <button type="button" :aria-pressed="hideExplored" @click="hideExplored = !hideExplored">
+        Hide explored
+      </button>
+      <button
+        type="button"
+        aria-label="Sort A–Z"
+        :aria-pressed="alphabetical"
+        @click="alphabetical = !alphabetical"
+      >
+        A–Z
+      </button>
+    </template>
   </div>
 </template>
 

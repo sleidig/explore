@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatMonth } from '@/format'
 import type { Pack } from '@/packs/types'
+import PackCredit from './PackCredit.vue'
 
 defineProps<{ pack: Pack }>()
 </script>
@@ -12,6 +13,7 @@ defineProps<{ pack: Pack }>()
     <ul v-if="pack.notes?.length">
       <li v-for="note in pack.notes" :key="note">{{ note }}</li>
     </ul>
+    <PackCredit v-if="pack.attribution" :text="pack.attribution" />
   </details>
 </template>
 

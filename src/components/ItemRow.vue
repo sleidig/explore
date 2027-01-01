@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { formatDay } from '@/format'
 import type { PackGroup, PackItem } from '@/packs/types'
+import { exploredText } from '@/statusText'
 import type { ProgressEntry } from '@/sync/space'
 import GroupBadge from './GroupBadge.vue'
 
@@ -24,10 +24,7 @@ const emit = defineEmits<{ toggle: [done: boolean] }>()
       />
       <span class="text">
         <span class="name">{{ item.name }}</span>
-        <small v-if="entry?.done">
-          Explored {{ formatDay(entry.date)
-          }}<template v-if="entry.by"> by {{ entry.by }}</template>
-        </small>
+        <small v-if="entry?.done">{{ exploredText(entry) }}</small>
       </span>
       <span v-if="groups" class="badges">
         <GroupBadge v-for="group in groups" :key="group.id" :group="group" />

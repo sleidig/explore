@@ -1,4 +1,4 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
 import { useSpacesStore } from '@/stores/spaces'
 import ChangesView from '@/views/ChangesView.vue'
 import ImportView from '@/views/ImportView.vue'
@@ -6,6 +6,11 @@ import ListView from '@/views/ListView.vue'
 import OverviewView from '@/views/OverviewView.vue'
 import SpaceView from '@/views/SpaceView.vue'
 import StartView from '@/views/StartView.vue'
+
+// Part of the address, so that the back button, a reload and changing the pack keep or undo the choice.
+function listProps({ params, query }: RouteLocationNormalized) {
+  return { ...params, view: query.view === 'map' ? 'map' : 'list' }
+}
 
 // Hash routing works on any static host and keeps invite secrets out of server logs.
 const router = createRouter({
@@ -32,7 +37,7 @@ const router = createRouter({
       component: SpaceView,
       props: true,
       children: [
-        { path: ':packId?', name: 'list', component: ListView, props: true },
+        { path: ':packId?', name: 'list', component: ListView, props: listProps },
         // Comes before a pack with the same ID, so no pack may be called "changes".
         { path: 'changes', name: 'changes', component: ChangesView, props: true },
       ],

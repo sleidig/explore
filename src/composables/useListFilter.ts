@@ -1,6 +1,6 @@
 import { computed, reactive, watch, type Ref } from 'vue'
 import { filterItems, type ListFilter } from '@/packs/filter'
-import type { Pack } from '@/packs/types'
+import type { Pack, PackItem } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
 
 /** Filter settings for the shown list, and the items that match them. */
@@ -13,8 +13,11 @@ export function useListFilter(pack: Ref<Pack>) {
     alphabetical: false,
   })
 
-  const items = computed(() =>
-    filterItems(pack.value, filter, (item) => !!store.entry(pack.value.id, item.id)?.done),
+  const isExplored = (item: PackItem) => !!store.entry(pack.value.id, item.id)?.done
+  const items = computed(() => filterItems(pack.value, filter, isExplored))
+  /** The map shows what is explored, so it doesn't hide it. */
+  const mapItems = computed(() =>
+    filterItems(pack.value, { ...filter, hideExplored: false }, isExplored),
   )
 
   function toggleGroup(id: string) {
@@ -27,5 +30,5 @@ export function useListFilter(pack: Ref<Pack>) {
 
   watch(pack, () => (filter.groupId = null))
 
-  return { filter, items, toggleGroup, clear }
+  return { filter, items, mapItems, toggleGroup, clear }
 }

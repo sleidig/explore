@@ -20,6 +20,7 @@ const built = formatDay(__BUILD_DATE__.slice(0, 10))
     <UpdateToast />
     <IncomingToast />
     <UndoToast />
+    <div id="bottom-panel"></div>
   </div>
 </template>
 

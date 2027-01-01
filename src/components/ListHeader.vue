@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, useTemplateRef } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { useSelectedInView } from '@/composables/useSelectedInView'
+import { hasMap } from '@/map/shapes'
 import type { Pack } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
 import { useSpacesStore } from '@/stores/spaces'
@@ -9,9 +11,12 @@ import ProgressBar from './ProgressBar.vue'
 import SignHeader from './SignHeader.vue'
 import SyncStatus from './SyncStatus.vue'
 
-const props = defineProps<{ pack: Pack | undefined }>()
+const props = defineProps<{ pack: Pack | undefined; showsMap: boolean }>()
+const route = useRoute()
 const store = useProgressStore()
 const spaces = useSpacesStore()
+
+useSelectedInView(useTemplateRef('packTabs'), '[aria-current]', () => [props.pack, props.showsMap])
 
 const count = computed(() => props.pack && store.count(props.pack))
 const space = computed(() => spaces.find(store.openId ?? ''))
@@ -22,20 +27,42 @@ const isShared = computed(() => space.value?.live !== undefined)
 </script>
 
 <template>
-  <SignHeader>
+  <SignHeader :class="{ compact: showsMap }">
     <div class="top">
       <OverviewLink />
       <span class="list-name">{{ name }}</span>
     </div>
-    <nav v-if="store.status !== 'waiting'" aria-label="Parts of this list">
-      <RouterLink v-for="p in store.enabledPacks" :key="p.id" :to="{ params: { packId: p.id } }">
+    <nav
+      v-if="store.status !== 'waiting'"
+      ref="packTabs"
+      class="packs"
+      aria-label="Parts of this list"
+    >
+      <RouterLink
+        v-for="p in store.enabledPacks"
+        :key="p.id"
+        :to="{ params: { packId: p.id }, query: route.query }"
+      >
         {{ p.title }}
       </RouterLink>
     </nav>
     <template v-if="pack && count">
-      <h1>
-        <b>{{ count.done }}</b> of {{ count.total }} explored
-      </h1>
+      <div class="count">
+        <h1>
+          <b>{{ count.done }}</b> of {{ count.total }} explored
+        </h1>
+        <nav v-if="hasMap(pack)" class="views" aria-label="View">
+          <RouterLink :to="{ query: {} }" :aria-current="showsMap ? undefined : 'true'">
+            List
+          </RouterLink>
+          <RouterLink
+            :to="{ query: { view: 'map' } }"
+            :aria-current="showsMap ? 'true' : undefined"
+          >
+            Map
+          </RouterLink>
+        </nav>
+      </div>
       <ProgressBar :value="count.done" :max="count.total" :aria-label="`${pack.title} explored`" />
     </template>
     <div class="bottom">
@@ -68,7 +95,7 @@ const isShared = computed(() => space.value?.live !== undefined)
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-nav {
+.packs {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -77,6 +104,7 @@ nav {
 }
 nav a {
   display: flex;
+  flex: none;
   align-items: center;
   min-height: 44px;
   padding: 8px 18px;
@@ -86,13 +114,36 @@ nav a {
   font: 700 19px/1 var(--condensed);
   text-decoration: none;
 }
-nav a[aria-current='page'] {
+nav a[aria-current] {
   border-color: #fff;
   background: #fff;
   color: var(--sign);
 }
-h1 {
+.views {
+  display: flex;
+}
+.views a {
+  padding-inline: 16px;
+}
+.views a:first-child {
+  border-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.views a:last-child {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
   margin: 18px 0 10px;
+}
+h1 {
+  margin: 0;
   font-size: 18px;
   font-weight: 400;
 }
@@ -124,5 +175,26 @@ p {
 }
 p:not(.shared) > span + span::before {
   content: '· ';
+}
+/* Leaves more room for the map. */
+.compact {
+  padding-block-end: 10px;
+}
+.compact .packs {
+  flex-wrap: nowrap;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  overflow-x: auto;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+.compact .count {
+  margin-block: 8px 6px;
+}
+.compact h1 b {
+  font-size: 32px;
+}
+.compact progress {
+  height: 8px;
 }
 </style>

@@ -1,7 +1,8 @@
-import { formatMoment, plural } from '@/format'
+import { formatDay, formatMoment, plural } from '@/format'
 import type { Status } from '@/stores/progress'
 import type { Space } from '@/stores/spaces'
 import type { LiveStatus } from '@/sync/connection'
+import type { ProgressEntry } from '@/sync/space'
 
 export const statusText: Record<Status, string> = {
   loading: 'Loading…',
@@ -25,6 +26,12 @@ const liveText: Record<Exclude<LiveStatus['state'], 'connected'>, string> = {
   'update-there': 'Someone has an older version of this app and needs to update it.',
   refused: 'Someone sent data that doesn’t fit this list. It was ignored.',
   failed: 'Live sync doesn’t work here. Please reopen the app, or send the list as a file.',
+}
+
+/** "Explored 31 Dec 2026 by Alex" */
+export function exploredText(entry: ProgressEntry | undefined): string | undefined {
+  if (!entry?.done) return undefined
+  return `Explored ${formatDay(entry.date)}${entry.by && ` by ${entry.by}`}`
 }
 
 /** Where the changes of a list go. `status` is null while the list isn't open. */
