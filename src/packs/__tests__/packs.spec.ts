@@ -75,6 +75,18 @@ describe('pack geometry', () => {
   })
 })
 
+it('has the 22 regions of the UN, each with all its countries on one continent', () => {
+  const { groups, regions, items } = packs.find(({ id }) => id === 'countries')!
+  expect(regions).toHaveLength(22)
+  expect(regions!.flatMap((region) => region.items).sort()).toEqual(
+    items.map((item) => item.id).sort(),
+  )
+  const continents = regions!.map((region) =>
+    groups!.filter((group) => region.items.every((id) => group.items.includes(id))),
+  )
+  expect(continents.filter((found) => found.length !== 1)).toEqual([])
+})
+
 it('has every country on one continent, and every district in one state', () => {
   for (const id of ['countries', 'german-districts']) {
     const pack = packs.find((candidate) => candidate.id === id)!

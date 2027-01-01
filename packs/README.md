@@ -15,7 +15,11 @@ Each `*.json` file is one list pack (format: see the main `README.md`, section "
 | `notes` | Free-text caveats about scope and accuracy |
 | `geometry`, `attribution` | File with the shapes; credit for the sources |
 | `groups[]` | `id`, `name`, `color`, optional `textColor` (for light colours), `items` = item IDs, for lines **in route order** (terminus to terminus) |
-| `items[]` | `id`, `name`; optional `coords`, `wikidata`, `retired` |
+| `topics[]` | `id`, `name`, optional `hint`. With topics, every item has a page for notes |
+| `regions[]` | `id`, `name`, `items`; optional `wikidata`, `noWikivoyage`. Each has a page too. Needs `topics` |
+| `items[]` | `id`, `name`; optional `coords`, `wikidata`, `noWikivoyage`, `retired` |
+
+Pages link to Wikipedia and Wikivoyage by QID: `wikidata` if there is one, otherwise the ID. `noWikivoyage: true` means that Wikivoyage has no page for it. An item is in one region at most, and region IDs are permanent slugs that no item has.
 
 Item IDs of the Berlin packs are slugs of the station name: lowercase, diacritics stripped, `ß` → `ss`, non-alphanumerics → `-` (e.g. `Rüdesheimer Platz` → `rudesheimer-platz`). All other packs use Wikidata QIDs. IDs are unique within a pack only, and stay the same when a name changes.
 
@@ -58,6 +62,8 @@ Names, lines and their order are curated by hand in the JSON files; `packs/scrip
 - 193 UN members, the 2 observer states (Vatican City, Palestine), Taiwan and Kosovo. Compared with Wikidata's list of UN members: same QIDs. For Denmark and the Netherlands, the QID is that of the country, not of the kingdom with its overseas parts.
 - Names are the common English ones from Natural Earth, with a few changes in the script.
 - Groups are continents, one per country, following the UN regions (so Turkey, Cyprus and the Caucasus are in Asia, Russia in Europe). Only `groups` and `groupOf` in `packs/scripts/countries.ts` define them; progress doesn't depend on groups.
+- **Regions** are the 22 subregions of the UN (M49), from `SUBREGION` in Natural Earth, with common names such as "Southeast Asia" for "South-eastern Asia" or "Central Africa" for "Middle Africa". Compared with the [list of the UN](https://unstats.un.org/unsd/methodology/m49/overview/) in January 2027, country by country: all 195 are the same. Taiwan and Kosovo aren't in that list. They are in East Asia and Southern Europe, as in Natural Earth. Each region lies within one continent.
+- **Links**: in January 2027, every country and region had a page in the English Wikipedia, and all but four in Wikivoyage. West Asia, Northern Europe, Western Europe and Northern America have `noWikivoyage`. Southern Europe leads to "Mediterranean Europe" there. Palestine has `wikidata`, as its ID is the QID of the geographic region, which Wikivoyage doesn't have.
 - **Territories**: what Natural Earth has separately, such as Greenland, Puerto Rico or New Caledonia, is background and can't be ticked. What it counts as part of the country stays there, such as French Guiana, Svalbard or Hawaii. Hong Kong and Macau belong to China, and Åland to Finland.
 - **Disputed areas**: Natural Earth shows who controls an area. Changed to follow the UN: Crimea is in Ukraine, the Golan Heights in Syria, Northern Cyprus in Cyprus and Somaliland in Somalia. Western Sahara and the Siachen Glacier are background, like Antarctica. Everything else, such as Kashmir, is as in Natural Earth.
 - Countries below 10,000 km² have `coords` for a dot. Many small islands are lost in simplifying, but every country keeps a shape.

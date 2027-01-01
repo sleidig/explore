@@ -1,12 +1,13 @@
 {
   "id": "countries",
-  "version": 1,
+  "version": 2,
   "title": "Countries of the world",
   "description": "197 countries by continent",
   "asOf": "2027-01",
   "notes": [
     "The 193 members of the United Nations, its 2 observer states (Vatican City and Palestine), Taiwan and Kosovo. The selection is not a statement about the status of any territory.",
     "Each country is on one continent only, following the United Nations’ regions: Russia is in Europe, Turkey and Cyprus are in Asia.",
+    "Regions are those of the United Nations, with common names. Taiwan and Kosovo are not in that list, and are in East Asia and Southern Europe here.",
     "Overseas territories such as Greenland or Puerto Rico are grey on the map and don’t count. Overseas regions that are part of a country, such as French Guiana, do."
   ],
   "geometry": "countries.geojson",
@@ -236,6 +237,379 @@
       "id": "south-america",
       "name": "South America",
       "color": "#7E22CE",
+      "items": [
+        "Q414",
+        "Q750",
+        "Q155",
+        "Q298",
+        "Q739",
+        "Q736",
+        "Q734",
+        "Q733",
+        "Q419",
+        "Q730",
+        "Q77",
+        "Q717"
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "cuisine",
+      "name": "Cuisine"
+    },
+    {
+      "id": "culture",
+      "name": "Culture",
+      "hint": "Language, film, books, music"
+    },
+    {
+      "id": "history-politics",
+      "name": "History & politics",
+      "hint": "Including current politics"
+    }
+  ],
+  "regions": [
+    {
+      "id": "central-africa",
+      "name": "Central Africa",
+      "wikidata": "Q27433",
+      "items": [
+        "Q916",
+        "Q1009",
+        "Q929",
+        "Q657",
+        "Q974",
+        "Q983",
+        "Q1000",
+        "Q971",
+        "Q1039"
+      ]
+    },
+    {
+      "id": "east-africa",
+      "name": "East Africa",
+      "wikidata": "Q27407",
+      "items": [
+        "Q967",
+        "Q970",
+        "Q977",
+        "Q986",
+        "Q115",
+        "Q114",
+        "Q1019",
+        "Q1020",
+        "Q1027",
+        "Q1029",
+        "Q1037",
+        "Q1042",
+        "Q1045",
+        "Q958",
+        "Q924",
+        "Q1036",
+        "Q953",
+        "Q954"
+      ]
+    },
+    {
+      "id": "north-africa",
+      "name": "North Africa",
+      "wikidata": "Q27381",
+      "items": [
+        "Q262",
+        "Q79",
+        "Q1016",
+        "Q1028",
+        "Q1049",
+        "Q948"
+      ]
+    },
+    {
+      "id": "southern-africa",
+      "name": "Southern Africa",
+      "wikidata": "Q27394",
+      "items": [
+        "Q963",
+        "Q1050",
+        "Q1013",
+        "Q1030",
+        "Q258"
+      ]
+    },
+    {
+      "id": "west-africa",
+      "name": "West Africa",
+      "wikidata": "Q4412",
+      "items": [
+        "Q962",
+        "Q965",
+        "Q1011",
+        "Q1005",
+        "Q117",
+        "Q1006",
+        "Q1007",
+        "Q1008",
+        "Q1014",
+        "Q912",
+        "Q1025",
+        "Q1032",
+        "Q1033",
+        "Q1041",
+        "Q1044",
+        "Q945"
+      ]
+    },
+    {
+      "id": "central-asia",
+      "name": "Central Asia",
+      "wikidata": "Q27275",
+      "items": [
+        "Q232",
+        "Q813",
+        "Q863",
+        "Q874",
+        "Q265"
+      ]
+    },
+    {
+      "id": "east-asia",
+      "name": "East Asia",
+      "wikidata": "Q27231",
+      "items": [
+        "Q148",
+        "Q17",
+        "Q711",
+        "Q423",
+        "Q884",
+        "Q865"
+      ]
+    },
+    {
+      "id": "south-asia",
+      "name": "South Asia",
+      "wikidata": "Q771405",
+      "items": [
+        "Q889",
+        "Q902",
+        "Q917",
+        "Q668",
+        "Q794",
+        "Q826",
+        "Q837",
+        "Q843",
+        "Q854"
+      ]
+    },
+    {
+      "id": "southeast-asia",
+      "name": "Southeast Asia",
+      "wikidata": "Q11708",
+      "items": [
+        "Q921",
+        "Q424",
+        "Q252",
+        "Q819",
+        "Q833",
+        "Q836",
+        "Q928",
+        "Q334",
+        "Q869",
+        "Q574",
+        "Q881"
+      ]
+    },
+    {
+      "id": "west-asia",
+      "name": "West Asia",
+      "wikidata": "Q27293",
+      "noWikivoyage": true,
+      "items": [
+        "Q399",
+        "Q227",
+        "Q398",
+        "Q229",
+        "Q230",
+        "Q796",
+        "Q801",
+        "Q810",
+        "Q817",
+        "Q822",
+        "Q842",
+        "Q23792",
+        "Q846",
+        "Q851",
+        "Q858",
+        "Q43",
+        "Q878",
+        "Q805"
+      ]
+    },
+    {
+      "id": "eastern-europe",
+      "name": "Eastern Europe",
+      "wikidata": "Q27468",
+      "items": [
+        "Q184",
+        "Q219",
+        "Q213",
+        "Q28",
+        "Q217",
+        "Q36",
+        "Q218",
+        "Q159",
+        "Q214",
+        "Q212"
+      ]
+    },
+    {
+      "id": "northern-europe",
+      "name": "Northern Europe",
+      "wikidata": "Q27479",
+      "noWikivoyage": true,
+      "items": [
+        "Q35",
+        "Q191",
+        "Q33",
+        "Q189",
+        "Q27",
+        "Q211",
+        "Q37",
+        "Q20",
+        "Q34",
+        "Q145"
+      ]
+    },
+    {
+      "id": "southern-europe",
+      "name": "Southern Europe",
+      "wikidata": "Q27449",
+      "items": [
+        "Q222",
+        "Q228",
+        "Q225",
+        "Q224",
+        "Q41",
+        "Q38",
+        "Q1246",
+        "Q233",
+        "Q236",
+        "Q221",
+        "Q45",
+        "Q238",
+        "Q403",
+        "Q215",
+        "Q29",
+        "Q237"
+      ]
+    },
+    {
+      "id": "western-europe",
+      "name": "Western Europe",
+      "wikidata": "Q27496",
+      "noWikivoyage": true,
+      "items": [
+        "Q40",
+        "Q31",
+        "Q142",
+        "Q183",
+        "Q347",
+        "Q32",
+        "Q235",
+        "Q55",
+        "Q39"
+      ]
+    },
+    {
+      "id": "caribbean",
+      "name": "Caribbean",
+      "wikidata": "Q664609",
+      "items": [
+        "Q781",
+        "Q778",
+        "Q244",
+        "Q241",
+        "Q784",
+        "Q786",
+        "Q769",
+        "Q790",
+        "Q766",
+        "Q763",
+        "Q760",
+        "Q757",
+        "Q754"
+      ]
+    },
+    {
+      "id": "central-america",
+      "name": "Central America",
+      "wikidata": "Q27611",
+      "items": [
+        "Q242",
+        "Q800",
+        "Q792",
+        "Q774",
+        "Q783",
+        "Q96",
+        "Q811",
+        "Q804"
+      ]
+    },
+    {
+      "id": "northern-america",
+      "name": "Northern America",
+      "wikidata": "Q2017699",
+      "noWikivoyage": true,
+      "items": [
+        "Q16",
+        "Q30"
+      ]
+    },
+    {
+      "id": "australia-and-new-zealand",
+      "name": "Australia and New Zealand",
+      "wikidata": "Q45256",
+      "items": [
+        "Q408",
+        "Q664"
+      ]
+    },
+    {
+      "id": "melanesia",
+      "name": "Melanesia",
+      "wikidata": "Q37394",
+      "items": [
+        "Q712",
+        "Q691",
+        "Q685",
+        "Q686"
+      ]
+    },
+    {
+      "id": "micronesia",
+      "name": "Micronesia",
+      "wikidata": "Q3359409",
+      "items": [
+        "Q710",
+        "Q709",
+        "Q702",
+        "Q697",
+        "Q695"
+      ]
+    },
+    {
+      "id": "polynesia",
+      "name": "Polynesia",
+      "wikidata": "Q35942",
+      "items": [
+        "Q683",
+        "Q678",
+        "Q672"
+      ]
+    },
+    {
+      "id": "south-america",
+      "name": "South America",
+      "wikidata": "Q18",
       "items": [
         "Q414",
         "Q750",
@@ -805,6 +1179,7 @@
     {
       "id": "Q23792",
       "name": "Palestine",
+      "wikidata": "Q219060",
       "coords": [35.276, 32.028]
     },
     {

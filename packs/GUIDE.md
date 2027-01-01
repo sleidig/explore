@@ -279,6 +279,10 @@ const regions = shapes
 - `packs:check` tells if an item is in no group or a colour is hard to read. Dark colours with white text work best. Light ones need `"textColor": "#111111"`. In a script, `textColor(color)` does this.
 - Use official colours where there are any, such as those of lines. Otherwise choose ones that are easy to tell apart.
 
+## Topics and regions
+
+Both are optional. With `topics`, every item gets a page where people write notes, which suits places that you explore for weeks, such as countries, but not stations. Three or four topics are enough, as people can add own ones. `regions` need topics: they are pages for several items together, such as Southeast Asia. Each item belongs to one region at most. IDs of regions are as permanent as item IDs, as notes refer to them. So decide on them before publishing. Copy the fields from `countries.json`, or make them in a script as in `packs/scripts/countries.ts`. Check that the links on the pages work, and set `"noWikivoyage": true` where that page is missing.
+
 ## 3. Check it
 
 1. Edit `title`, `description` and `notes` in the JSON, or in the script if there is one.
@@ -289,7 +293,7 @@ const regions = shapes
 
 ## 4. Publish it
 
-**Item IDs and the pack ID are permanent from here on.** Ticks only refer to them. Before this step, everything can still be changed or deleted.
+**The IDs of items, regions and the pack are permanent from here on.** Ticks and notes only refer to them. Before this step, everything can still be changed or deleted.
 
 ```sh
 npm run packs:publish-ids   # records the IDs in src/packs/__tests__/published-ids.json

@@ -230,7 +230,7 @@ export function readShapes({ geometry }: Pack): Feature[] {
 /** How much everyone has to download for the map of a pack, in bytes. */
 export const shapesSize = (geometry: string) => gzipSync(readFileSync(packFile(geometry))).length
 
-/** All item IDs that were ever published, by pack. */
+/** All IDs of items and regions that were ever published, by pack. */
 export const readPublishedIds = () => readJson<Record<string, string[]>>(publishedIds)
 
 /** Checks a pack as it is in the files. */

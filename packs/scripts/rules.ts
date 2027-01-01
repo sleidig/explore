@@ -1,5 +1,6 @@
 // The rules for list packs, in one place: used by `packs:check`, when writing a pack, and by the tests.
 import { normalise } from '../../src/packs/filter.ts'
+import { isQid } from '../../src/packs/subject.ts'
 import type { Pack } from '../../src/packs/types.ts'
 
 export type Position = [lon: number, lat: number]
@@ -15,7 +16,7 @@ export interface Report {
   errors: string[]
   /** May be fine, but have a look. */
   warnings: string[]
-  /** Item IDs that aren't recorded as published yet. */
+  /** IDs of items and regions that aren't recorded as published yet. */
   unpublished: string[]
 }
 
@@ -24,29 +25,33 @@ const RESERVED_IDS = ['changes']
 /** White on the official colours of some Berlin lines has only 2.6. Good text has 4.5 or more. */
 const MIN_CONTRAST = 2.5
 
-export const isQid = (text: string) => /^Q[1-9]\d*$/.test(text)
+export { isQid }
 
 /** An ID made of a name, e.g. "Rüdesheimer Platz" → "rudesheimer-platz". */
 export const slug = (name: string) => normalise(name).replaceAll(' ', '-')
 
-/** Checks a pack with its shapes (if it has any) and the item IDs that were published before. */
+/** The IDs that ticks and notes refer to. They must stay forever. */
+export const permanentIds = ({ items, regions = [] }: Pick<Pack, 'items' | 'regions'>) =>
+  [...items, ...regions].map(({ id }) => id)
+
+/** Checks a pack with its shapes (if it has any) and the IDs that were published before. */
 export function checkPack(pack: Pack, features: Feature[], published: string[] = []): Report {
-  const isComplete =
-    Array.isArray(pack.items) && (pack.groups ?? []).every((group) => Array.isArray(group.items))
-  if (!isComplete) {
-    const errors = ['"items" is missing in the pack or in a group']
+  const parts = [pack, ...(pack.groups ?? []), ...(pack.regions ?? [])]
+  if (!parts.every(({ items }) => Array.isArray(items))) {
+    const errors = ['"items" is missing in the pack, a group or a region']
     return { errors, warnings: [], unpublished: [] }
   }
-  const ids = pack.items.map((item) => item.id)
+  const ids = permanentIds(pack)
   return {
     errors: [
       ...checkFields(pack),
       ...checkItems(pack),
       ...checkGroups(pack),
+      ...checkPages(pack),
       ...checkShapes(pack, features),
       ...problem(
         published.filter((id) => !ids.includes(id)),
-        'These IDs were published and must stay, or their ticks are lost. Put them back with "retired": true',
+        'These IDs were published and must stay, or their ticks and notes are lost. Put them back, items with "retired": true',
       ),
     ],
     warnings: findDoubts(pack, features),
@@ -117,6 +122,45 @@ function checkGroups({ items, groups = [] }: Pack): string[] {
         `Group "${group.id}" has wrong colours. Write them like #1D4ED8`,
       ),
     ]),
+  ]
+}
+
+/** Topics and regions: what the pages with notes need. */
+function checkPages({ items, topics = [], regions = [] }: Pack): string[] {
+  const itemIds = items.map((item) => item.id)
+  const topicIds = topics.map((topic) => topic.id)
+  const regionIds = regions.map((region) => region.id)
+  const grouped = regions.flatMap((region) => region.items)
+  return [
+    ...(regions.length && !topics.length
+      ? ['"regions" need "topics", as they only exist for their pages']
+      : []),
+    ...problem(
+      [...topicIds, ...regionIds].filter((id) => !id || id !== slug(id)),
+      'These are no IDs for topics or regions. Use a slug such as "north-africa"',
+    ),
+    ...problem(
+      [...topics, ...regions].filter(({ name }) => !name?.trim()).map(({ id }) => id),
+      'These topics or regions have no name',
+    ),
+    ...problem(duplicates(topicIds), 'These IDs are used for several topics'),
+    ...problem(duplicates(topics.map(({ name }) => slug(name ?? ''))), 'Several topics are named'),
+    ...problem(duplicates(regionIds), 'These IDs are used for several regions'),
+    ...problem(
+      regionIds.filter((id) => itemIds.includes(id)),
+      'These IDs are used for a region and an item. Notes could not tell them apart',
+    ),
+    ...problem(
+      regions.flatMap(({ wikidata }) =>
+        wikidata === undefined || isQid(wikidata) ? [] : wikidata,
+      ),
+      'These regions have a wrong "wikidata", which is a Q and a number',
+    ),
+    ...problem(duplicates(grouped), 'These items are in a region more than once'),
+    ...problem(
+      grouped.filter((id) => !itemIds.includes(id)),
+      "Regions refer to items that don't exist",
+    ),
   ]
 }
 
@@ -194,11 +238,12 @@ function checkShapes(pack: Pack, features: Feature[]): string[] {
   return errors
 }
 
-function findDoubts({ items, groups = [] }: Pack, features: Feature[]): string[] {
+function findDoubts({ items, groups = [], regions = [] }: Pack, features: Feature[]): string[] {
   const current = items.filter((item) => !item.retired)
   const hasAreas = features.some(({ properties }) => properties?.kind === undefined)
   const withoutCoords = current.filter((item) => !item.coords)
   const grouped = new Set(groups.flatMap((group) => group.items))
+  const inRegion = new Set(regions.flatMap((region) => region.items))
   const needsCoords = !hasAreas && (features.length > 0 || withoutCoords.length < current.length)
   return [
     ...problem(
@@ -212,6 +257,10 @@ function findDoubts({ items, groups = [] }: Pack, features: Feature[]): string[]
     ...problem(
       groups.length ? current.filter(({ id }) => !grouped.has(id)).map((item) => item.name) : [],
       'These items are in no group',
+    ),
+    ...problem(
+      regions.length ? current.filter(({ id }) => !inRegion.has(id)).map((item) => item.name) : [],
+      'These items are in no region',
     ),
     ...groups.flatMap(({ id, color, textColor = '#ffffff' }) => {
       if (!color || !isColor(color) || !isColor(textColor)) return []

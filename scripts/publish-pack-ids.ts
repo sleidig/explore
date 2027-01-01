@@ -1,5 +1,7 @@
-// Records all pack item IDs as published. Only ever adds: a test fails if a published ID disappears.
+// Records the IDs of all items and regions as published. Only ever adds: a test fails if a published ID disappears.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { permanentIds } from '../packs/scripts/rules.ts'
+import type { Pack } from '../src/packs/types.ts'
 
 const packsDir = new URL('../packs/', import.meta.url)
 const target = new URL('../src/packs/__tests__/published-ids.json', import.meta.url)
@@ -16,9 +18,9 @@ try {
 }
 
 for (const file of readdirSync(packsDir).filter((name) => name.endsWith('.json'))) {
-  const pack: { id: string; items: { id: string }[] } = readJson(new URL(file, packsDir))
+  const pack: Pack = readJson(new URL(file, packsDir))
   const known = published[pack.id] ?? []
-  const ids = new Set([...known, ...pack.items.map((item) => item.id)])
+  const ids = new Set([...known, ...permanentIds(pack)])
   published[pack.id] = [...ids].sort()
   const added = ids.size - known.length
   console.log(`${pack.id}: ${added ? `${added} new IDs` : 'nothing new'}`)
