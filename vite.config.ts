@@ -20,6 +20,8 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(commit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
   },
+  // The worker of the map is a module.
+  worker: { format: 'es' },
   plugins: [
     vue(),
     VitePWA({
@@ -45,6 +47,10 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // The browser tests of the map use own, small packs.
+      '@packs': fileURLToPath(new URL(process.env.EXPLORE_PACKS ?? './packs', import.meta.url)),
+    },
   },
 })

@@ -10,6 +10,11 @@
   --line: light-dark(#e4e8ee, #243041);
   --sign: #0d3b70;
   --accent: #f0d722;
+  --explored: light-dark(#2a8a3e, #46b55d);
+  --map-ground: light-dark(#dbe3ec, #0a101a);
+  --map-land: light-dark(#fff, #263449);
+  --map-other: light-dark(#c3ccd8, #172131);
+  --map-border: light-dark(#8a96a8, #6b7a91);
   --danger: light-dark(#b3261e, #ff9c92);
   --focus: light-dark(var(--sign), var(--accent));
   --condensed: 'Barlow Condensed', Barlow, system-ui, sans-serif;
@@ -36,6 +41,7 @@ input {
   outline-offset: 2px;
 }
 .wrap {
+  width: 100%;
   max-width: 1000px;
   margin-inline: auto;
   padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
