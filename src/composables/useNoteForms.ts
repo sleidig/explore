@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from 'vue'
+import { computed, onScopeDispose, reactive, ref } from 'vue'
 import { readDrafts, writeDraft, type Draft } from '@/drafts'
 import { progressKey, type Note } from '@/sync/space'
 
@@ -7,13 +7,28 @@ export const NEW_TOPIC = 'new-topic'
 const ADD = 'add/'
 const EDIT = 'edit/'
 
+/** The forms about each subject that are in use. */
+const inUse = new Map<string, { forms: Map<string, Draft>; users: number }>()
+
+/** The same for everyone: a page and a view behind it may show the same subject. */
+function sharedForms(spaceId: string, about: string) {
+  const key = `${spaceId}/${about}`
+  const shared = inUse.get(key) ?? { forms: reactive(readDrafts(spaceId, about)), users: 0 }
+  inUse.set(key, shared)
+  shared.users++
+  onScopeDispose(() => {
+    if (!--shared.users) inUse.delete(key)
+  })
+  return shared.forms
+}
+
 /**
- * The open forms on the page of an item or region. Their texts are kept on this device until they are
+ * The open forms about an item or region. Their texts are kept on this device until they are
  * saved or cancelled, and such forms are open again when coming back.
  */
 export function useNoteForms(spaceId: string, packId: string, subjectId: string) {
   const about = progressKey(packId, subjectId)
-  const forms = reactive(readDrafts(spaceId, about))
+  const forms = sharedForms(spaceId, about)
   /** Opened by a tap, and not because there was a draft. */
   const justOpened = ref<string | null>(null)
 

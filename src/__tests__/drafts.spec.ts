@@ -1,10 +1,21 @@
-import { beforeEach, expect, it } from 'vitest'
-import { NEW_TOPIC, useNoteForms } from '../composables/useNoteForms'
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import { effectScope, type EffectScope } from 'vue'
+import { NEW_TOPIC, useNoteForms as useForms } from '../composables/useNoteForms'
 import { forgetDrafts } from '../drafts'
 
 const note = { pack: 'p', subject: 's', topic: 't', text: 'Old', date: '2027-01-01', by: '' }
 
 beforeEach(() => localStorage.clear())
+
+/** As in a component, which is closed in the end. */
+let scope: EffectScope
+beforeEach(() => void (scope = effectScope()))
+afterEach(() => scope.stop())
+const useNoteForms = (...args: Parameters<typeof useForms>) => scope.run(() => useForms(...args))!
+function closeAll() {
+  scope.stop()
+  scope = effectScope()
+}
 
 it('opens forms with unsaved text again, each for its own list and subject', () => {
   const { open, update, addKey, editKey } = useNoteForms('space', 'p', 's')
@@ -15,6 +26,7 @@ it('opens forms with unsaved text again, each for its own list and subject', () 
   open(NEW_TOPIC, { topic: '', text: '' })
   update(NEW_TOPIC, { topic: 'Trains' })
 
+  closeAll()
   const again = useNoteForms('space', 'p', 's')
   expect(Object.fromEntries(again.forms)).toEqual({
     'add/pack/t': { topic: 't', text: 'New' },
@@ -50,6 +62,7 @@ it('forgets the drafts of a deleted list only', () => {
     open(NEW_TOPIC, { topic: '', text: '' })
     update(NEW_TOPIC, { text: 'x' })
   }
+  closeAll()
   forgetDrafts('a')
   expect(useNoteForms('a', 'p', 's').forms.size).toBe(0)
   expect(useNoteForms('b', 'p', 's').forms.size).toBe(1)
@@ -59,5 +72,20 @@ it('ignores damaged drafts', () => {
   localStorage.setItem('explore:draft/space/p/s/x', '{"topic":')
   localStorage.setItem('explore:draft/space/p/s/y', 'null')
   localStorage.setItem('explore:draft/space/p/s/z', '{"topic":"t","text":3}')
+  expect(useNoteForms('space', 'p', 's').forms.size).toBe(0)
+})
+
+it('has the same forms wherever a subject is shown, as long as it is', () => {
+  const [page, tab] = [useNoteForms('space', 'p', 's'), useNoteForms('space', 'p', 's')]
+  page.open(page.addKey('pack/t'), { topic: 't', text: '' })
+  page.update(page.addKey('pack/t'), { text: 'New' })
+  expect(tab.forms.get('add/pack/t')?.text).toBe('New')
+  // Only where it was opened, it takes the focus.
+  expect(tab.justOpened.value).toBeNull()
+  tab.close('add/pack/t')
+  expect(page.forms.size).toBe(0)
+
+  page.open(NEW_TOPIC, { topic: '', text: '' })
+  closeAll()
   expect(useNoteForms('space', 'p', 's').forms.size).toBe(0)
 })
