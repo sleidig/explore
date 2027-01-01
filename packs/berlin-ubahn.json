@@ -1,6 +1,6 @@
 {
   "id": "berlin-ubahn",
-  "version": 2,
+  "version": 3,
   "title": "Berlin U-Bahn",
   "description": "All 175 U-Bahn stations on lines U1–U9",
   "asOf": "2026-12",
@@ -9,6 +9,8 @@
     "U3 extension to Mexikoplatz is under construction (opening planned ~2030), not included yet.",
     "Anton-Wilhelm-Amo-Straße is the former Mohrenstraße (renamed 2025)."
   ],
+  "geometry": "berlin-ubahn.geojson",
+  "attribution": "Stations: Wikidata (CC0). City boundary: Geoportal Berlin / ALKIS (dl-de/zero-2-0).",
   "groups": [
     {
       "id": "u1",
@@ -286,703 +288,1053 @@
   "items": [
     {
       "id": "uhlandstrasse",
-      "name": "Uhlandstraße"
+      "name": "Uhlandstraße",
+      "coords": [13.32556, 52.5025],
+      "wikidata": "Q568224"
     },
     {
       "id": "kurfurstendamm",
-      "name": "Kurfürstendamm"
+      "name": "Kurfürstendamm",
+      "coords": [13.33278, 52.50417],
+      "wikidata": "Q663933"
     },
     {
       "id": "wittenbergplatz",
-      "name": "Wittenbergplatz"
+      "name": "Wittenbergplatz",
+      "coords": [13.34306, 52.50194],
+      "wikidata": "Q692727"
     },
     {
       "id": "nollendorfplatz",
-      "name": "Nollendorfplatz"
+      "name": "Nollendorfplatz",
+      "coords": [13.35389, 52.49917],
+      "wikidata": "Q571039"
     },
     {
       "id": "kurfurstenstrasse",
-      "name": "Kurfürstenstraße"
+      "name": "Kurfürstenstraße",
+      "coords": [13.36194, 52.5],
+      "wikidata": "Q690203"
     },
     {
       "id": "gleisdreieck",
-      "name": "Gleisdreieck"
+      "name": "Gleisdreieck",
+      "coords": [13.37409, 52.49952],
+      "wikidata": "Q678372"
     },
     {
       "id": "mockernbrucke",
-      "name": "Möckernbrücke"
+      "name": "Möckernbrücke",
+      "coords": [13.38278, 52.49917],
+      "wikidata": "Q704716"
     },
     {
       "id": "hallesches-tor",
-      "name": "Hallesches Tor"
+      "name": "Hallesches Tor",
+      "coords": [13.39111, 52.49778],
+      "wikidata": "Q658302"
     },
     {
       "id": "prinzenstrasse",
-      "name": "Prinzenstraße"
+      "name": "Prinzenstraße",
+      "coords": [13.40611, 52.49833],
+      "wikidata": "Q689797"
     },
     {
       "id": "kottbusser-tor",
-      "name": "Kottbusser Tor"
+      "name": "Kottbusser Tor",
+      "coords": [13.41806, 52.49917],
+      "wikidata": "Q819768"
     },
     {
       "id": "gorlitzer-bahnhof",
-      "name": "Görlitzer Bahnhof"
+      "name": "Görlitzer Bahnhof",
+      "coords": [13.428, 52.4992],
+      "wikidata": "Q597759"
     },
     {
       "id": "schlesisches-tor",
-      "name": "Schlesisches Tor"
+      "name": "Schlesisches Tor",
+      "coords": [13.44167, 52.50083],
+      "wikidata": "Q602282"
     },
     {
       "id": "warschauer-strasse",
-      "name": "Warschauer Straße"
+      "name": "Warschauer Straße",
+      "coords": [13.4491, 52.5051],
+      "wikidata": "Q10276232"
     },
     {
       "id": "ruhleben",
-      "name": "Ruhleben"
+      "name": "Ruhleben",
+      "coords": [13.24139, 52.52556],
+      "wikidata": "Q656401"
     },
     {
       "id": "olympia-stadion",
-      "name": "Olympia-Stadion"
+      "name": "Olympia-Stadion",
+      "coords": [13.25, 52.51722],
+      "wikidata": "Q656441"
     },
     {
       "id": "neu-westend",
-      "name": "Neu-Westend"
+      "name": "Neu-Westend",
+      "coords": [13.26111, 52.51556],
+      "wikidata": "Q656431"
     },
     {
       "id": "theodor-heuss-platz",
-      "name": "Theodor-Heuss-Platz"
+      "name": "Theodor-Heuss-Platz",
+      "coords": [13.27306, 52.50972],
+      "wikidata": "Q657857"
     },
     {
       "id": "kaiserdamm",
-      "name": "Kaiserdamm"
+      "name": "Kaiserdamm",
+      "coords": [13.2822, 52.51],
+      "wikidata": "Q656409"
     },
     {
       "id": "sophie-charlotte-platz",
-      "name": "Sophie-Charlotte-Platz"
+      "name": "Sophie-Charlotte-Platz",
+      "coords": [13.29667, 52.51083],
+      "wikidata": "Q657879"
     },
     {
       "id": "bismarckstrasse",
-      "name": "Bismarckstraße"
+      "name": "Bismarckstraße",
+      "coords": [13.305, 52.51139],
+      "wikidata": "Q686132"
     },
     {
       "id": "deutsche-oper",
-      "name": "Deutsche Oper"
+      "name": "Deutsche Oper",
+      "coords": [13.31056, 52.51194],
+      "wikidata": "Q869501"
     },
     {
       "id": "ernst-reuter-platz",
-      "name": "Ernst-Reuter-Platz"
+      "name": "Ernst-Reuter-Platz",
+      "coords": [13.32222, 52.51194],
+      "wikidata": "Q658361"
     },
     {
       "id": "zoologischer-garten",
-      "name": "Zoologischer Garten"
+      "name": "Zoologischer Garten",
+      "coords": [13.33302, 52.50587],
+      "wikidata": "Q4024764"
     },
     {
       "id": "bulowstrasse",
-      "name": "Bülowstraße"
+      "name": "Bülowstraße",
+      "coords": [13.36342, 52.49755],
+      "wikidata": "Q374881"
     },
     {
       "id": "mendelssohn-bartholdy-park",
-      "name": "Mendelssohn-Bartholdy-Park"
+      "name": "Mendelssohn-Bartholdy-Park",
+      "coords": [13.375, 52.50389],
+      "wikidata": "Q658405"
     },
     {
       "id": "potsdamer-platz",
-      "name": "Potsdamer Platz"
+      "name": "Potsdamer Platz",
+      "coords": [13.3782, 52.5092],
+      "wikidata": "Q3909578"
     },
     {
       "id": "mohrenstrasse",
-      "name": "Anton-Wilhelm-Amo-Straße"
+      "name": "Anton-Wilhelm-Amo-Straße",
+      "coords": [13.38472, 52.51167],
+      "wikidata": "Q658391"
     },
     {
       "id": "stadtmitte",
-      "name": "Stadtmitte"
+      "name": "Stadtmitte",
+      "coords": [13.3894, 52.5122],
+      "wikidata": "Q660066"
     },
     {
       "id": "hausvogteiplatz",
-      "name": "Hausvogteiplatz"
+      "name": "Hausvogteiplatz",
+      "coords": [13.39667, 52.51306],
+      "wikidata": "Q656523"
     },
     {
       "id": "spittelmarkt",
-      "name": "Spittelmarkt"
+      "name": "Spittelmarkt",
+      "coords": [13.40361, 52.51111],
+      "wikidata": "Q569489"
     },
     {
       "id": "markisches-museum",
-      "name": "Märkisches Museum"
+      "name": "Märkisches Museum",
+      "coords": [13.40889, 52.51194],
+      "wikidata": "Q657871"
     },
     {
       "id": "klosterstrasse",
-      "name": "Klosterstraße"
+      "name": "Klosterstraße",
+      "coords": [13.41222, 52.51611],
+      "wikidata": "Q657893"
     },
     {
       "id": "alexanderplatz",
-      "name": "Alexanderplatz"
+      "name": "Alexanderplatz",
+      "coords": [13.4119, 52.5214],
+      "wikidata": "Q17173458"
     },
     {
       "id": "rosa-luxemburg-platz",
-      "name": "Rosa-Luxemburg-Platz"
+      "name": "Rosa-Luxemburg-Platz",
+      "coords": [13.41028, 52.52833],
+      "wikidata": "Q658790"
     },
     {
       "id": "senefelderplatz",
-      "name": "Senefelderplatz"
+      "name": "Senefelderplatz",
+      "coords": [13.41274, 52.53242],
+      "wikidata": "Q32661454"
     },
     {
       "id": "eberswalder-strasse",
-      "name": "Eberswalder Straße"
+      "name": "Eberswalder Straße",
+      "coords": [13.41222, 52.54167],
+      "wikidata": "Q571382"
     },
     {
       "id": "schonhauser-allee",
-      "name": "Schönhauser Allee"
+      "name": "Schönhauser Allee",
+      "coords": [13.41371, 52.54933],
+      "wikidata": "Q47014936"
     },
     {
       "id": "vinetastrasse",
-      "name": "Vinetastraße"
+      "name": "Vinetastraße",
+      "coords": [13.41333, 52.55917],
+      "wikidata": "Q570906"
     },
     {
       "id": "pankow",
-      "name": "Pankow"
+      "name": "Pankow",
+      "coords": [13.41172, 52.56678],
+      "wikidata": "Q21712049"
     },
     {
       "id": "krumme-lanke",
-      "name": "Krumme Lanke"
+      "name": "Krumme Lanke",
+      "coords": [13.24139, 52.44333],
+      "wikidata": "Q663945"
     },
     {
       "id": "onkel-toms-hutte",
-      "name": "Onkel Toms Hütte"
+      "name": "Onkel Toms Hütte",
+      "coords": [13.25333, 52.45028],
+      "wikidata": "Q389214"
     },
     {
       "id": "oskar-helene-heim",
-      "name": "Oskar-Helene-Heim"
+      "name": "Oskar-Helene-Heim",
+      "coords": [13.26972, 52.45028],
+      "wikidata": "Q681336"
     },
     {
       "id": "freie-universitat-thielplatz",
-      "name": "Freie Universität (Thielplatz)"
+      "name": "Freie Universität (Thielplatz)",
+      "coords": [13.28222, 52.45111],
+      "wikidata": "Q571331"
     },
     {
       "id": "dahlem-dorf",
-      "name": "Dahlem-Dorf"
+      "name": "Dahlem-Dorf",
+      "coords": [13.28944, 52.45694],
+      "wikidata": "Q668585"
     },
     {
       "id": "podbielskiallee",
-      "name": "Podbielskiallee"
+      "name": "Podbielskiallee",
+      "coords": [13.29639, 52.46444],
+      "wikidata": "Q571324"
     },
     {
       "id": "breitenbachplatz",
-      "name": "Breitenbachplatz"
+      "name": "Breitenbachplatz",
+      "coords": [13.30806, 52.46639],
+      "wikidata": "Q571339"
     },
     {
       "id": "rudesheimer-platz",
-      "name": "Rüdesheimer Platz"
+      "name": "Rüdesheimer Platz",
+      "coords": [13.31444, 52.47333],
+      "wikidata": "Q167147"
     },
     {
       "id": "heidelberger-platz",
-      "name": "Heidelberger Platz"
+      "name": "Heidelberger Platz",
+      "coords": [13.31324, 52.47981],
+      "wikidata": "Q21777872"
     },
     {
       "id": "fehrbelliner-platz",
-      "name": "Fehrbelliner Platz"
+      "name": "Fehrbelliner Platz",
+      "coords": [13.31444, 52.49028],
+      "wikidata": "Q663245"
     },
     {
       "id": "hohenzollernplatz",
-      "name": "Hohenzollernplatz"
+      "name": "Hohenzollernplatz",
+      "coords": [13.325, 52.49389],
+      "wikidata": "Q571570"
     },
     {
       "id": "spichernstrasse",
-      "name": "Spichernstraße"
+      "name": "Spichernstraße",
+      "coords": [13.33056, 52.49639],
+      "wikidata": "Q667046"
     },
     {
       "id": "augsburger-strasse",
-      "name": "Augsburger Straße"
+      "name": "Augsburger Straße",
+      "coords": [13.33639, 52.50056],
+      "wikidata": "Q667035"
     },
     {
       "id": "viktoria-luise-platz",
-      "name": "Viktoria-Luise-Platz"
+      "name": "Viktoria-Luise-Platz",
+      "coords": [13.3427, 52.49616],
+      "wikidata": "Q178685"
     },
     {
       "id": "bayerischer-platz",
-      "name": "Bayerischer Platz"
+      "name": "Bayerischer Platz",
+      "coords": [13.34028, 52.48833],
+      "wikidata": "Q668574"
     },
     {
       "id": "rathaus-schoneberg",
-      "name": "Rathaus Schöneberg"
+      "name": "Rathaus Schöneberg",
+      "coords": [13.34193, 52.48312],
+      "wikidata": "Q570926"
     },
     {
       "id": "innsbrucker-platz",
-      "name": "Innsbrucker Platz"
+      "name": "Innsbrucker Platz",
+      "coords": [13.3439, 52.4786],
+      "wikidata": "Q10275871"
     },
     {
       "id": "hauptbahnhof",
-      "name": "Hauptbahnhof"
+      "name": "Hauptbahnhof",
+      "coords": [13.36944, 52.52528],
+      "wikidata": "Q3783674"
     },
     {
       "id": "bundestag",
-      "name": "Bundestag"
+      "name": "Bundestag",
+      "coords": [13.37301, 52.52001],
+      "wikidata": "Q694848"
     },
     {
       "id": "brandenburger-tor",
-      "name": "Brandenburger Tor"
+      "name": "Brandenburger Tor",
+      "coords": [13.38083, 52.51639],
+      "wikidata": "Q3643649"
     },
     {
       "id": "unter-den-linden",
-      "name": "Unter den Linden"
+      "name": "Unter den Linden",
+      "coords": [13.3889, 52.517],
+      "wikidata": "Q1737815"
     },
     {
       "id": "museumsinsel",
-      "name": "Museumsinsel"
+      "name": "Museumsinsel",
+      "coords": [13.3982, 52.5174],
+      "wikidata": "Q1459924"
     },
     {
       "id": "rotes-rathaus",
-      "name": "Rotes Rathaus"
+      "name": "Rotes Rathaus",
+      "coords": [13.40806, 52.51889],
+      "wikidata": "Q2465837"
     },
     {
       "id": "schillingstrasse",
-      "name": "Schillingstraße"
+      "name": "Schillingstraße",
+      "coords": [13.42167, 52.52028],
+      "wikidata": "Q552899"
     },
     {
       "id": "strausberger-platz",
-      "name": "Strausberger Platz"
+      "name": "Strausberger Platz",
+      "coords": [13.43083, 52.51806],
+      "wikidata": "Q570999"
     },
     {
       "id": "weberwiese",
-      "name": "Weberwiese"
+      "name": "Weberwiese",
+      "coords": [13.44499, 52.51679],
+      "wikidata": "Q551768"
     },
     {
       "id": "frankfurter-tor",
-      "name": "Frankfurter Tor"
+      "name": "Frankfurter Tor",
+      "coords": [13.45417, 52.51583],
+      "wikidata": "Q568627"
     },
     {
       "id": "samariterstrasse",
-      "name": "Samariterstraße"
+      "name": "Samariterstraße",
+      "coords": [13.46444, 52.51472],
+      "wikidata": "Q552891"
     },
     {
       "id": "frankfurter-allee",
-      "name": "Frankfurter Allee"
+      "name": "Frankfurter Allee",
+      "coords": [13.47569, 52.51364],
+      "wikidata": "Q3752007"
     },
     {
       "id": "magdalenenstrasse",
-      "name": "Magdalenenstraße"
+      "name": "Magdalenenstraße",
+      "coords": [13.48639, 52.5125],
+      "wikidata": "Q473901"
     },
     {
       "id": "lichtenberg",
-      "name": "Lichtenberg"
+      "name": "Lichtenberg",
+      "coords": [13.49639, 52.51056],
+      "wikidata": "Q3831986"
     },
     {
       "id": "friedrichsfelde",
-      "name": "Friedrichsfelde"
+      "name": "Friedrichsfelde",
+      "coords": [13.51278, 52.50611],
+      "wikidata": "Q429781"
     },
     {
       "id": "tierpark",
-      "name": "Tierpark"
+      "name": "Tierpark",
+      "coords": [13.5233, 52.4964],
+      "wikidata": "Q570954"
     },
     {
       "id": "biesdorf-sud",
-      "name": "Biesdorf-Süd"
+      "name": "Biesdorf-Süd",
+      "coords": [13.5465, 52.4997],
+      "wikidata": "Q551805"
     },
     {
       "id": "elsterwerdaer-platz",
-      "name": "Elsterwerdaer Platz"
+      "name": "Elsterwerdaer Platz",
+      "coords": [13.56056, 52.505],
+      "wikidata": "Q551802"
     },
     {
       "id": "wuhletal",
-      "name": "Wuhletal"
+      "name": "Wuhletal",
+      "coords": [13.57519, 52.51261],
+      "wikidata": "Q110977221"
     },
     {
       "id": "kaulsdorf-nord",
-      "name": "Kaulsdorf-Nord"
+      "name": "Kaulsdorf-Nord",
+      "coords": [13.589, 52.521],
+      "wikidata": "Q553140"
     },
     {
       "id": "kienberg-garten-der-welt",
-      "name": "Kienberg (Gärten der Welt)"
+      "name": "Kienberg (Gärten der Welt)",
+      "coords": [13.59056, 52.52861],
+      "wikidata": "Q556003"
     },
     {
       "id": "cottbusser-platz",
-      "name": "Cottbusser Platz"
+      "name": "Cottbusser Platz",
+      "coords": [13.5964, 52.5339],
+      "wikidata": "Q557547"
     },
     {
       "id": "hellersdorf",
-      "name": "Hellersdorf"
+      "name": "Hellersdorf",
+      "coords": [13.60639, 52.53667],
+      "wikidata": "Q571676"
     },
     {
       "id": "louis-lewin-strasse",
-      "name": "Louis-Lewin-Straße"
+      "name": "Louis-Lewin-Straße",
+      "coords": [13.61833, 52.53889],
+      "wikidata": "Q557558"
     },
     {
       "id": "honow",
-      "name": "Hönow"
+      "name": "Hönow",
+      "coords": [13.6339, 52.5383],
+      "wikidata": "Q550317"
     },
     {
       "id": "alt-tegel",
-      "name": "Alt-Tegel"
+      "name": "Alt-Tegel",
+      "coords": [13.28389, 52.58944],
+      "wikidata": "Q656090"
     },
     {
       "id": "borsigwerke",
-      "name": "Borsigwerke"
+      "name": "Borsigwerke",
+      "coords": [13.2907, 52.5819],
+      "wikidata": "Q525185"
     },
     {
       "id": "holzhauser-strasse",
-      "name": "Holzhauser Straße"
+      "name": "Holzhauser Straße",
+      "coords": [13.29611, 52.57583],
+      "wikidata": "Q557566"
     },
     {
       "id": "otisstrasse",
-      "name": "Otisstraße"
+      "name": "Otisstraße",
+      "coords": [13.30278, 52.57111],
+      "wikidata": "Q557582"
     },
     {
       "id": "scharnweberstrasse",
-      "name": "Scharnweberstraße"
+      "name": "Scharnweberstraße",
+      "coords": [13.31278, 52.56694],
+      "wikidata": "Q557586"
     },
     {
       "id": "kurt-schumacher-platz",
-      "name": "Kurt-Schumacher-Platz"
+      "name": "Kurt-Schumacher-Platz",
+      "coords": [13.32657, 52.56356],
+      "wikidata": "Q555916"
     },
     {
       "id": "afrikanische-strasse",
-      "name": "Afrikanische Straße"
+      "name": "Afrikanische Straße",
+      "coords": [13.33463, 52.56003],
+      "wikidata": "Q559239"
     },
     {
       "id": "rehberge",
-      "name": "Rehberge"
+      "name": "Rehberge",
+      "coords": [13.3412, 52.5567],
+      "wikidata": "Q253850"
     },
     {
       "id": "seestrasse",
-      "name": "Seestraße"
+      "name": "Seestraße",
+      "coords": [13.35194, 52.55056],
+      "wikidata": "Q554391"
     },
     {
       "id": "leopoldplatz",
-      "name": "Leopoldplatz"
+      "name": "Leopoldplatz",
+      "coords": [13.3591, 52.5465],
+      "wikidata": "Q1960809"
     },
     {
       "id": "wedding",
-      "name": "Wedding"
+      "name": "Wedding",
+      "coords": [13.36611, 52.5425],
+      "wikidata": "Q4018733"
     },
     {
       "id": "reinickendorfer-strasse",
-      "name": "Reinickendorfer Straße"
+      "name": "Reinickendorfer Straße",
+      "coords": [13.37038, 52.53991],
+      "wikidata": "Q559249"
     },
     {
       "id": "schwartzkopffstrasse",
-      "name": "Schwartzkopffstraße"
+      "name": "Schwartzkopffstraße",
+      "coords": [13.37722, 52.53528],
+      "wikidata": "Q554360"
     },
     {
       "id": "naturkundemuseum",
-      "name": "Naturkundemuseum"
+      "name": "Naturkundemuseum",
+      "coords": [13.3825, 52.53111],
+      "wikidata": "Q554399"
     },
     {
       "id": "oranienburger-tor",
-      "name": "Oranienburger Tor"
+      "name": "Oranienburger Tor",
+      "coords": [13.38748, 52.52489],
+      "wikidata": "Q571485"
     },
     {
       "id": "friedrichstrasse",
-      "name": "Friedrichstraße"
+      "name": "Friedrichstraße",
+      "coords": [13.38831, 52.52011],
+      "wikidata": "Q3753274"
     },
     {
       "id": "kochstrasse-checkpoint-charlie",
-      "name": "Kochstraße/Checkpoint Charlie"
+      "name": "Kochstraße/Checkpoint Charlie",
+      "coords": [13.39061, 52.5059],
+      "wikidata": "Q201849"
     },
     {
       "id": "mehringdamm",
-      "name": "Mehringdamm"
+      "name": "Mehringdamm",
+      "coords": [13.38833, 52.49389],
+      "wikidata": "Q657905"
     },
     {
       "id": "platz-der-luftbrucke",
-      "name": "Platz der Luftbrücke"
+      "name": "Platz der Luftbrücke",
+      "coords": [13.38583, 52.48556],
+      "wikidata": "Q553146"
     },
     {
       "id": "paradestrasse",
-      "name": "Paradestraße"
+      "name": "Paradestraße",
+      "coords": [13.38611, 52.47806],
+      "wikidata": "Q557543"
     },
     {
       "id": "tempelhof",
-      "name": "Tempelhof"
+      "name": "Tempelhof",
+      "coords": [13.38536, 52.47075],
+      "wikidata": "Q3983109"
     },
     {
       "id": "alt-tempelhof",
-      "name": "Alt-Tempelhof"
+      "name": "Alt-Tempelhof",
+      "coords": [13.3859, 52.46595],
+      "wikidata": "Q559212"
     },
     {
       "id": "kaiserin-augusta-strasse",
-      "name": "Kaiserin-Augusta-Straße"
+      "name": "Kaiserin-Augusta-Straße",
+      "coords": [13.38458, 52.46015],
+      "wikidata": "Q559226"
     },
     {
       "id": "ullsteinstrasse",
-      "name": "Ullsteinstraße"
+      "name": "Ullsteinstraße",
+      "coords": [13.3843, 52.45378],
+      "wikidata": "Q637870"
     },
     {
       "id": "westphalweg",
-      "name": "Westphalweg"
+      "name": "Westphalweg",
+      "coords": [13.386, 52.446],
+      "wikidata": "Q554481"
     },
     {
       "id": "alt-mariendorf",
-      "name": "Alt-Mariendorf"
+      "name": "Alt-Mariendorf",
+      "coords": [13.3877, 52.4391],
+      "wikidata": "Q262168"
     },
     {
       "id": "rathaus-spandau",
-      "name": "Rathaus Spandau"
+      "name": "Rathaus Spandau",
+      "coords": [13.20028, 52.535],
+      "wikidata": "Q650704"
     },
     {
       "id": "altstadt-spandau",
-      "name": "Altstadt Spandau"
+      "name": "Altstadt Spandau",
+      "coords": [13.20639, 52.53889],
+      "wikidata": "Q571402"
     },
     {
       "id": "zitadelle",
-      "name": "Zitadelle"
+      "name": "Zitadelle",
+      "coords": [13.21778, 52.53778],
+      "wikidata": "Q663212"
     },
     {
       "id": "haselhorst",
-      "name": "Haselhorst"
+      "name": "Haselhorst",
+      "coords": [13.23278, 52.53889],
+      "wikidata": "Q570916"
     },
     {
       "id": "paulsternstrasse",
-      "name": "Paulsternstraße"
+      "name": "Paulsternstraße",
+      "coords": [13.24778, 52.53806],
+      "wikidata": "Q570943"
     },
     {
       "id": "rohrdamm",
-      "name": "Rohrdamm"
+      "name": "Rohrdamm",
+      "coords": [13.2625, 52.53722],
+      "wikidata": "Q570911"
     },
     {
       "id": "siemensdamm",
-      "name": "Siemensdamm"
+      "name": "Siemensdamm",
+      "coords": [13.27306, 52.53667],
+      "wikidata": "Q663264"
     },
     {
       "id": "halemweg",
-      "name": "Halemweg"
+      "name": "Halemweg",
+      "coords": [13.28639, 52.53667],
+      "wikidata": "Q571025"
     },
     {
       "id": "jakob-kaiser-platz",
-      "name": "Jakob-Kaiser-Platz"
+      "name": "Jakob-Kaiser-Platz",
+      "coords": [13.29336, 52.53633],
+      "wikidata": "Q638526"
     },
     {
       "id": "jungfernheide",
-      "name": "Jungfernheide"
+      "name": "Jungfernheide",
+      "coords": [13.30063, 52.53079],
+      "wikidata": "Q19951075"
     },
     {
       "id": "mierendorffplatz",
-      "name": "Mierendorffplatz"
+      "name": "Mierendorffplatz",
+      "coords": [13.305, 52.52639],
+      "wikidata": "Q571393"
     },
     {
       "id": "richard-wagner-platz",
-      "name": "Richard-Wagner-Platz"
+      "name": "Richard-Wagner-Platz",
+      "coords": [13.30639, 52.5175],
+      "wikidata": "Q662201"
     },
     {
       "id": "wilmersdorfer-strasse",
-      "name": "Wilmersdorfer Straße"
+      "name": "Wilmersdorfer Straße",
+      "coords": [13.30667, 52.50667],
+      "wikidata": "Q570961"
     },
     {
       "id": "adenauerplatz",
-      "name": "Adenauerplatz"
+      "name": "Adenauerplatz",
+      "coords": [13.30722, 52.49972],
+      "wikidata": "Q570939"
     },
     {
       "id": "konstanzer-strasse",
-      "name": "Konstanzer Straße"
+      "name": "Konstanzer Straße",
+      "coords": [13.30972, 52.49417],
+      "wikidata": "Q571019"
     },
     {
       "id": "blissestrasse",
-      "name": "Blissestraße"
+      "name": "Blissestraße",
+      "coords": [13.32194, 52.48667],
+      "wikidata": "Q571397"
     },
     {
       "id": "berliner-strasse",
-      "name": "Berliner Straße"
+      "name": "Berliner Straße",
+      "coords": [13.33083, 52.48722],
+      "wikidata": "Q637739"
     },
     {
       "id": "eisenacher-strasse",
-      "name": "Eisenacher Straße"
+      "name": "Eisenacher Straße",
+      "coords": [13.35028, 52.48944],
+      "wikidata": "Q571170"
     },
     {
       "id": "kleistpark",
-      "name": "Kleistpark"
+      "name": "Kleistpark",
+      "coords": [13.36028, 52.49056],
+      "wikidata": "Q571161"
     },
     {
       "id": "yorckstrasse",
-      "name": "Yorckstraße"
+      "name": "Yorckstraße",
+      "coords": [13.37083, 52.49306],
+      "wikidata": "Q12011022"
     },
     {
       "id": "gneisenaustrasse",
-      "name": "Gneisenaustraße"
+      "name": "Gneisenaustraße",
+      "coords": [13.39556, 52.49139],
+      "wikidata": "Q668618"
     },
     {
       "id": "sudstern",
-      "name": "Südstern"
+      "name": "Südstern",
+      "coords": [13.40778, 52.48944],
+      "wikidata": "Q656081"
     },
     {
       "id": "hermannplatz",
-      "name": "Hermannplatz"
+      "name": "Hermannplatz",
+      "coords": [13.42455, 52.48629],
+      "wikidata": "Q658929"
     },
     {
       "id": "rathaus-neukolln",
-      "name": "Rathaus Neukölln"
+      "name": "Rathaus Neukölln",
+      "coords": [13.43417, 52.48167],
+      "wikidata": "Q628770"
     },
     {
       "id": "karl-marx-strasse",
-      "name": "Karl-Marx-Straße"
+      "name": "Karl-Marx-Straße",
+      "coords": [13.43917, 52.47611],
+      "wikidata": "Q519494"
     },
     {
       "id": "neukolln",
-      "name": "Neukölln"
+      "name": "Neukölln",
+      "coords": [13.44222, 52.46944],
+      "wikidata": "Q21272767"
     },
     {
       "id": "grenzallee",
-      "name": "Grenzallee"
+      "name": "Grenzallee",
+      "coords": [13.44389, 52.46333],
+      "wikidata": "Q571836"
     },
     {
       "id": "blaschkoallee",
-      "name": "Blaschkoallee"
+      "name": "Blaschkoallee",
+      "coords": [13.44944, 52.45194],
+      "wikidata": "Q666911"
     },
     {
       "id": "parchimer-allee",
-      "name": "Parchimer Allee"
+      "name": "Parchimer Allee",
+      "coords": [13.44944, 52.44472],
+      "wikidata": "Q571855"
     },
     {
       "id": "britz-sud",
-      "name": "Britz-Süd"
+      "name": "Britz-Süd",
+      "coords": [13.44806, 52.43778],
+      "wikidata": "Q571845"
     },
     {
       "id": "johannisthaler-chaussee",
-      "name": "Johannisthaler Chaussee"
+      "name": "Johannisthaler Chaussee",
+      "coords": [13.45333, 52.42917],
+      "wikidata": "Q638553"
     },
     {
       "id": "lipschitzallee",
-      "name": "Lipschitzallee"
+      "name": "Lipschitzallee",
+      "coords": [13.46278, 52.42472],
+      "wikidata": "Q571467"
     },
     {
       "id": "wutzkyallee",
-      "name": "Wutzkyallee"
+      "name": "Wutzkyallee",
+      "coords": [13.475, 52.42333],
+      "wikidata": "Q571841"
     },
     {
       "id": "zwickauer-damm",
-      "name": "Zwickauer Damm"
+      "name": "Zwickauer Damm",
+      "coords": [13.48389, 52.42333],
+      "wikidata": "Q572096"
     },
     {
       "id": "rudow",
-      "name": "Rudow"
+      "name": "Rudow",
+      "coords": [13.49611, 52.41583],
+      "wikidata": "Q660024"
     },
     {
       "id": "wittenau",
-      "name": "Wittenau"
+      "name": "Wittenau",
+      "coords": [13.33471, 52.59561],
+      "wikidata": "Q10276235"
     },
     {
       "id": "rathaus-reinickendorf",
-      "name": "Rathaus Reinickendorf"
+      "name": "Rathaus Reinickendorf",
+      "coords": [13.3257, 52.5882],
+      "wikidata": "Q554477"
     },
     {
       "id": "karl-bonhoeffer-nervenklinik",
-      "name": "Karl-Bonhoeffer-Nervenklinik"
+      "name": "Karl-Bonhoeffer-Nervenklinik",
+      "coords": [13.33127, 52.57838],
+      "wikidata": "Q29964084"
     },
     {
       "id": "lindauer-allee",
-      "name": "Lindauer Allee"
+      "name": "Lindauer Allee",
+      "coords": [13.3392, 52.5753],
+      "wikidata": "Q555939"
     },
     {
       "id": "paracelsus-bad",
-      "name": "Paracelsus-Bad"
+      "name": "Paracelsus-Bad",
+      "coords": [13.34917, 52.57417],
+      "wikidata": "Q557562"
     },
     {
       "id": "residenzstrasse",
-      "name": "Residenzstraße"
+      "name": "Residenzstraße",
+      "coords": [13.36056, 52.57111],
+      "wikidata": "Q557513"
     },
     {
       "id": "franz-neumann-platz",
-      "name": "Franz-Neumann-Platz"
+      "name": "Franz-Neumann-Platz",
+      "coords": [13.36389, 52.56472],
+      "wikidata": "Q555992"
     },
     {
       "id": "osloer-strasse",
-      "name": "Osloer Straße"
+      "name": "Osloer Straße",
+      "coords": [13.37361, 52.55694],
+      "wikidata": "Q662217"
     },
     {
       "id": "pankstrasse",
-      "name": "Pankstraße"
+      "name": "Pankstraße",
+      "coords": [13.38167, 52.55222],
+      "wikidata": "Q571380"
     },
     {
       "id": "gesundbrunnen",
-      "name": "Gesundbrunnen"
+      "name": "Gesundbrunnen",
+      "coords": [13.38944, 52.54861],
+      "wikidata": "Q3761416"
     },
     {
       "id": "voltastrasse",
-      "name": "Voltastraße"
+      "name": "Voltastraße",
+      "coords": [13.39302, 52.54209],
+      "wikidata": "Q663308"
     },
     {
       "id": "bernauer-strasse",
-      "name": "Bernauer Straße"
+      "name": "Bernauer Straße",
+      "coords": [13.39667, 52.5375],
+      "wikidata": "Q689293"
     },
     {
       "id": "rosenthaler-platz",
-      "name": "Rosenthaler Platz"
+      "name": "Rosenthaler Platz",
+      "coords": [13.40111, 52.53],
+      "wikidata": "Q663231"
     },
     {
       "id": "weinmeisterstrasse",
-      "name": "Weinmeisterstraße"
+      "name": "Weinmeisterstraße",
+      "coords": [13.40389, 52.52583],
+      "wikidata": "Q661876"
     },
     {
       "id": "jannowitzbrucke",
-      "name": "Jannowitzbrücke"
+      "name": "Jannowitzbrücke",
+      "coords": [13.41818, 52.51566],
+      "wikidata": "Q27955418"
     },
     {
       "id": "heinrich-heine-strasse",
-      "name": "Heinrich-Heine-Straße"
+      "name": "Heinrich-Heine-Straße",
+      "coords": [13.41639, 52.51083],
+      "wikidata": "Q663204"
     },
     {
       "id": "moritzplatz",
-      "name": "Moritzplatz"
+      "name": "Moritzplatz",
+      "coords": [13.41083, 52.50361],
+      "wikidata": "Q374225"
     },
     {
       "id": "schonleinstrasse",
-      "name": "Schönleinstraße"
+      "name": "Schönleinstraße",
+      "coords": [13.42194, 52.49306],
+      "wikidata": "Q666868"
     },
     {
       "id": "boddinstrasse",
-      "name": "Boddinstraße"
+      "name": "Boddinstraße",
+      "coords": [13.42528, 52.48],
+      "wikidata": "Q819495"
     },
     {
       "id": "leinestrasse",
-      "name": "Leinestraße"
+      "name": "Leinestraße",
+      "coords": [13.42833, 52.47278],
+      "wikidata": "Q668563"
     },
     {
       "id": "hermannstrasse",
-      "name": "Hermannstraße"
+      "name": "Hermannstraße",
+      "coords": [13.43145, 52.46727],
+      "wikidata": "Q21235258"
     },
     {
       "id": "nauener-platz",
-      "name": "Nauener Platz"
+      "name": "Nauener Platz",
+      "coords": [13.3675, 52.55167],
+      "wikidata": "Q555986"
     },
     {
       "id": "amrumer-strasse",
-      "name": "Amrumer Straße"
+      "name": "Amrumer Straße",
+      "coords": [13.35028, 52.5425],
+      "wikidata": "Q557577"
     },
     {
       "id": "westhafen",
-      "name": "Westhafen"
+      "name": "Westhafen",
+      "coords": [13.34272, 52.53679],
+      "wikidata": "Q4019188"
     },
     {
       "id": "birkenstrasse",
-      "name": "Birkenstraße"
+      "name": "Birkenstraße",
+      "coords": [13.34139, 52.53222],
+      "wikidata": "Q555998"
     },
     {
       "id": "turmstrasse",
-      "name": "Turmstraße"
+      "name": "Turmstraße",
+      "coords": [13.34135, 52.52585],
+      "wikidata": "Q571400"
     },
     {
       "id": "hansaplatz",
-      "name": "Hansaplatz"
+      "name": "Hansaplatz",
+      "coords": [13.34222, 52.51778],
+      "wikidata": "Q287552"
     },
     {
       "id": "guntzelstrasse",
-      "name": "Güntzelstraße"
+      "name": "Güntzelstraße",
+      "coords": [13.33083, 52.49194],
+      "wikidata": "Q571563"
     },
     {
       "id": "bundesplatz",
-      "name": "Bundesplatz"
+      "name": "Bundesplatz",
+      "coords": [13.32852, 52.47808],
+      "wikidata": "Q3647008"
     },
     {
       "id": "friedrich-wilhelm-platz",
-      "name": "Friedrich-Wilhelm-Platz"
+      "name": "Friedrich-Wilhelm-Platz",
+      "coords": [13.32861, 52.47194],
+      "wikidata": "Q559207"
     },
     {
       "id": "walther-schreiber-platz",
-      "name": "Walther-Schreiber-Platz"
+      "name": "Walther-Schreiber-Platz",
+      "coords": [13.32833, 52.465],
+      "wikidata": "Q638584"
     },
     {
       "id": "schlossstrasse",
-      "name": "Schloßstraße"
+      "name": "Schloßstraße",
+      "coords": [13.32444, 52.46083],
+      "wikidata": "Q554474"
     },
     {
       "id": "rathaus-steglitz",
-      "name": "Rathaus Steglitz"
+      "name": "Rathaus Steglitz",
+      "coords": [13.3209, 52.45679],
+      "wikidata": "Q28945859"
     }
   ]
 }

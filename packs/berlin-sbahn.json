@@ -1,16 +1,18 @@
 {
   "id": "berlin-sbahn",
-  "version": 2,
+  "version": 3,
   "title": "Berlin S-Bahn",
   "description": "The 132 S-Bahn stations within Berlin's city limits",
   "asOf": "2026-12",
   "notes": [
     "Only stations inside Berlin; the 36 stations in Brandenburg are excluded (168 in the whole network).",
-    "Groups are simplified to main lines: S41 and S42 merged as the ring; S85, S26 and short-route variants omitted. Station list is complete, line membership is approximate.",
+    "Groups are simplified to main lines: S41 and S42 merged as the ring; S15, S26, S85 and short-route variants omitted. Station list is complete, line membership is approximate.",
     "S9 bypasses Ostkreuz: its trains run directly between Warschauer Straße and Treptower Park.",
     "Station names cross-checked against berlin.kauperts.de/adressen/s-bahnhoefe (Dec 2026).",
-    "Johannisthal is the former Betriebsbahnhof Schöneweide (renamed Dec 2023)."
+    "Johannisthal is the former Betriebsbahnhof Schöneweide (renamed Dec 2023), Messe Nord/ZOB the former Messe Nord/ICC (renamed Dec 2024)."
   ],
+  "geometry": "berlin-sbahn.geojson",
+  "attribution": "Stations: Wikidata (CC0). City boundary: Geoportal Berlin / ALKIS (dl-de/zero-2-0).",
   "groups": [
     {
       "id": "s1",
@@ -381,531 +383,795 @@
   "items": [
     {
       "id": "frohnau",
-      "name": "Frohnau"
+      "name": "Frohnau",
+      "coords": [13.2902, 52.6325],
+      "wikidata": "Q800472"
     },
     {
       "id": "hermsdorf",
-      "name": "Hermsdorf"
+      "name": "Hermsdorf",
+      "coords": [13.3069, 52.6178],
+      "wikidata": "Q263189"
     },
     {
       "id": "waidmannslust",
-      "name": "Waidmannslust"
+      "name": "Waidmannslust",
+      "coords": [13.321, 52.6064],
+      "wikidata": "Q800492"
     },
     {
       "id": "wittenau",
-      "name": "Wittenau"
+      "name": "Wittenau",
+      "coords": [13.33433, 52.59701],
+      "wikidata": "Q111264319"
     },
     {
       "id": "wilhelmsruh",
-      "name": "Wilhelmsruh"
+      "name": "Wilhelmsruh",
+      "coords": [13.3631, 52.5814],
+      "wikidata": "Q800495"
     },
     {
       "id": "schonholz",
-      "name": "Schönholz"
+      "name": "Schönholz",
+      "coords": [13.3814, 52.5714],
+      "wikidata": "Q800490"
     },
     {
       "id": "wollankstrasse",
-      "name": "Wollankstraße"
+      "name": "Wollankstraße",
+      "coords": [13.39236, 52.56515],
+      "wikidata": "Q800515"
     },
     {
       "id": "bornholmer-strasse",
-      "name": "Bornholmer Straße"
+      "name": "Bornholmer Straße",
+      "coords": [13.39799, 52.55429],
+      "wikidata": "Q32662318"
     },
     {
       "id": "gesundbrunnen",
-      "name": "Gesundbrunnen"
+      "name": "Gesundbrunnen",
+      "coords": [13.38944, 52.54861],
+      "wikidata": "Q111239092"
     },
     {
       "id": "humboldthain",
-      "name": "Humboldthain"
+      "name": "Humboldthain",
+      "coords": [13.3796, 52.5451],
+      "wikidata": "Q481276"
     },
     {
       "id": "nordbahnhof",
-      "name": "Nordbahnhof"
+      "name": "Nordbahnhof",
+      "coords": [13.38768, 52.53246],
+      "wikidata": "Q673721"
     },
     {
       "id": "oranienburger-strasse",
-      "name": "Oranienburger Straße"
+      "name": "Oranienburger Straße",
+      "coords": [13.3929, 52.525],
+      "wikidata": "Q480249"
     },
     {
       "id": "friedrichstrasse",
-      "name": "Friedrichstraße"
+      "name": "Friedrichstraße",
+      "coords": [13.38694, 52.52028],
+      "wikidata": "Q111219456"
     },
     {
       "id": "brandenburger-tor",
-      "name": "Brandenburger Tor"
+      "name": "Brandenburger Tor",
+      "coords": [13.38083, 52.51639],
+      "wikidata": "Q477185"
     },
     {
       "id": "potsdamer-platz",
-      "name": "Potsdamer Platz"
+      "name": "Potsdamer Platz",
+      "coords": [13.3766, 52.5094],
+      "wikidata": "Q106086519"
     },
     {
       "id": "anhalter-bahnhof",
-      "name": "Anhalter Bahnhof"
+      "name": "Anhalter Bahnhof",
+      "coords": [13.38194, 52.50306],
+      "wikidata": "Q111324573"
     },
     {
       "id": "yorckstrasse-grossgorschenstrasse",
-      "name": "Yorckstraße (Großgörschenstraße)"
+      "name": "Yorckstraße (Großgörschenstraße)",
+      "coords": [13.36786, 52.49227],
+      "wikidata": "Q21776726"
     },
     {
       "id": "julius-leber-brucke",
-      "name": "Julius-Leber-Brücke"
+      "name": "Julius-Leber-Brücke",
+      "coords": [13.36103, 52.48639],
+      "wikidata": "Q319809"
     },
     {
       "id": "schoneberg",
-      "name": "Schöneberg"
+      "name": "Schöneberg",
+      "coords": [13.3517, 52.4794],
+      "wikidata": "Q543855"
     },
     {
       "id": "friedenau",
-      "name": "Friedenau"
+      "name": "Friedenau",
+      "coords": [13.341, 52.47],
+      "wikidata": "Q800471"
     },
     {
       "id": "feuerbachstrasse",
-      "name": "Feuerbachstraße"
+      "name": "Feuerbachstraße",
+      "coords": [13.33278, 52.46361],
+      "wikidata": "Q800501"
     },
     {
       "id": "rathaus-steglitz",
-      "name": "Rathaus Steglitz"
+      "name": "Rathaus Steglitz",
+      "coords": [13.3216, 52.4562],
+      "wikidata": "Q111264179"
     },
     {
       "id": "botanischer-garten",
-      "name": "Botanischer Garten"
+      "name": "Botanischer Garten",
+      "coords": [13.30722, 52.44806],
+      "wikidata": "Q800498"
     },
     {
       "id": "lichterfelde-west",
-      "name": "Lichterfelde West"
+      "name": "Lichterfelde West",
+      "coords": [13.2947, 52.4433],
+      "wikidata": "Q111327103"
     },
     {
       "id": "sundgauer-strasse",
-      "name": "Sundgauer Straße"
+      "name": "Sundgauer Straße",
+      "coords": [13.27377, 52.43629],
+      "wikidata": "Q800513"
     },
     {
       "id": "zehlendorf",
-      "name": "Zehlendorf"
+      "name": "Zehlendorf",
+      "coords": [13.2584, 52.4309],
+      "wikidata": "Q737962"
     },
     {
       "id": "mexikoplatz",
-      "name": "Mexikoplatz"
+      "name": "Mexikoplatz",
+      "coords": [13.2325, 52.4375],
+      "wikidata": "Q315891"
     },
     {
       "id": "schlachtensee",
-      "name": "Schlachtensee"
+      "name": "Schlachtensee",
+      "coords": [13.2153, 52.4401],
+      "wikidata": "Q800509"
     },
     {
       "id": "nikolassee",
-      "name": "Nikolassee"
+      "name": "Nikolassee",
+      "coords": [13.1933, 52.4317],
+      "wikidata": "Q637052"
     },
     {
       "id": "wannsee",
-      "name": "Wannsee"
+      "name": "Wannsee",
+      "coords": [13.1792, 52.4214],
+      "wikidata": "Q111325896"
     },
     {
       "id": "buch",
-      "name": "Buch"
+      "name": "Buch",
+      "coords": [13.4917, 52.6359],
+      "wikidata": "Q4892359"
     },
     {
       "id": "karow",
-      "name": "Karow"
+      "name": "Karow",
+      "coords": [13.4692, 52.615],
+      "wikidata": "Q111324168"
     },
     {
       "id": "blankenburg",
-      "name": "Blankenburg"
+      "name": "Blankenburg",
+      "coords": [13.4435, 52.5915],
+      "wikidata": "Q800469"
     },
     {
       "id": "pankow-heinersdorf",
-      "name": "Pankow-Heinersdorf"
+      "name": "Pankow-Heinersdorf",
+      "coords": [13.42951, 52.57807],
+      "wikidata": "Q4892366"
     },
     {
       "id": "pankow",
-      "name": "Pankow"
+      "name": "Pankow",
+      "coords": [13.4111, 52.5667],
+      "wikidata": "Q111273850"
     },
     {
       "id": "yorckstrasse",
-      "name": "Yorckstraße"
+      "name": "Yorckstraße",
+      "coords": [13.37214, 52.49178],
+      "wikidata": "Q21776729"
     },
     {
       "id": "sudkreuz",
-      "name": "Südkreuz"
+      "name": "Südkreuz",
+      "coords": [13.3644, 52.4756],
+      "wikidata": "Q111323139"
     },
     {
       "id": "priesterweg",
-      "name": "Priesterweg"
+      "name": "Priesterweg",
+      "coords": [13.3563, 52.4601],
+      "wikidata": "Q800508"
     },
     {
       "id": "attilastrasse",
-      "name": "Attilastraße"
+      "name": "Attilastraße",
+      "coords": [13.3609, 52.4478],
+      "wikidata": "Q800497"
     },
     {
       "id": "marienfelde",
-      "name": "Marienfelde"
+      "name": "Marienfelde",
+      "coords": [13.3747, 52.4242],
+      "wikidata": "Q800485"
     },
     {
       "id": "buckower-chaussee",
-      "name": "Buckower Chaussee"
+      "name": "Buckower Chaussee",
+      "coords": [13.3829, 52.4103],
+      "wikidata": "Q800499"
     },
     {
       "id": "schichauweg",
-      "name": "Schichauweg"
+      "name": "Schichauweg",
+      "coords": [13.3894, 52.3985],
+      "wikidata": "Q3672596"
     },
     {
       "id": "lichtenrade",
-      "name": "Lichtenrade"
+      "name": "Lichtenrade",
+      "coords": [13.3963, 52.3876],
+      "wikidata": "Q6543354"
     },
     {
       "id": "heiligensee",
-      "name": "Heiligensee"
+      "name": "Heiligensee",
+      "coords": [13.2292, 52.6247],
+      "wikidata": "Q800475"
     },
     {
       "id": "schulzendorf",
-      "name": "Schulzendorf"
+      "name": "Schulzendorf",
+      "coords": [13.2462, 52.6128],
+      "wikidata": "Q800487"
     },
     {
       "id": "tegel",
-      "name": "Tegel"
+      "name": "Tegel",
+      "coords": [13.2894, 52.5886],
+      "wikidata": "Q800493"
     },
     {
       "id": "eichborndamm",
-      "name": "Eichborndamm"
+      "name": "Eichborndamm",
+      "coords": [13.3169, 52.5776],
+      "wikidata": "Q800500"
     },
     {
       "id": "karl-bonhoeffer-nervenklinik",
-      "name": "Karl-Bonhoeffer-Nervenklinik"
+      "name": "Karl-Bonhoeffer-Nervenklinik",
+      "coords": [13.3326, 52.5782],
+      "wikidata": "Q111260049"
     },
     {
       "id": "alt-reinickendorf",
-      "name": "Alt-Reinickendorf"
+      "name": "Alt-Reinickendorf",
+      "coords": [13.3506, 52.5779],
+      "wikidata": "Q800496"
     },
     {
       "id": "sudende",
-      "name": "Südende"
+      "name": "Südende",
+      "coords": [13.3536, 52.4481],
+      "wikidata": "Q800511"
     },
     {
       "id": "lankwitz",
-      "name": "Lankwitz"
+      "name": "Lankwitz",
+      "coords": [13.3417, 52.4386],
+      "wikidata": "Q800481"
     },
     {
       "id": "lichterfelde-ost",
-      "name": "Lichterfelde Ost"
+      "name": "Lichterfelde Ost",
+      "coords": [13.3289, 52.43],
+      "wikidata": "Q111311299"
     },
     {
       "id": "osdorfer-strasse",
-      "name": "Osdorfer Straße"
+      "name": "Osdorfer Straße",
+      "coords": [13.3145, 52.4194],
+      "wikidata": "Q7106446"
     },
     {
       "id": "lichterfelde-sud",
-      "name": "Lichterfelde Süd"
+      "name": "Lichterfelde Süd",
+      "coords": [13.3086, 52.41],
+      "wikidata": "Q800482"
     },
     {
       "id": "spandau",
-      "name": "Spandau"
+      "name": "Spandau",
+      "coords": [13.1958, 52.5347],
+      "wikidata": "Q111325678"
     },
     {
       "id": "stresow",
-      "name": "Stresow"
+      "name": "Stresow",
+      "coords": [13.2089, 52.532],
+      "wikidata": "Q800491"
     },
     {
       "id": "pichelsberg",
-      "name": "Pichelsberg"
+      "name": "Pichelsberg",
+      "coords": [13.2271, 52.5103],
+      "wikidata": "Q800488"
     },
     {
       "id": "olympiastadion",
-      "name": "Olympiastadion"
+      "name": "Olympiastadion",
+      "coords": [13.2416, 52.511],
+      "wikidata": "Q800506"
     },
     {
       "id": "heerstrasse",
-      "name": "Heerstraße"
+      "name": "Heerstraße",
+      "coords": [13.2586, 52.5086],
+      "wikidata": "Q800502"
     },
     {
       "id": "messe-sud",
-      "name": "Messe Süd"
+      "name": "Messe Süd",
+      "coords": [13.2702, 52.4987],
+      "wikidata": "Q800504"
     },
     {
       "id": "westkreuz",
-      "name": "Westkreuz"
+      "name": "Westkreuz",
+      "coords": [13.2839, 52.5011],
+      "wikidata": "Q678125"
     },
     {
       "id": "charlottenburg",
-      "name": "Charlottenburg"
+      "name": "Charlottenburg",
+      "coords": [13.30333, 52.50472],
+      "wikidata": "Q111326217"
     },
     {
       "id": "savignyplatz",
-      "name": "Savignyplatz"
+      "name": "Savignyplatz",
+      "coords": [13.31907, 52.50517],
+      "wikidata": "Q554382"
     },
     {
       "id": "zoologischer-garten",
-      "name": "Zoologischer Garten"
+      "name": "Zoologischer Garten",
+      "coords": [13.3325, 52.50722],
+      "wikidata": "Q111326238"
     },
     {
       "id": "tiergarten",
-      "name": "Tiergarten"
+      "name": "Tiergarten",
+      "coords": [13.3365, 52.5144],
+      "wikidata": "Q572112"
     },
     {
       "id": "bellevue",
-      "name": "Bellevue"
+      "name": "Bellevue",
+      "coords": [13.34806, 52.52],
+      "wikidata": "Q374018"
     },
     {
       "id": "hauptbahnhof",
-      "name": "Hauptbahnhof"
+      "name": "Hauptbahnhof",
+      "coords": [13.36939, 52.52508],
+      "wikidata": "Q111240799"
     },
     {
       "id": "hackescher-markt",
-      "name": "Hackescher Markt"
+      "name": "Hackescher Markt",
+      "coords": [13.4022, 52.5226],
+      "wikidata": "Q689312"
     },
     {
       "id": "alexanderplatz",
-      "name": "Alexanderplatz"
+      "name": "Alexanderplatz",
+      "coords": [13.41194, 52.52139],
+      "wikidata": "Q111324700"
     },
     {
       "id": "jannowitzbrucke",
-      "name": "Jannowitzbrücke"
+      "name": "Jannowitzbrücke",
+      "coords": [13.41795, 52.51482],
+      "wikidata": "Q27955427"
     },
     {
       "id": "ostbahnhof",
-      "name": "Ostbahnhof"
+      "name": "Ostbahnhof",
+      "coords": [13.4347, 52.51],
+      "wikidata": "Q111325075"
     },
     {
       "id": "warschauer-strasse",
-      "name": "Warschauer Straße"
+      "name": "Warschauer Straße",
+      "coords": [13.45096, 52.50642],
+      "wikidata": "Q111252298"
     },
     {
       "id": "ostkreuz",
-      "name": "Ostkreuz"
+      "name": "Ostkreuz",
+      "coords": [13.4689, 52.5031],
+      "wikidata": "Q111251530"
     },
     {
       "id": "rummelsburg",
-      "name": "Rummelsburg"
+      "name": "Rummelsburg",
+      "coords": [13.47855, 52.50124],
+      "wikidata": "Q15107132"
     },
     {
       "id": "betriebsbahnhof-rummelsburg",
-      "name": "Betriebsbahnhof Rummelsburg"
+      "name": "Betriebsbahnhof Rummelsburg",
+      "coords": [13.4978, 52.4939],
+      "wikidata": "Q829009"
     },
     {
       "id": "karlshorst",
-      "name": "Karlshorst"
+      "name": "Karlshorst",
+      "coords": [13.5258, 52.4808],
+      "wikidata": "Q464170"
     },
     {
       "id": "wuhlheide",
-      "name": "Wuhlheide"
+      "name": "Wuhlheide",
+      "coords": [13.5533, 52.4689],
+      "wikidata": "Q800514"
     },
     {
       "id": "kopenick",
-      "name": "Köpenick"
+      "name": "Köpenick",
+      "coords": [13.5808, 52.4586],
+      "wikidata": "Q800479"
     },
     {
       "id": "hirschgarten",
-      "name": "Hirschgarten"
+      "name": "Hirschgarten",
+      "coords": [13.6032, 52.4579],
+      "wikidata": "Q4892435"
     },
     {
       "id": "friedrichshagen",
-      "name": "Friedrichshagen"
+      "name": "Friedrichshagen",
+      "coords": [13.6233, 52.4574],
+      "wikidata": "Q800474"
     },
     {
       "id": "rahnsdorf",
-      "name": "Rahnsdorf"
+      "name": "Rahnsdorf",
+      "coords": [13.68998, 52.45164],
+      "wikidata": "Q800489"
     },
     {
       "id": "wilhelmshagen",
-      "name": "Wilhelmshagen"
+      "name": "Wilhelmshagen",
+      "coords": [13.7222, 52.4386],
+      "wikidata": "Q800494"
     },
     {
       "id": "halensee",
-      "name": "Halensee"
+      "name": "Halensee",
+      "coords": [13.2906, 52.4961],
+      "wikidata": "Q800476"
     },
     {
       "id": "hohenzollerndamm",
-      "name": "Hohenzollerndamm"
+      "name": "Hohenzollerndamm",
+      "coords": [13.3004, 52.4885],
+      "wikidata": "Q800503"
     },
     {
       "id": "heidelberger-platz",
-      "name": "Heidelberger Platz"
+      "name": "Heidelberger Platz",
+      "coords": [13.31244, 52.47967],
+      "wikidata": "Q302810"
     },
     {
       "id": "bundesplatz",
-      "name": "Bundesplatz"
+      "name": "Bundesplatz",
+      "coords": [13.32853, 52.47766],
+      "wikidata": "Q464094"
     },
     {
       "id": "innsbrucker-platz",
-      "name": "Innsbrucker Platz"
+      "name": "Innsbrucker Platz",
+      "coords": [13.3439, 52.4786],
+      "wikidata": "Q111263876"
     },
     {
       "id": "tempelhof",
-      "name": "Tempelhof"
+      "name": "Tempelhof",
+      "coords": [13.3854, 52.4708],
+      "wikidata": "Q111264368"
     },
     {
       "id": "hermannstrasse",
-      "name": "Hermannstraße"
+      "name": "Hermannstraße",
+      "coords": [13.43111, 52.4675],
+      "wikidata": "Q111263802"
     },
     {
       "id": "neukolln",
-      "name": "Neukölln"
+      "name": "Neukölln",
+      "coords": [13.44167, 52.46917],
+      "wikidata": "Q111325412"
     },
     {
       "id": "sonnenallee",
-      "name": "Sonnenallee"
+      "name": "Sonnenallee",
+      "coords": [13.4558, 52.473],
+      "wikidata": "Q481364"
     },
     {
       "id": "treptower-park",
-      "name": "Treptower Park"
+      "name": "Treptower Park",
+      "coords": [13.4618, 52.4938],
+      "wikidata": "Q559274"
     },
     {
       "id": "frankfurter-allee",
-      "name": "Frankfurter Allee"
+      "name": "Frankfurter Allee",
+      "coords": [13.47472, 52.51417],
+      "wikidata": "Q111250033"
     },
     {
       "id": "storkower-strasse",
-      "name": "Storkower Straße"
+      "name": "Storkower Straße",
+      "coords": [13.4644, 52.5238],
+      "wikidata": "Q800512"
     },
     {
       "id": "landsberger-allee",
-      "name": "Landsberger Allee"
+      "name": "Landsberger Allee",
+      "coords": [13.4548, 52.5295],
+      "wikidata": "Q800507"
     },
     {
       "id": "greifswalder-strasse",
-      "name": "Greifswalder Straße"
+      "name": "Greifswalder Straße",
+      "coords": [13.43944, 52.53972],
+      "wikidata": "Q439246"
     },
     {
       "id": "prenzlauer-allee",
-      "name": "Prenzlauer Allee"
+      "name": "Prenzlauer Allee",
+      "coords": [13.42612, 52.54478],
+      "wikidata": "Q32661483"
     },
     {
       "id": "schonhauser-allee",
-      "name": "Schönhauser Allee"
+      "name": "Schönhauser Allee",
+      "coords": [13.41371, 52.54933],
+      "wikidata": "Q571403"
     },
     {
       "id": "wedding",
-      "name": "Wedding"
+      "name": "Wedding",
+      "coords": [13.3661, 52.5425],
+      "wikidata": "Q638604"
     },
     {
       "id": "westhafen",
-      "name": "Westhafen"
+      "name": "Westhafen",
+      "coords": [13.344, 52.536],
+      "wikidata": "Q465972"
     },
     {
       "id": "beusselstrasse",
-      "name": "Beusselstraße"
+      "name": "Beusselstraße",
+      "coords": [13.32917, 52.53444],
+      "wikidata": "Q323219"
     },
     {
       "id": "jungfernheide",
-      "name": "Jungfernheide"
+      "name": "Jungfernheide",
+      "coords": [13.29943, 52.53035],
+      "wikidata": "Q110977325"
     },
     {
       "id": "westend",
-      "name": "Westend"
+      "name": "Westend",
+      "coords": [13.2844, 52.5181],
+      "wikidata": "Q323214"
     },
     {
       "id": "messe-nord-icc",
-      "name": "Messe Nord/ICC"
+      "name": "Messe Nord/ZOB",
+      "coords": [13.2836, 52.5078],
+      "wikidata": "Q321266"
     },
     {
       "id": "kollnische-heide",
-      "name": "Köllnische Heide"
+      "name": "Köllnische Heide",
+      "coords": [13.4675, 52.4694],
+      "wikidata": "Q800505"
     },
     {
       "id": "baumschulenweg",
-      "name": "Baumschulenweg"
+      "name": "Baumschulenweg",
+      "coords": [13.48972, 52.4675],
+      "wikidata": "Q324336"
     },
     {
       "id": "schoneweide",
-      "name": "Schöneweide"
+      "name": "Schöneweide",
+      "coords": [13.50944, 52.455],
+      "wikidata": "Q111323931"
     },
     {
       "id": "johannisthal",
-      "name": "Johannisthal"
+      "name": "Johannisthal",
+      "coords": [13.52391, 52.44676],
+      "wikidata": "Q4526101"
     },
     {
       "id": "adlershof",
-      "name": "Adlershof"
+      "name": "Adlershof",
+      "coords": [13.54139, 52.43472],
+      "wikidata": "Q323551"
     },
     {
       "id": "altglienicke",
-      "name": "Altglienicke"
+      "name": "Altglienicke",
+      "coords": [13.5588, 52.4073],
+      "wikidata": "Q4736651"
     },
     {
       "id": "grunbergallee",
-      "name": "Grünbergallee"
+      "name": "Grünbergallee",
+      "coords": [13.5416, 52.3992],
+      "wikidata": "Q5612896"
     },
     {
       "id": "grunau",
-      "name": "Grünau"
+      "name": "Grünau",
+      "coords": [13.5746, 52.4122],
+      "wikidata": "Q111307258"
     },
     {
       "id": "oberspree",
-      "name": "Oberspree"
+      "name": "Oberspree",
+      "coords": [13.5382, 52.4525],
+      "wikidata": "Q15192700"
     },
     {
       "id": "spindlersfeld",
-      "name": "Spindlersfeld"
+      "name": "Spindlersfeld",
+      "coords": [13.5613, 52.4472],
+      "wikidata": "Q4892371"
     },
     {
       "id": "noldnerplatz",
-      "name": "Nöldnerplatz"
+      "name": "Nöldnerplatz",
+      "coords": [13.4853, 52.5038],
+      "wikidata": "Q4892447"
     },
     {
       "id": "lichtenberg",
-      "name": "Lichtenberg"
+      "name": "Lichtenberg",
+      "coords": [13.4964, 52.5106],
+      "wikidata": "Q111325951"
     },
     {
       "id": "friedrichsfelde-ost",
-      "name": "Friedrichsfelde Ost"
+      "name": "Friedrichsfelde Ost",
+      "coords": [13.5198, 52.5141],
+      "wikidata": "Q800473"
     },
     {
       "id": "biesdorf",
-      "name": "Biesdorf"
+      "name": "Biesdorf",
+      "coords": [13.5554, 52.5131],
+      "wikidata": "Q4892357"
     },
     {
       "id": "wuhletal",
-      "name": "Wuhletal"
+      "name": "Wuhletal",
+      "coords": [13.57519, 52.51261],
+      "wikidata": "Q110977238"
     },
     {
       "id": "kaulsdorf",
-      "name": "Kaulsdorf"
+      "name": "Kaulsdorf",
+      "coords": [13.5904, 52.5121],
+      "wikidata": "Q800478"
     },
     {
       "id": "mahlsdorf",
-      "name": "Mahlsdorf"
+      "name": "Mahlsdorf",
+      "coords": [13.6106, 52.5121],
+      "wikidata": "Q800484"
     },
     {
       "id": "grunewald",
-      "name": "Grunewald"
+      "name": "Grunewald",
+      "coords": [13.2614, 52.4892],
+      "wikidata": "Q457266"
     },
     {
       "id": "springpfuhl",
-      "name": "Springpfuhl"
+      "name": "Springpfuhl",
+      "coords": [13.5364, 52.5272],
+      "wikidata": "Q320263"
     },
     {
       "id": "poelchaustrasse",
-      "name": "Poelchaustraße"
+      "name": "Poelchaustraße",
+      "coords": [13.53556, 52.53556],
+      "wikidata": "Q2180548"
     },
     {
       "id": "marzahn",
-      "name": "Marzahn"
+      "name": "Marzahn",
+      "coords": [13.5411, 52.5436],
+      "wikidata": "Q800486"
     },
     {
       "id": "raoul-wallenberg-strasse",
-      "name": "Raoul-Wallenberg-Straße"
+      "name": "Raoul-Wallenberg-Straße",
+      "coords": [13.5475, 52.55056],
+      "wikidata": "Q2150651"
     },
     {
       "id": "mehrower-allee",
-      "name": "Mehrower Allee"
+      "name": "Mehrower Allee",
+      "coords": [13.55361, 52.5575],
+      "wikidata": "Q1973570"
     },
     {
       "id": "ahrensfelde",
-      "name": "Ahrensfelde"
+      "name": "Ahrensfelde",
+      "coords": [13.5653, 52.5711],
+      "wikidata": "Q111307724"
     },
     {
       "id": "gehrenseestrasse",
-      "name": "Gehrenseestraße"
+      "name": "Gehrenseestraße",
+      "coords": [13.52472, 52.55639],
+      "wikidata": "Q5530084"
     },
     {
       "id": "hohenschonhausen",
-      "name": "Hohenschönhausen"
+      "name": "Hohenschönhausen",
+      "coords": [13.5122, 52.5664],
+      "wikidata": "Q111307677"
     },
     {
       "id": "wartenberg",
-      "name": "Wartenberg"
+      "name": "Wartenberg",
+      "coords": [13.50389, 52.57306],
+      "wikidata": "Q2784530"
     },
     {
       "id": "planterwald",
-      "name": "Plänterwald"
+      "name": "Plänterwald",
+      "coords": [13.4733, 52.4786],
+      "wikidata": "Q7205917"
     }
   ]
 }

@@ -5,6 +5,7 @@
     "vite.config.*",
     "vitest.config.*",
     "scripts/**/*",
+    "packs/scripts/**/*",
     "playwright.config.*",
     "eslint.config.*"
   ],
