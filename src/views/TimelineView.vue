@@ -61,6 +61,15 @@ main {
   --indent: 40px;
   --track: light-dark(var(--sign), #6f9fd8);
 }
+/* Behind the status bar of phones with a notch: in the colour of the header and of the signs below. */
+main::before {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--sign);
+  content: '';
+}
 .line {
   position: relative;
 }
@@ -112,13 +121,13 @@ ol {
 .sign {
   position: sticky;
   z-index: 1;
-  top: 0;
+  top: env(safe-area-inset-top);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0 12px;
-  padding: max(9px, env(safe-area-inset-top)) 14px 9px;
+  padding: 9px 14px;
   border-radius: 4px;
   background: var(--sign);
   color: #fff;
