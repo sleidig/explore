@@ -1,5 +1,5 @@
 import * as Y from 'yjs'
-import { readName, readPackIds, readProgress, spaceMaps } from './space'
+import { readName, readPackIds, readProgress, spaceMaps, type ProgressEntry } from './space'
 
 /** What someone would notice when one state of a list turns into another. */
 export interface Changes {
@@ -20,9 +20,7 @@ export function compare(before: Y.Doc, after: Y.Doc): Changes {
     const previous = old.get(key)
     if (entry.done && !previous?.done) changes.added++
     else if (!entry.done && previous?.done) changes.unticked++
-    else if (entry.done && (entry.date !== previous?.date || entry.by !== previous.by)) {
-      changes.changed++
-    }
+    else if (isVisibleChange(previous, entry)) changes.changed++
   }
   for (const [key, previous] of old) {
     if (previous.done && !current.has(key)) changes.unticked++
@@ -35,6 +33,15 @@ export function compare(before: Y.Doc, after: Y.Doc): Changes {
     packsAdded: packsAfter.filter((id) => !packsBefore.includes(id)),
     packsRemoved: packsBefore.filter((id) => !packsAfter.includes(id)),
   }
+}
+
+/** Whether the list looks different. It shows who ticked a place and on which day, but no time. */
+export function isVisibleChange(
+  before: ProgressEntry | undefined,
+  after: ProgressEntry | undefined,
+): boolean {
+  if (!before?.done || !after?.done) return !!before?.done !== !!after?.done
+  return before.date !== after.date || before.by !== after.by
 }
 
 export function hasChanges({ added, changed, unticked, newName, ...packs }: Changes): boolean {

@@ -2,12 +2,13 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import * as Y from 'yjs'
 import { localMoment } from '@/format'
+import { addIncoming, withoutKeys, type Incoming } from '@/incoming'
 import { selectPacks } from '@/packs'
 import { countPack, countPacks } from '@/packs/count'
 import type { Pack, PackItem } from '@/packs/types'
 import { keepConnected, type LiveStatus } from '@/sync/connection'
 import { readSecret } from '@/sync/envelope'
-import { startExchange } from '@/sync/exchange'
+import { isFromOthers, startExchange } from '@/sync/exchange'
 import { persistLocally } from '@/sync/indexeddb'
 import {
   isInitialised,
@@ -58,6 +59,8 @@ export const useProgressStore = defineStore('progress', () => {
   const entries = shallowRef<ReadonlyMap<string, ProgressEntry>>(new Map())
   const enabledPacks = shallowRef<Pack[]>([])
   const lastChange = shallowRef<Change | null>(null)
+  /** Changes by others that no message has told yet. */
+  const incoming = shallowRef<Incoming>(new Map())
   /** Null while live sync is off. */
   const liveStatus = shallowRef<LiveStatus | null>(null)
 
@@ -93,6 +96,7 @@ export const useProgressStore = defineStore('progress', () => {
     entries.value = new Map()
     enabledPacks.value = []
     lastChange.value = null
+    forgetIncoming()
   }
 
   function mirror(source: Y.Doc) {
@@ -107,12 +111,15 @@ export const useProgressStore = defineStore('progress', () => {
       }),
     )
     packs.observe(whileOpen(() => (enabledPacks.value = selectPacks(readPackIds(source)))))
-    progress.observe(
-      whileOpen(() => {
-        entries.value = readProgress(source)
-        if (lastChange.value && !isStillThere(lastChange.value)) forgetLastChange()
-      }),
-    )
+    progress.observe(({ keysChanged }, transaction) => {
+      if (doc !== source) return
+      const before = entries.value
+      entries.value = readProgress(source)
+      incoming.value = isFromOthers(transaction, spaces.identity())
+        ? addIncoming(incoming.value, keysChanged, before, entries.value)
+        : withoutKeys(incoming.value, keysChanged)
+      if (lastChange.value && !isStillThere(lastChange.value)) forgetLastChange()
+    })
   }
 
   /** The content of a list that was joined by invite has arrived. */
@@ -219,6 +226,10 @@ export const useProgressStore = defineStore('progress', () => {
     lastChange.value = null
   }
 
+  function forgetIncoming() {
+    if (incoming.value.size) incoming.value = new Map()
+  }
+
   const isExplored = (packId: string, itemId: string) => entry(packId, itemId)?.done ?? false
 
   function count(pack: Pack, items?: PackItem[]) {
@@ -235,6 +246,7 @@ export const useProgressStore = defineStore('progress', () => {
     entries,
     enabledPacks,
     lastChange,
+    incoming,
     overall,
     open,
     close,
@@ -242,6 +254,7 @@ export const useProgressStore = defineStore('progress', () => {
     setDone,
     undo,
     forgetLastChange,
+    forgetIncoming,
     count,
   }
 })

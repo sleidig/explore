@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import IncomingToast from '@/components/IncomingToast.vue'
 import UndoToast from '@/components/UndoToast.vue'
 import UpdateToast from '@/components/UpdateToast.vue'
 import { formatDay } from '@/format'
@@ -15,7 +16,9 @@ const built = formatDay(__BUILD_DATE__.slice(0, 10))
     lists”). Build {{ commit }}, {{ built }}
   </footer>
   <div class="toasts">
+    <!-- Undo comes last, so that it never moves. -->
     <UpdateToast />
+    <IncomingToast />
     <UndoToast />
   </div>
 </template>

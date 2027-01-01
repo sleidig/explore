@@ -61,12 +61,24 @@ export const MAX_MESSAGE_BYTES = MAX_UPDATE_BYTES + 1
 /** How often in a row to ask a peer again after unusable data. */
 const MAX_RETRIES = 5
 
-type Connection = Peer & {
+/** Also the origin of the Yjs transactions with changes from this peer. */
+class Connection implements Peer {
+  state: PeerState = 'new'
+  device = ''
+  name = ''
   /** What it has, if we couldn't answer yet. */
   unanswered?: Uint8Array | undefined
   /** It has got everything we had, so from now on it needs all changes. */
-  wantsUpdates: boolean
-  retries: number
+  wantsUpdates = false
+  retries = 0
+}
+
+/**
+ * True for changes that someone else has made since this device last had the list. False for own
+ * ones, also from other tabs, for what comes from storage, and for the first content of a list.
+ */
+export function isFromOthers({ origin, beforeState }: Y.Transaction, me: Identity): boolean {
+  return origin instanceof Connection && origin.device !== me.device && beforeState.size > 0
 }
 
 /**
@@ -93,7 +105,7 @@ export function startExchange(doc: Y.Doc, transport: Transport, options: Exchang
   const askForUpdates = (peerId: string) => send(peerId, STATE_VECTOR, Y.encodeStateVector(doc))
 
   function onJoin(peerId: string) {
-    peers.set(peerId, { state: 'new', device: '', name: '', wantsUpdates: false, retries: 0 })
+    peers.set(peerId, new Connection())
     send(peerId, HELLO, encodeHello(options))
   }
 
