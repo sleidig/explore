@@ -8,7 +8,11 @@ export interface Count {
 type IsExplored = (packId: string, itemId: string) => boolean
 
 /** Counts all items of a pack, or only the given ones. Retired items count towards neither number. */
-export function countPack(pack: Pack, isExplored: IsExplored, items: PackItem[] = pack.items): Count {
+export function countPack(
+  pack: Pack,
+  isExplored: IsExplored,
+  items: PackItem[] = pack.items,
+): Count {
   const current = items.filter((item) => !item.retired)
   const done = current.filter((item) => isExplored(pack.id, item.id)).length
   return { done, total: current.length }
