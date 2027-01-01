@@ -41,6 +41,7 @@ const items = computed(() => {
 const count = computed(() => pack.value && items.value && store.count(pack.value, items.value))
 
 const entry = computed(() => store.entry(props.packId, props.subject))
+const focus = computed(() => store.focusOf(props.packId, props.subject))
 const region = computed(() => pack.value && regionOf(pack.value, props.subject))
 /** The groups with the item, or with everything in the region. */
 const groups = computed(() => {
@@ -88,6 +89,20 @@ const groups = computed(() => {
           <small v-else>Not yet</small>
         </span>
       </label>
+      <div class="focus">
+        <p v-if="focus?.on">
+          <strong>Exploring now</strong>
+          <small>Since {{ formatDay(focus.date) }}{{ focus.by && ` by ${focus.by}` }}</small>
+        </p>
+        <button
+          type="button"
+          class="btn"
+          :disabled="store.status !== 'ready'"
+          @click="store.setFocus(pack.id, subject.id, !focus?.on)"
+        >
+          {{ focus?.on ? 'Stop exploring' : 'Start exploring' }}
+        </button>
+      </div>
       <div class="buttons">
         <a
           v-for="link in wikiLinks(subject)"
@@ -156,6 +171,22 @@ const groups = computed(() => {
   margin: 0;
   accent-color: #2a8a3e;
 }
+.focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block: 8px 16px;
+}
+.focus p {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 6px solid var(--accent);
+}
+.focus .btn {
+  flex: none;
+}
+.focus strong,
 .tick strong {
   display: block;
   font: 700 21px/1.1 var(--condensed);

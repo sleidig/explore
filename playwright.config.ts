@@ -9,7 +9,7 @@ const targets = [
 ]
 
 // Some tests need the small packs in e2e/packs/, which must not get into the real build.
-const testPacks = ['map.spec.ts', 'pages.spec.ts']
+const testPacks = ['focus.spec.ts', 'map.spec.ts', 'pages.spec.ts']
 const testBuild = { port: 4175, base: '/explore/', dir: 'node_modules/.tmp/test-packs-build' }
 
 // --bypass-lock: Vite otherwise refuses a second preview server for the same project.

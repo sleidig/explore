@@ -1,49 +1,15 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page } from '@playwright/test'
-import { button, inviteToOpenList, join, openShareDialog, status, test } from './people'
+import { addNote, connectedPair, createList, link, newNote, title } from './pages'
+import { button, openShareDialog, status, test } from './people'
 
 // Runs on an own build with the small packs in e2e/packs/, see playwright.config.ts.
 
-const link = (page: Page, name: string) => page.getByRole('link', { name, exact: true })
-const title = (page: Page, name: string) =>
-  page.getByRole('heading', { level: 1, name, exact: true })
 const topic = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
 const notes = (page: Page, name: string) => topic(page, name).getByRole('listitem')
 const edit = (page: Page) => page.getByRole('button', { name: /^Edit note/ })
 const remove = (page: Page) => page.getByRole('button', { name: /^Delete note/ })
-const newNote = (page: Page) => page.getByLabel('New note')
 const editor = (page: Page) => page.getByLabel('Edit note', { exact: true })
-
-async function createList(page: Page) {
-  await page.goto('./#/lists')
-  await button(page, 'New list').click()
-  await page.getByLabel('Name', { exact: true }).fill('My list')
-  await page.getByRole('checkbox', { name: 'Test pages' }).check()
-  await button(page, 'Save').click()
-  await expect(page.getByRole('checkbox', { name: 'West' })).toBeEnabled()
-}
-
-async function addNote(page: Page, name: string, text: string) {
-  await button(page, `Add note: ${name}`).click()
-  await expect(newNote(page)).toBeFocused()
-  await newNote(page).fill(text)
-  await button(page, 'Save').click()
-  await expect(newNote(page)).toBeHidden()
-}
-
-/** Alice and Bob on the same page of a connected list. */
-async function connectedPair(newPerson: () => Promise<Page>) {
-  const [alice, bob] = [await newPerson(), await newPerson()]
-  await createList(alice)
-  await join(bob, await inviteToOpenList(alice, 'Alice'), 'Bob')
-  await button(alice, 'Close').click()
-  await link(alice, 'My list').click()
-  for (const page of [alice, bob]) {
-    await link(page, 'About West').click()
-    await expect(status(page)).toContainText('Connected with')
-  }
-  return { alice, bob }
-}
 
 test('adds, edits and deletes notes', async ({ page }) => {
   // The order follows from the time, which has no fractions of a second.

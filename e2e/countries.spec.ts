@@ -36,3 +36,26 @@ test('goes from a continent to a region and back to the same place', async ({ pa
   await expect.poll(position).toBe(before)
   await expect(page.getByRole('button', { name: /^Asia/ })).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('keeps the list in reach while many countries are explored', async ({ page }) => {
+  await page.goto('./#/lists')
+  await page.getByRole('button', { name: 'New list' }).click()
+  await page.getByLabel('Name', { exact: true }).fill('World')
+  await page.getByRole('checkbox', { name: 'Countries of the world' }).check()
+  await page.getByRole('button', { name: 'Save' }).click()
+  const names = ['Albania', 'Algeria', 'Andorra', 'Angola', 'Argentina', 'Armenia', 'Australia']
+  for (const name of names) {
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: `About ${name}` })
+      .click()
+    await page.getByRole('button', { name: 'Start exploring' }).click()
+    await page.getByRole('link', { name: 'World', exact: true }).click()
+  }
+  const section = page.getByRole('region', { name: 'Exploring now' })
+  await expect(section.getByRole('link')).toHaveCount(5)
+  await section.getByRole('button', { name: 'Show all 7' }).click()
+  await expect(section.getByRole('link')).toHaveCount(7)
+  await section.getByRole('button', { name: 'Show fewer' }).click()
+  await expect(section.getByRole('link')).toHaveCount(5)
+})

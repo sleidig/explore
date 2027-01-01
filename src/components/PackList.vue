@@ -5,6 +5,7 @@ import { groupsByItem } from '@/packs/filter'
 import { hasPages } from '@/packs/subject'
 import type { Pack } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
+import FocusSection from './FocusSection.vue'
 import GroupCards from './GroupCards.vue'
 import ItemRow from './ItemRow.vue'
 import ListControls from './ListControls.vue'
@@ -44,6 +45,7 @@ watch(filter, async () => {
 
 <template>
   <div class="wrap">
+    <FocusSection v-if="!showsMap && hasPages(pack)" :pack="pack" />
     <GroupCards :pack="pack" :selected="filter.groupId" :compact="showsMap" @toggle="toggleGroup" />
   </div>
 
