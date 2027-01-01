@@ -125,15 +125,17 @@ function checkGroups({ items, groups = [] }: Pack): string[] {
   ]
 }
 
-/** Topics and regions: what the pages with notes need. */
-function checkPages({ items, topics = [], regions = [] }: Pack): string[] {
+/** Topics and regions: what notes and the list with regions need. */
+function checkPages({ items, groups = [], topics = [], regions = [] }: Pack): string[] {
   const itemIds = items.map((item) => item.id)
   const topicIds = topics.map((topic) => topic.id)
   const regionIds = regions.map((region) => region.id)
   const grouped = regions.flatMap((region) => region.items)
+  const groupsWith = (ids: string[]) =>
+    groups.filter((group) => ids.some((id) => group.items.includes(id))).length
   return [
     ...(regions.length && !topics.length
-      ? ['"regions" need "topics", as they only exist for their pages']
+      ? ['"regions" need "topics", as they only exist for notes and links']
       : []),
     ...problem(
       [...topicIds, ...regionIds].filter((id) => !id || id !== slug(id)),
@@ -160,6 +162,15 @@ function checkPages({ items, topics = [], regions = [] }: Pack): string[] {
     ...problem(
       grouped.filter((id) => !itemIds.includes(id)),
       "Regions refer to items that don't exist",
+    ),
+    // The list shows groups, in them regions, and in them items.
+    ...problem(
+      regions.length ? itemIds.filter((id) => groupsWith([id]) !== 1) : [],
+      'With regions, every item has to be in exactly one group. These are not',
+    ),
+    ...problem(
+      regions.filter((region) => groupsWith(region.items) > 1).map(({ id }) => id),
+      'These regions are in several groups',
     ),
   ]
 }

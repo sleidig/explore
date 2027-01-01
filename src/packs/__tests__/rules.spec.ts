@@ -47,6 +47,8 @@ const warnings = (changed: Partial<Pack>, features: Feature[] = []) =>
 describe('checkPack', () => {
   const line1 = { id: 'l1', name: 'L1', items: ['two', 'Q1'] }
   const topics = [{ id: 'food', name: 'Food' }]
+  /** What a pack with regions needs. */
+  const withTopics = { topics, groups: [line1] }
   const region = { id: 'r', name: 'R', wikidata: 'Q9', items: ['Q1', 'two'] }
 
   it.each<[string, Partial<Pack>, Feature[]]>([
@@ -84,20 +86,35 @@ describe('checkPack', () => {
     ['more than once: two', { groups: [{ ...line1, items: ['two', 'two'] }] }],
     ["don't exist: x", { groups: [{ ...line1, items: ['x'] }] }],
     ['wrong colours', { groups: [{ ...line1, color: 'red' }] }],
-    ['a group or a region', { topics, regions: [{ ...region, items: undefined as never }] }],
-    ['need "topics"', { regions: [region] }],
+    ['a group or a region', { ...withTopics, regions: [{ ...region, items: undefined as never }] }],
+    ['need "topics"', { groups: [line1], regions: [region] }],
     ['no IDs for topics', { topics: [{ id: 'A b', name: 'A' }] }],
-    ['no IDs for topics or regions', { topics, regions: [{ ...region, id: 'Q5' }] }],
+    ['no IDs for topics or regions', { ...withTopics, regions: [{ ...region, id: 'Q5' }] }],
     ['no name: food', { topics: [{ id: 'food', name: '' }] }],
     ['several topics: food', { topics: [...topics, { id: 'food', name: 'Eating' }] }],
     ['topics are named: food', { topics: [...topics, { id: 'eating', name: 'FOOD' }] }],
-    ['several regions: r', { topics, regions: [region, { ...region, items: [] }] }],
-    ['tell them apart: two', { topics, regions: [{ ...region, id: 'two' }] }],
-    ['wrong "wikidata"', { topics, regions: [{ ...region, wikidata: '5' }] }],
-    ['more than once: two', { topics, regions: [region, { ...region, id: 'r2', items: ['two'] }] }],
+    ['several regions: r', { ...withTopics, regions: [region, { ...region, items: [] }] }],
+    ['tell them apart: two', { ...withTopics, regions: [{ ...region, id: 'two' }] }],
+    ['wrong "wikidata"', { ...withTopics, regions: [{ ...region, wikidata: '5' }] }],
+    [
+      'more than once: two',
+      { ...withTopics, regions: [region, { ...region, id: 'r2', items: ['two'] }] },
+    ],
     [
       "Regions refer to items that don't exist: x",
-      { topics, regions: [{ ...region, items: [...region.items, 'x'] }] },
+      { ...withTopics, regions: [{ ...region, items: [...region.items, 'x'] }] },
+    ],
+    ['exactly one group. These are not: Q1, two', { topics, regions: [region] }],
+    [
+      'These regions are in several groups: r',
+      {
+        ...withTopics,
+        groups: [
+          { ...line1, items: ['Q1'] },
+          { ...line1, id: 'l2', items: ['two'] },
+        ],
+        regions: [region],
+      },
     ],
   ])('finds: %s', (message, changed) => {
     expect(errors(changed)).toEqual([expect.stringContaining(message)])
@@ -135,7 +152,7 @@ describe('checkPack', () => {
   })
 
   it('protects the IDs of regions like those of items', () => {
-    expect(checkPack({ ...pack, topics, regions: [region] }, [], ['Q1', 'two'])).toEqual({
+    expect(checkPack({ ...pack, ...withTopics, regions: [region] }, [], ['Q1', 'two'])).toEqual({
       errors: [],
       warnings: [],
       unpublished: ['r'],
@@ -146,7 +163,7 @@ describe('checkPack', () => {
   })
 
   it('warns about what may be a mistake', () => {
-    expect(warnings({ topics, regions: [{ ...region, items: ['Q1'] }] })).toEqual([
+    expect(warnings({ ...withTopics, regions: [{ ...region, items: ['Q1'] }] })).toEqual([
       expect.stringContaining('in no region: Two'),
     ])
     const group = { id: 'g', name: 'G', items: ['Q1', 'two'] }
