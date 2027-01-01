@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { changesByDay } from '@/changes'
+import { describe, expect, it, vi } from 'vitest'
+import { canBeExplored, changesByDay } from '@/changes'
 import type { Pack } from '@/packs/types'
 import type { Note, ProgressEntry, SharedEntry } from '@/sync/space'
 
@@ -65,6 +65,27 @@ describe('changesByDay', () => {
     ])
   })
 
+  it('shows a changed date once, at the time of the change', () => {
+    const edited = { date: '2026-12-30', time: '09:00:00', by: 'Kim' }
+    const entries = {
+      'progress/one/a': { ...entry('2019-07-03'), edited },
+      // By a wrong clock. Nothing is known about the change then.
+      'progress/one/b': { ...entry('2019-07-03'), edited: { ...edited, date: '2040-01-01' } },
+      'progress/one/c': { ...entry('2019-07-04'), edited: { ...edited, date: '2026-02-31' } },
+    }
+    const days = changesByDay(packs, new Map(Object.entries(entries)), now)
+    expect(
+      days.map(({ date, changes }) => [
+        date,
+        ...changes.map(({ key, what, by, newDate }) => [key, what, by, newDate]),
+      ]),
+    ).toEqual([
+      ['2026-12-30', ['progress/one/a', 'redated', 'Kim', '2019-07-03']],
+      ['2019-07-04', ['progress/one/c', 'explored', '', undefined]],
+      ['2019-07-03', ['progress/one/b', 'explored', '', undefined]],
+    ])
+  })
+
   it('mixes ticks, notes and focus of packs with pages', () => {
     const paged: Pack = {
       ...pack('q', ['A']),
@@ -102,4 +123,16 @@ describe('changesByDay', () => {
       ['2026-12-29', 'notes/new added Alex', 'notes/wrong added Alex', 'focus/q/r ended '],
     ])
   })
+})
+
+it('knows which days someone can have explored something', () => {
+  vi.useFakeTimers({ now })
+  try {
+    const possible = ['2026-12-31', '2019-07-03', '2024-02-29', '1900-01-01']
+    const impossible = ['2027-01-01', '1899-12-31', '0019-07-03', '2023-02-29', '12026-01-01', '']
+    expect(possible.filter(canBeExplored)).toEqual(possible)
+    expect(impossible.filter(canBeExplored)).toEqual([])
+  } finally {
+    vi.useRealTimers()
+  }
 })

@@ -71,6 +71,23 @@ describe('the message about changes by others', () => {
     expect(incomingChanges(withoutKeys(incoming, ['progress/p/a']), [pack], entries)).toEqual([])
   })
 
+  it('tells about changed dates, unless the place is new here anyway', () => {
+    const key = 'progress/p/a'
+    const edited = { date: '2026-12-31', time: '12:00:00', by: 'Kim' }
+    const redated = { ...ticked('Alex', '2019-07-03'), edited }
+    expect(text({ [key]: ticked() }, { [key]: redated })).toBe('Kim changed the date of A')
+    expect(
+      text({ [key]: ticked() }, { [key]: { ...redated, edited: { ...edited, by: '' } } }),
+    ).toBe('Someone changed the date of A')
+    expect(text({}, { [key]: redated })).toBe('Alex explored A')
+    expect(text({}, { [key]: ticked() }, { [key]: redated })).toBe('Alex explored A')
+    expect(text({ [key]: unticked() }, { [key]: redated })).toBe('Alex explored A')
+    expect(text({ [key]: redated }, { [key]: unticked() })).toBe('Alex unticked A')
+    // Undone right away, or nothing that anyone could see.
+    expect(text({ [key]: ticked() }, { [key]: redated }, { [key]: ticked() })).toBeNull()
+    expect(text({ [key]: ticked() }, { [key]: { ...ticked(), edited } })).toBeNull()
+  })
+
   const note = (text: string, edited?: Note['edited']): Note => ({
     ...{ pack: 'q', subject: 'a', topic: 't', text, date: '2026-12-31', by: 'Alex' },
     ...(edited && { edited }),

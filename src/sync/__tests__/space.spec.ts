@@ -87,6 +87,28 @@ it('reads notes, and skips or repairs malformed ones', () => {
   })
 })
 
+it('reads who changed the date of a tick, and ignores malformed edits without losing the tick', () => {
+  const doc = new Y.Doc()
+  const progress = doc.getMap<unknown>('progress')
+  const entry = { done: true, date: '2019-07-03', by: 'Alex' }
+  const edited = { date: '2027-01-02', time: '10:00:00', by: 'Kim' }
+  progress.set('edited', { ...entry, edited: { ...edited, mood: 'great' } })
+  progress.set('repaired', { ...entry, edited: { ...edited, time: 'noon', by: 3 } })
+  // It belongs to the tick, and ends with it.
+  progress.set('unticked', { ...entry, done: false, edited })
+  const malformed = ['yesterday', null, 7, [], {}, { ...edited, date: 'now' }]
+  malformed.forEach((value, i) => progress.set(`malformed-${i}`, { ...entry, edited: value }))
+
+  const entries = readProgress(doc)
+  expect(entries.get('edited')).toStrictEqual({ ...entry, edited })
+  expect(entries.get('repaired')).toStrictEqual({
+    ...entry,
+    edited: { date: '2027-01-02', by: '' },
+  })
+  expect(entries.get('unticked')).toStrictEqual({ ...entry, done: false })
+  malformed.forEach((_, i) => expect(entries.get(`malformed-${i}`)).toStrictEqual(entry))
+})
+
 it('reads what is in focus, and skips or repairs malformed entries', () => {
   const doc = new Y.Doc()
   const focus = doc.getMap<unknown>('focus')

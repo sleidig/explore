@@ -49,8 +49,8 @@ export function timelineOf(
 ): TimelineMonth[] {
   const told = new Map<string, SharedEntry>()
   for (const [key, entry] of entries) {
-    if ('text' in entry) told.set(key, withoutEdit(entry))
-    else if ('done' in entry && entry.done) told.set(key, entry)
+    const isTold = 'text' in entry || ('done' in entry && entry.done)
+    if (isTold) told.set(key, withoutEdit(entry))
   }
   const groups = new Map(packs.map((pack) => [pack, groupsByItem(pack)]))
   const months: TimelineMonth[] = []

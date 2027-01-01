@@ -19,8 +19,11 @@ export interface Moment {
   by: string
 }
 
+/** The date is the day of exploring, and the name who ticked. */
 export interface ProgressEntry extends Moment {
   done: boolean
+  /** Who changed the date later on, and when. */
+  edited?: Moment
 }
 
 /** A dated entry about an item or a region. Each one is replaced as a whole. */
@@ -130,9 +133,10 @@ export function readPackIds(doc: Y.Doc): string[] {
 
 /** All usable progress entries by key. Skips malformed ones, like the functions below. */
 export function readProgress(doc: Y.Doc): Map<string, ProgressEntry> {
-  return readAll(spaceMaps(doc).progress, ({ done, ...value }) => {
+  return readAll(spaceMaps(doc).progress, ({ done, edited, ...value }) => {
     const moment = readMoment(value)
-    return typeof done === 'boolean' && moment ? { done, ...moment } : undefined
+    if (typeof done !== 'boolean' || !moment) return undefined
+    return { done, ...moment, ...(done && readEdit(edited)) }
   })
 }
 
@@ -169,8 +173,13 @@ export function readNote(value: unknown): Note | undefined {
   if (typeof pack !== 'string' || typeof subject !== 'string' || !moment) return undefined
   const note = { topic: cleanText(topic, MAX_TOPIC), text: cleanLines(text, MAX_NOTE) }
   if (!note.topic || !note.text) return undefined
-  const edit = isObject(edited) && readMoment(edited)
-  return { pack, subject, ...note, ...moment, ...(edit && { edited: edit }) }
+  return { pack, subject, ...note, ...moment, ...readEdit(edited) }
+}
+
+/** Nothing without a usable date, as if there was no edit. */
+function readEdit(value: unknown): { edited?: Moment } {
+  const edited = isObject(value) && readMoment(value)
+  return edited ? { edited } : {}
 }
 
 /** Undefined without a usable date. */

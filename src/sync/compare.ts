@@ -65,7 +65,7 @@ function countChanges<T extends SharedEntry>(
 const isOtherNote = (a: Note, b: Note) => JSON.stringify(a) !== JSON.stringify(b)
 
 /** False for what is unticked or no longer in focus. That looks the same as if it never was. */
-function isSet<T extends SharedEntry>(entry: T | undefined): entry is T {
+export function isSet<T extends SharedEntry>(entry: T | undefined): entry is T {
   if (!entry) return false
   return 'text' in entry || ('on' in entry ? entry.on : entry.done)
 }

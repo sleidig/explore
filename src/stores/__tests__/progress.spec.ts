@@ -130,6 +130,67 @@ describe('progress store', () => {
     })
   })
 
+  describe('changing the date', () => {
+    async function openStore() {
+      const store = useProgressStore()
+      let doc!: Y.Doc
+      await store.open('id', async (d) => {
+        doc = d
+        initSpace(d, 'Test', [], '2020-01-01')
+      })
+      return { store, progress: spaceMaps(doc).progress }
+    }
+    const stored = { done: true, date: '2026-12-31', time: '08:15:00', by: 'Alex', mood: 'great' }
+
+    it('keeps who ticked and what only other app versions understand, with undo', async () => {
+      vi.useFakeTimers({ now: new Date(2027, 0, 2, 10) })
+      try {
+        useSpacesStore().setNickname('Kim')
+        const { store, progress } = await openStore()
+        progress.set('test/a', stored)
+        store.setDate('test', 'a', '2019-07-03')
+        const edited = { date: '2027-01-02', time: '10:00:00', by: 'Kim' }
+        // Without the time, which belonged to the other day.
+        expect(progress.get('test/a')).toStrictEqual({
+          ...{ done: true, date: '2019-07-03', by: 'Alex', mood: 'great' },
+          edited,
+        })
+        expect(store.entry('test', 'a')).toStrictEqual({
+          ...{ done: true, date: '2019-07-03', by: 'Alex' },
+          edited,
+        })
+        store.undo()
+        expect(progress.get('test/a')).toStrictEqual(stored)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('does nothing for the same date, or for what is not ticked', async () => {
+      const { store, progress } = await openStore()
+      progress.set('test/a', stored)
+      progress.set('test/b', { ...stored, done: false })
+      store.setDate('test', 'a', stored.date)
+      store.setDate('test', 'b', '2019-07-03')
+      store.setDate('test', 'c', '2019-07-03')
+      expect(progress.get('test/a')).toBe(stored)
+      expect(progress.get('test/b')?.done).toBe(false)
+      expect(progress.has('test/c')).toBe(false)
+      expect(store.lastChange).toBeNull()
+    })
+
+    it('is forgotten when unticking and ticking again', async () => {
+      const { store, progress } = await openStore()
+      store.setDone('test', 'a', true)
+      store.setDate('test', 'a', '2019-07-03')
+      store.setDone('test', 'a', false)
+      expect(progress.get('test/a')).not.toHaveProperty('edited')
+      store.setDone('test', 'a', true)
+      expect(progress.get('test/a')).not.toHaveProperty('edited')
+      expect(store.entry('test', 'a')?.date).not.toBe('2019-07-03')
+    })
+  })
+
   describe('notes', () => {
     const draft = { pack: 'test', subject: 'x', topic: 'food', text: ' Soup\n\nGood! ' }
     async function openStore() {

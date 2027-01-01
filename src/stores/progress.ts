@@ -250,6 +250,19 @@ export const useProgressStore = defineStore('progress', () => {
     change('progress', progressKey(packId, itemId), { done, ...moment() })
   }
 
+  /** Changes on which day a place was explored, but not who ticked it. */
+  function setDate(packId: string, itemId: string, date: string) {
+    const key = progressKey(packId, itemId)
+    const known = entry(packId, itemId)
+    // As it is in the document, so that what a newer app version has written stays.
+    const stored = doc && spaceMaps(doc).progress.get(key)
+    if (!stored || !known?.done || known.date === date) return
+    const value = { ...stored, date, edited: moment() }
+    // It belongs to the old day.
+    delete value.time
+    change('progress', key, value)
+  }
+
   /** What was written last about the focus on this item or region. */
   function focusOf(packId: string, subjectId: string): FocusEntry | undefined {
     return focus.value.get(progressKey(packId, subjectId))
@@ -375,6 +388,7 @@ export const useProgressStore = defineStore('progress', () => {
     close,
     entry,
     setDone,
+    setDate,
     focusOf,
     setFocus,
     notesAbout,

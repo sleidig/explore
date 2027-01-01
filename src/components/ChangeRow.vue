@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { Change } from '@/changes'
+import { formatDay } from '@/format'
 import { topicName } from '@/notes'
 import { hasPages, placeOf } from '@/packs/subject'
 
@@ -9,6 +10,7 @@ const props = defineProps<{ change: Change; showTime: boolean }>()
 
 const marks: Record<Change['what'], string> = {
   explored: '✓',
+  redated: '',
   unticked: '',
   added: '',
   edited: '',
@@ -17,10 +19,11 @@ const marks: Record<Change['what'], string> = {
 }
 
 const about = computed(() => {
-  const { what, note, pack, by } = props.change
+  const { what, note, newDate = '', pack, by } = props.change
   const inTopic = note && `Note in ${topicName(pack.topics ?? [], note.topic)}`
   const texts: Record<Change['what'], string | undefined> = {
     explored: 'Explored',
+    redated: `Date changed to ${formatDay(newDate)}`,
     unticked: 'Unticked',
     added: inTopic,
     edited: `${inTopic}, edited`,
@@ -35,6 +38,9 @@ const about = computed(() => {
   <li>
     <span class="mark" :class="change.what" aria-hidden="true">
       <svg v-if="change.note" viewBox="0 0 16 16"><path d="M2 2h12v9l-3 3H2zM5 6h6M5 9h4" /></svg>
+      <svg v-else-if="change.what === 'redated'" viewBox="0 0 16 16">
+        <path d="M2 3h12v11H2zM2 6.5h12M5 1v3M11 1v3" />
+      </svg>
       <template v-else>{{ marks[change.what] }}</template>
     </span>
     <span class="text">
@@ -87,6 +93,7 @@ li {
   color: var(--muted);
   font-size: 9px;
 }
+.mark.redated,
 .mark.added,
 .mark.edited {
   border: 0;

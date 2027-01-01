@@ -94,6 +94,19 @@ describe('timelineOf', () => {
     expect(daysOf(entries)[0]!.by).toBe('by Alex')
   })
 
+  it('moves places to the day on which they were explored, not that of the change', () => {
+    const edited = { date: '2026-12-30', time: '10:00:00', by: 'Kim' }
+    const entries = {
+      'progress/plain/a': { ...tick('2019-07-03', undefined, 'Alex'), edited },
+      'progress/plain/b': { ...tick('2018-01-01'), edited: { ...edited, date: '2040-01-01' } },
+    }
+    expect(placesOf(entries)).toEqual([
+      ['2019-07-03', 'plain/a ✓'],
+      ['2018-01-01', 'plain/b ✓'],
+    ])
+    expect(daysOf(entries)[0]!.by).toBe('by Alex')
+  })
+
   it('leaves out what was unticked, in focus, or is unknown', () => {
     const today = '2026-12-31'
     expect(

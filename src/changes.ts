@@ -1,4 +1,4 @@
-import { localMoment } from '@/format'
+import { localMoment, today } from '@/format'
 import { findSubject, hasPages, isRegion, type Subject } from '@/packs/subject'
 import type { Pack } from '@/packs/types'
 import type { Moment, Note, SharedEntry } from '@/sync/space'
@@ -9,9 +9,11 @@ export interface Change extends Moment {
   key: string
   pack: Pack
   subject: Subject
-  what: 'explored' | 'unticked' | 'added' | 'edited' | 'started' | 'ended'
+  what: 'explored' | 'redated' | 'unticked' | 'added' | 'edited' | 'started' | 'ended'
   /** The note that was added or edited. */
   note?: Note
+  /** The day of exploring, if that is what was changed. */
+  newDate?: string
 }
 
 /** Undefined for what these packs don't show. */
@@ -32,6 +34,9 @@ export function describeChange(packs: Pack[], key: string, entry: SharedEntry): 
       note: entry,
     }
   }
+  if ('done' in entry && entry.done && entry.edited) {
+    return { ...common, ...momentOf(entry.edited), what: 'redated', newDate: entry.date }
+  }
   const tickOrFocus = { ...common, ...momentOf(entry) }
   if ('done' in entry) return { ...tickOrFocus, what: entry.done ? 'explored' : 'unticked' }
   return { ...tickOrFocus, what: entry.on ? 'started' : 'ended' }
@@ -45,6 +50,8 @@ export interface ChangeDay {
   changes: Change[]
 }
 
+export const FIRST_DAY = '1900-01-01'
+
 const collator = new Intl.Collator('en', { numeric: true })
 
 /** The latest change of everything in these packs, newest first. */
@@ -57,8 +64,8 @@ export function changesByDay(
   const isUsable = (date: string) => isRealDay(date) && date <= latest
   const days = new Map<string | null, Change[]>()
   for (const [key, entry] of entries) {
-    // An edit with a wrong date would hide when the note was written.
-    const isWrongEdit = 'text' in entry && entry.edited && !isUsable(entry.edited.date)
+    // An edit with a wrong date would hide when the note was written or the place explored.
+    const isWrongEdit = 'edited' in entry && entry.edited && !isUsable(entry.edited.date)
     const change = describeChange(packs, key, isWrongEdit ? withoutEdit(entry) : entry)
     if (!change) continue
     const date = isUsable(change.date) ? change.date : null
@@ -71,8 +78,8 @@ export function changesByDay(
     .sort((a, b) => compareText(b.date ?? '', a.date ?? ''))
 }
 
-/** As if the note had been written like this at once. */
-export const withoutEdit = (note: Note): Note => ({ ...note, edited: undefined })
+/** As if it had been written like this at once. */
+export const withoutEdit = (entry: SharedEntry): SharedEntry => ({ ...entry, edited: undefined })
 
 /** Latest first, then those without a time. */
 function compareInDay(a: Change, b: Change): number {
@@ -89,6 +96,10 @@ const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 function latestPossibleDay(now: Date): string {
   return localMoment(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)).date
 }
+
+/** Whether a date can be entered as the day of exploring. Nobody here explored anything before 1900. */
+export const canBeExplored = (date: string) =>
+  isRealDay(date) && date >= FIRST_DAY && date <= today()
 
 /** False for dates like 2026-02-31. */
 export function isRealDay(date: string): boolean {

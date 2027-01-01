@@ -8,6 +8,7 @@ const store = useProgressStore()
 
 const verbs: Partial<Record<Change['what'], string>> = {
   explored: 'Ticked',
+  redated: 'Changed the date of',
   unticked: 'Unticked',
   started: 'Set the focus on',
   ended: 'Ended the focus on',

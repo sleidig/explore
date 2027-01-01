@@ -1,7 +1,7 @@
 import { describeChange, withoutEdit, type Change } from '@/changes'
 import { plural } from '@/format'
 import type { Pack } from '@/packs/types'
-import { isVisibleChange } from '@/sync/compare'
+import { isSet, isVisibleChange } from '@/sync/compare'
 import type { SharedEntry } from '@/sync/space'
 
 type Entries = ReadonlyMap<string, SharedEntry>
@@ -48,7 +48,8 @@ function latestState(
   original: SharedEntry | undefined,
   entry: SharedEntry | undefined,
 ): SharedEntry | undefined {
-  if (entry) return 'text' in entry && !original ? withoutEdit(entry) : entry
+  // What was edited before anyone here knew it is simply new.
+  if (entry) return isSet(original) ? entry : withoutEdit(entry)
   // Deleted notes are not told, but may still come back.
   if (!original || 'text' in original) return undefined
   // These only disappear when someone undoes the first change of a place, which was their own.
@@ -69,6 +70,8 @@ function changeText({ what, by, subject: { name } }: Change): string {
     case 'explored':
     case 'unticked':
       return `${who} ${what} ${name}`
+    case 'redated':
+      return `${who} changed the date of ${name}`
     case 'added':
     case 'edited':
       return `${who} ${what} a note about ${name}`
