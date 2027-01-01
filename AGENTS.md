@@ -31,6 +31,11 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | **Recent changes = latest state of each place** | The document has no history, and doesn't grow | History log |
 | Messages about others' changes go by the **Yjs transaction origin and device ID** (`isFromOthers`) | Nicknames can be equal or missing | Comparing `by` |
 | **Messages wait while undo is offered**, and 1 s longer; then one message sums up everything | Nothing may move or replace "Undo", or take its place just before a late tap | Stacking them, a queue |
+| Map with **MapLibre and the shapes of the packs only**: no tiles, remote styles, fonts or icons | Works offline, and no server learns where someone looks. Fast with 400 detailed areas | Online tiles (network, privacy, terms of use), Leaflet/SVG (slow with this many shapes), bundled tiles (too big) |
+| The map is a **part of the list view** (`?view=map`), not an own view | Shares header, filters and search; back button, reload and changing the pack just work | Own route, stored setting |
+| On the map, **a tap only selects**; ticking needs the button in the panel | Places are small and close together, so mis-taps are likely | Ticking directly |
+| **Map code and shapes are precached** (about 670 KB compressed) | A map that was never opened must work offline | Caching on first use |
+| Map tests use an **own build with small packs** (`e2e/packs/`) | Known positions for taps and colours, independent of real data, which stays out of the real build | Test hooks in the app |
 | No clock-skew handling, no accounts | Hobby project — don't over-engineer | Hybrid logical clocks, auth |
 | Stable item IDs (slugs, or Wikidata QIDs for new packs) | Progress references IDs; renames must not lose progress | Using display names as keys |
 
@@ -50,6 +55,9 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - **Overview of lists** behind "‹ All lists"; a first visit still lands directly in a usable list. Rows say "by Alex" if a nickname is set (optional, asked when first sharing or joining).
 - **Sync status line** in the header ("Saved on this device only" / "Connected with …") so users know where their data lives.
 - **"Recent changes"** is linked next to the sync status and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background.
+- **Map:** fills what is left of the first screen, as one-finger dragging has to move the map. Header and filters are more compact there, and a strip beside the map always stays free for scrolling the page. Asking for two fingers instead would be tedious for a main view.
+- **Map panel** at the bottom, with toasts above it: a new toast must not move the button that was just tapped. The map moves up if the panel would cover the tapped place.
+- **Going to a group** leaves out a single huge place among many: with all of Russia in view, the rest of Europe would be tiny.
 - **Badge contrast:** light line colours (U4 yellow, S45–S47 tan) need dark text — packs carry `textColor` for these.
 - Dark mode via `light-dark()` CSS colours; respect `prefers-reduced-motion`.
 
@@ -61,6 +69,8 @@ See `packs/README.md` for pack format details, sources and how the Berlin packs 
 
 - Read shared documents only through the tolerant functions in `src/sync/space.ts`: their content may come from others.
 - Pages of a list are children of `SpaceView` in the router. It opens and closes the list, so live sync stays connected between them.
+- `ListView` is kept alive while another page of the list is shown. So its effects still run there, and what it teleports has to be hidden.
+- Anything set on the MapLibre map from outside its style, like feature states, is lost when the browser takes away the graphics memory. Set it again on `style.load`.
 - TypeScript strict mode; Vue SFCs with `<script setup lang="ts">`.
 - Keep pack JSON human-diffable (2-space indent, one item per entry).
 - Never change a published item `id`; retire items with `"retired": true` instead of deleting.

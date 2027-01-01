@@ -2,7 +2,7 @@
 
 A small, offline-first app for **exploration checklists**: tick off every U-Bahn station in Berlin, every country of the world, every region of a country — and keep the list together with a friend.
 
-> Status: live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn, countries of the world, German states and districts as checklists that work offline and can be installed, in several lists that sync live between devices, or by file or link. Ticks may still be lost: keep a backup by sharing a list as a file. For what is next, see the [roadmap](#roadmap).
+> Status: live as a test version at <https://explore.sleidig.de>: Berlin U- and S-Bahn, countries of the world, German states and districts as checklists with maps that work offline and can be installed, in several lists that sync live between devices, or by file or link. Ticks may still be lost: keep a backup by sharing a list as a file. For what is next, see the [roadmap](#roadmap).
 >
 > Continuing this work (human or agent)? Read [`AGENTS.md`](AGENTS.md) for decisions, UX learnings and conventions. A working single-file UX prototype is in [`docs/prototype/`](docs/prototype/berlin-checklist.html).
 
@@ -163,6 +163,18 @@ Limits:
 
 On iPhones, an installed Home Screen app does not share storage with Safari, and a link tapped in a messenger is expected to open in Safari (to be confirmed on a real device). So the page for joining explains this there and offers to copy the link, to be pasted in the installed app. The installed app can also scan the code itself.
 
+## Map
+
+Packs with `geometry` or `coords` have a switch between *List* and *Map*. [MapLibre GL JS](https://maplibre.org) draws the map only from the shapes of the pack: there are no map tiles, and no style, font or icon is loaded from a server. So it works offline and nobody learns what you look at.
+
+- Explored areas and dots are filled, the others are not. Groups and search work as in the list: what doesn't match is dimmed, and the map goes to the matches. "Hide explored" and "A–Z" only exist in the list.
+- A tap opens a panel with the name and a button for ticking. The list stays the way to tick with a keyboard or screen reader, and is offered if the map can't be shown (no WebGL).
+- `?view=map` in the address keeps the choice when changing the pack, reloading or going back.
+- `attribution` of the pack is always shown below the map. Web addresses in it become links.
+- Ticks are MapLibre *feature states*: they are redrawn at once, without processing the shapes again.
+
+The service worker stores the map with everything else on the first visit, so that a map that was never opened works offline too. That is most of the download: about 850 KB compressed in total, of which the map library is 420 KB and the shapes are 250 KB. Shapes are built into scripts (`?raw`), as web hosts compress those, but often not `.geojson`.
+
 ## App structure (Vue 3 + TypeScript)
 
 - **Vue 3** with `<script setup lang="ts">` single-file components, built with **Vite** (scaffold: `npm create vue@latest` with TypeScript, Router, Pinia, Vitest).
@@ -186,19 +198,25 @@ src/
                 exchange.ts         – keeps a document in sync over any transport, checks what arrives
                 tabs.ts, peers.ts   – transports: other tabs, other devices (Trystero, loaded on demand)
                 connection.ts       – connects, reconnects and pauses; status for the header
+  map/          shapes.ts           – loads the GeoJSON of a pack
+                places.ts, box.ts   – where items are, which part of the map to show
+                layers.ts           – what is drawn and how
+                pick.ts             – which place a tap meant
+                credit.ts           – links in the source credit
   changes.ts    recent changes by day
   incoming.ts   collects what others change, and the message about it
   router/       /space/:spaceId/:packId, /space/:spaceId/changes, /lists, /join
   views/        SpaceView.vue       – keeps a list open and connected while switching between its pages
-                ListView.vue        – checklist
+                ListView.vue        – checklist, as list or map
                 ChangesView.vue     – recent changes of a list
                 OverviewView.vue    – all lists, nickname
                 ImportView.vue      – join or merge from a code, file or link
                 StartView.vue       – creates the first list
-                MapView.vue         – (planned) map for packs with coords/geometry (MapLibre)
   composables/  useListFilter.ts    – filter settings of the list view
+                usePackMap.ts       – draws a pack with MapLibre, loaded on demand
   components/   parts of the views, dialogs, toasts
 e2e/            browser tests against the production build
+  packs/        small packs for testing the map
   people.ts     several people with a shared list
   relay.ts      minimal Nostr relay, so that tests don't need the internet
 packs/
@@ -221,7 +239,7 @@ npm run dev                       # dev server (without offline support)
 npm run check                     # everything CI checks; run before pushing
 ```
 
-- **Checks** (`.github/workflows/ci.yml`): formatting, lint, types, unit tests, build, then browser tests of that build, both at the root of a domain and in a subfolder.
+- **Checks** (`.github/workflows/ci.yml`): formatting, lint, types, unit tests, build, then browser tests of that build, both at the root of a domain and in a subfolder. `e2e/map.spec.ts` uses an own build with the packs in `e2e/packs/` instead (`EXPLORE_PACKS`), so that it knows where things are on the map.
 - **Deployment**: every push to `main` that passes is published to <https://explore.sleidig.de> with GitHub Pages (<https://sleidig.github.io/explore/> redirects there); what goes live is the exact build that was tested. The page footer shows its commit.
 - **Updates**: the app looks for a new version when it's opened or brought back to the foreground, and offers a reload. It never reloads by itself.
 - **Pull requests** (for later; for now, work happens on `main`): they run the same checks with read-only permissions and never deploy. A new push cancels the older run. To enforce this, protect `main` and require the `check` job.
@@ -243,7 +261,7 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
 1. **MVP** — Vue PWA, Berlin U-/S-Bahn packs in one local space, Yjs + IndexedDB, list view with group filters, search, sorting and undo. **Done.**
 2. **File/link sync** — several lists, export/import by file and link with preview, nicknames. **Done.**
 3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status. **Done**, except for a test between two phones on mobile data.
-4. **More packs + map view** — countries of the world, German states and districts, with coordinates and shapes for all packs (**done**); MapLibre with GeoJSON fill by progress.
+4. **More packs + map view** — countries of the world, German states and districts, with coordinates and shapes for all packs; an offline map that shows progress. **Done.**
 5. **Pack tooling** — a guide and scripts for making new list packs.
 6. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
@@ -256,5 +274,5 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
 - **Data loss** when browser storage is cleared on all devices → encourage periodic export (e.g. into a Nextcloud-synced folder); consider auto-export reminder.
 - **iOS storage eviction** → install as PWA; request persistent storage (`navigator.storage.persist()`).
 - **Pack updates** → stable IDs + `retired` flag; pack `version` shown in UI.
-- **Large packs** (all world regions) → lazy-load geometry; keep item lists small.
+- **Large packs** (all world regions) → geometry is only loaded for the map, but all of it is downloaded for offline use on the first visit. With many more packs, download it only for the packs in use.
 - Open: license; whether to support loading third-party packs by URL.
