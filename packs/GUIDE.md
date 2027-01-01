@@ -273,7 +273,7 @@ const regions = shapes
 
 ## Groups and colours
 
-`groups` are optional. They become cards with an own progress bar that filter the list. Use them for 3 to 20 groups that people know, such as states or continents. Nobody loses ticks if groups change later.
+`groups` are optional. They become cards with an own progress bar that filter the list, or headings that unfold if there are `regions`. Use them for 3 to 20 groups that people know, such as states or continents. Nobody loses ticks if groups change later.
 
 - For a few groups, edit the JSON. For many, make them in a script, as in `packs/scripts/countries.ts`.
 - `packs:check` tells if an item is in no group or a colour is hard to read. Dark colours with white text work best. Light ones need `"textColor": "#111111"`. In a script, `textColor(color)` does this.
@@ -281,7 +281,7 @@ const regions = shapes
 
 ## Topics and regions
 
-Both are optional. With `topics`, every item gets a page where people write notes, which suits places that you explore for weeks, such as countries, but not stations. Three or four topics are enough, as people can add own ones. `regions` need topics: they are pages for several items together, such as Southeast Asia. Each item belongs to one region at most. IDs of regions are as permanent as item IDs, as notes refer to them. So decide on them before publishing. Copy the fields from `countries.json`, or make them in a script as in `packs/scripts/countries.ts`. Check that the links on the pages work, and set `"noWikivoyage": true` where that page is missing.
+Both are optional. With `topics`, every item gets a page where people write notes, which suits places that you explore for weeks, such as countries, but not stations. Three or four topics are enough, as people can add own ones. `regions` need topics: with them, the list unfolds from groups to regions to items, and people can also write notes about a region, such as Southeast Asia. Each item belongs to exactly one group then, and to one region at most, and each region lies in one group. A group that is one region as a whole gets no extra level. IDs of regions are as permanent as item IDs, as notes refer to them. So decide on them before publishing. Copy the fields from `countries.json`, or make them in a script as in `packs/scripts/countries.ts`. Check that the links to Wikipedia and Wikivoyage work, and set `"noWikivoyage": true` where that page is missing.
 
 ## 3. Check it
 

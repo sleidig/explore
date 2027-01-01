@@ -93,7 +93,7 @@ A list pack is a JSON file describing the items to explore. Items have **stable 
 Rules:
 
 - `id` (pack), `items[].id` and `regions[].id` must never change once published, as ticks and notes refer to them. Region IDs differ from all item IDs of the pack. Item IDs are unique within a pack only: 27 station IDs exist in both Berlin packs. Prefer Wikidata QIDs where they exist, slugs otherwise.
-- An item may belong to several groups (interchange stations).
+- An item may belong to several groups (interchange stations), but not in packs with `regions`.
 - Removed items stay in the pack with `"retired": true` so old progress still resolves. They don't count towards "N of M explored" (neither number), but existing ticks stay visible.
 - `npm run packs:check` and the automated tests check every pack: unique IDs, no group references to missing items, no published ID removed, geometry that matches the items, and more (`packs/scripts/rules.ts`).
 - No pack may have the ID `changes`: its address is taken by the page with recent changes.
@@ -204,12 +204,15 @@ The service worker stores the map with everything else on the first visit, so th
 
 ## Pages with notes
 
-In packs with `topics`, such as the countries, every item and region has a page (`…/<packId>/about/<ID>`) with links to Wikipedia and Wikivoyage, and dated notes by topic. Together they are a shared journal.
+In packs with `topics`, such as the countries, every item has a page (`…/<packId>/about/<ID>`) with links to Wikipedia and Wikivoyage, and dated notes by topic. Regions have the same, but in the list. Together they are a shared journal.
 
-- Ways there: the arrow in each row of the list, which also shows how many notes there are, and "About" on the map. Regions are headings in the list when a group such as a continent is chosen, and the search finds them.
+- With `regions`, the list is an outline: continents, in them regions, and in them countries. Tapping a heading unfolds or folds it. At first, everything is folded except what is in focus and where a note about a region isn't saved yet. This stays as it is while the list is open, also behind other pages, but isn't stored.
+- The first row in a region, "About this region", unfolds its links and notes. A continent that is one region, such as South America, has no extra level.
+- The search shows what it finds with its headings, and everything in a region or continent that matches. "A–Z" shows one list without headings. The map keeps the continents as a filter.
+- Ways to a page: the arrow in each row, which also shows how many notes there are, and "About" on the map. Links to a region lead to `…/<packId>?region=<ID>`: the list unfolds and shows it, and then removes this from the address, so that going back works as usual. Old addresses of region pages lead there too.
 - A region can't be ticked. It shows how many of its items are.
-- "Start exploring" on a page marks what you are exploring for a while, such as a region and, one after the other, countries in it. This is shown at the top of the list, with countries below their region, and marked with "Now" elsewhere.
-- "Recent changes" has notes, and what was started or ended, along with the ticks. Notes that were edited are shown at the time of the edit.
+- "Set as current focus" marks what you are exploring for a while, such as a region and, one after the other, countries in it. This is shown at the top of the list, with countries below their region, and marked with "Now" elsewhere.
+- "Recent changes" has notes, and what the focus was set on or ended, along with the ticks. Notes that were edited are shown at the time of the edit.
 - The links go through Wikidata (`Special:GoToLinkedPage`), so they only need the QID. `noWikivoyage` is set where there is no page.
 - Text that isn't saved yet stays on the device until it is saved or cancelled, also after a reload. If someone else changes or deletes a note that is being edited, the form says so and keeps the text.
 
@@ -225,8 +228,9 @@ In packs with `topics`, such as the countries, every item and region has a page 
 ```
 src/
   packs/        index.ts            – finds all packs/*.json, lookup by pack ID
-                filter.ts, count.ts – search, group filter, sorting, regions, counting (plain functions)
-                subject.ts          – what has a page: items and regions
+                filter.ts, count.ts – search, group filter, sorting, counting (plain functions)
+                outline.ts          – groups with their regions and items, for the list that unfolds
+                subject.ts          – what notes can be about: items and regions, and where they are
   stores/       spaces.ts (Pinia)   – lists on this device, nickname; create, edit, delete, export, import
                 progress.ts         – the open list: ticks, notes, focus, undo, counts
   sync/         space.ts            – layout of the Yjs doc, schema version, tolerant reading
@@ -246,18 +250,19 @@ src/
   notes.ts      topics, and which notes belong to them
   drafts.ts     notes that aren't saved yet, on this device only
   links.ts      web addresses in plain text, for notes and source credits
-  focus.ts      what is being explored now, by region
+  focus.ts      what is in focus, by region
   changes.ts    what someone has changed, in one shape for all kinds; recent changes by day
   incoming.ts   collects what others change, and the message about it
   router/       /space/:spaceId/:packId, …/:packId/about/:subject, /space/:spaceId/changes, /lists, /join
   views/        SpaceView.vue       – keeps a list open and connected while switching between its pages
                 ListView.vue        – checklist, as list or map
-                SubjectView.vue     – page of an item or region
+                SubjectView.vue     – page of an item
                 ChangesView.vue     – recent changes of a list
                 OverviewView.vue    – all lists, nickname
                 ImportView.vue      – join or merge from a code, file or link
                 StartView.vue       – creates the first list
   composables/  useListFilter.ts    – filter settings of the list view
+                useOutline.ts       – what is unfolded in it
                 useNoteForms.ts     – open forms for notes, and their drafts
                 usePackMap.ts       – draws a pack with MapLibre, loaded on demand
   components/   parts of the views, dialogs, toasts
@@ -276,7 +281,7 @@ packs/
 scripts/        publish-pack-ids.ts – records IDs of items and regions as published
 ```
 
-UI is pack-agnostic: the checklist view only knows `items` and `groups`. Pack-specific styling (line colours) comes from the pack data.
+UI is pack-agnostic: the checklist view only knows `items`, `groups` and `regions`. Pack-specific styling (line colours) comes from the pack data.
 
 ## Development
 
@@ -316,7 +321,8 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
 5. **Pack tooling** — a [guide](packs/GUIDE.md) for making new list packs, `packs:new` to start one from Wikidata, `packs:check` to check it. **Done.**
 6. **Country and region pages** — explore one country or region for a while, and keep a shared journal about it. **Done.**
    - Step 1: pages with topics and dated notes, for countries and the regions of the UN.
-   - Step 2: what you are exploring now, messages about notes, and notes in "Recent changes".
+   - Step 2: the current focus, messages about notes, and notes in "Recent changes".
+   - Step 3: one list that unfolds instead of pages for regions.
 7. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
 ## Risks & open questions

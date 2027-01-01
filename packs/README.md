@@ -16,7 +16,7 @@ Each `*.json` file is one list pack (format: see the main `README.md`, section "
 | `geometry`, `attribution` | File with the shapes; credit for the sources |
 | `groups[]` | `id`, `name`, `color`, optional `textColor` (for light colours), `items` = item IDs, for lines **in route order** (terminus to terminus) |
 | `topics[]` | `id`, `name`, optional `hint`. With topics, every item has a page for notes |
-| `regions[]` | `id`, `name`, `items`; optional `wikidata`, `noWikivoyage`. Each has a page too. Needs `topics` |
+| `regions[]` | `id`, `name`, `items`; optional `wikidata`, `noWikivoyage`. Each can have notes too. Needs `topics`, and every item in exactly one group |
 | `items[]` | `id`, `name`; optional `coords`, `wikidata`, `noWikivoyage`, `retired` |
 
 Pages link to Wikipedia and Wikivoyage by QID: `wikidata` if there is one, otherwise the ID. `noWikivoyage: true` means that Wikivoyage has no page for it. An item is in one region at most, and region IDs are permanent slugs that no item has.

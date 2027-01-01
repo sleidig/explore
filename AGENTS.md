@@ -41,7 +41,9 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | No clock-skew handling, no accounts | Hobby project — don't over-engineer | Hybrid logical clocks, auth |
 | Notes are **dated entries**, each with an author and a random ID | A journal shows who explored what and when, and two people who write at the same time both keep their text | One text per topic, as in a wiki: a merge keeps only one version, or needs an editor for shared text |
 | **Own topics by name**, which exist while they have notes | Nothing to store, sync or clean up. Names that differ in case or accents are the same topic | A list of topics in the document |
-| **Regions of the UN** (M49) with common names, next to the **continents**, which stay the groups of the list | Regions have pages of their own. As groups, 22 cards would be too many, and everyone knows the continents | Regions as groups; own regions, which would be a matter of taste |
+| **Regions of the UN** (M49) with common names, next to the **continents**, which stay the groups of the list | Regions have notes of their own. As groups, 22 cards would be too many, and everyone knows the continents | Regions as groups; own regions, which would be a matter of taste |
+| With regions, the list is **one outline that unfolds**: continents, regions, countries. Notes about a region are in it | Owner: "so many layers to click through", and each behaved differently. Now there is one rule, and it is always clear where you are | Region pages with the continents as a filter (confusing: a region only showed once a continent was picked); a panel sliding over the list (the layers stay, and it is awkward for writing on iPhones) |
+| Links to regions are an **address that the list consumes** (`?region=`) | The same link works from everywhere, also twice, and going back leads to where someone was | Keeping it in the address (going back would unfold and scroll again) |
 | Topics and regions are **data in the pack** | The app stays generic: any pack can have pages | Code for countries only |
 | **Joplin later**, if at all (owner: "not yet") | Notes in the app are enough for now | Linking or syncing with Joplin |
 | **Several things can be explored at once**, and this is independent of ticks and notes | Owner: months in one region, with one country after another inside it. What is explored can stay in focus | One current country; ending it with the tick |
@@ -62,9 +64,10 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - **Item row:** checkbox, station name in a condensed bold face (Barlow Condensed), line badges for every line serving it (interchanges show several), "Explored 12 Dec 2026" under the name once ticked, ticked rows struck through and muted.
 - **Undo toast** for 5 s after every tick/untick — cheap insurance against mis-taps on a phone.
 - **Overview of lists** behind "‹ All lists"; a first visit still lands directly in a usable list. Rows say "by Alex" if a nickname is set (optional, asked when first sharing or joining).
-- **The way to a page is an own target** at the end of the row (arrow, with the number of notes), apart from the tick. The link back names where it leads, such as the region you came from.
+- **The way to a page is an own target** at the end of the row (arrow, with the number of notes), apart from the tick. The link back names where it leads.
 - **Sync status line** in the header ("Saved on this device only" / "Connected with …") so users know where their data lives.
-- **"Exploring now"** is a compact box above the continents, with at most five links until "Show all" is tapped. Without anything in focus there is no box.
+- **"Current focus"** is a compact box above the list, with at most five links until "Show all" is tapped. Without anything in focus there is no box. Say "focus", not "exploring": that sounds like the tick "Explored".
+- **Outline** (packs with regions): a chevron that turns on the left unfolds in place, an arrow on the right leads to a page. Keep these two apart. The heading of an open region sticks below the search, and stays in view when it is folded there. A search never changes what is unfolded afterwards.
 - **"Recent changes"** is linked next to the sync status and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background. It opens the page if it is about one country or region only, and there is none about a note that appears in view.
 - **Map:** fills what is left of the first screen, as one-finger dragging has to move the map. Header and filters are more compact there, and a strip beside the map always stays free for scrolling the page. Asking for two fingers instead would be tedious for a main view.
 - **Map panel** at the bottom, with toasts above it: a new toast must not move the button that was just tapped. The map moves up if the panel would cover the tapped place.
@@ -83,6 +86,7 @@ See `packs/README.md` for pack format details, sources and how the packs were ve
 - Read shared documents only through the tolerant functions in `src/sync/space.ts`: their content may come from others.
 - Pages of a list are children of `SpaceView` in the router. It opens and closes the list, so live sync stays connected between them.
 - `ListView` is kept alive while another page of the list is shown. So its effects still run there, and what it teleports has to be hidden.
+- What sticks at the top has its height in `--controls` (`PackList.vue`). Change it together with `ListControls.vue`, as scrolling and the focus rely on it.
 - Anything set on the MapLibre map from outside its style, like feature states, is lost when the browser takes away the graphics memory. Set it again on `style.load`.
 - TypeScript strict mode; Vue SFCs with `<script setup lang="ts">`.
 - Keep pack JSON human-diffable (2-space indent, one item per entry).
