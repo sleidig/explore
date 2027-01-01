@@ -4,7 +4,7 @@
 
 Each `*.json` file is one list pack (format: see the main `README.md`, section "List packs"). A `*.geojson` file of the same name has its shapes for the map, one feature per line.
 
-`npm run packs:build` rebuilds everything with the scripts in `scripts/`. They refuse to write a pack that breaks the rules in `scripts/rules.ts`, such as one that lacks a published item. `npm run packs:check` checks the same. Running them again gives the same files unless a source has changed, so look at the diff.
+`npm run packs:build` rebuilds everything with the scripts in `packs/scripts/`. They refuse to write a pack that breaks the rules in `packs/scripts/rules.ts`, such as one that lacks a published item. `npm run packs:check` checks the same. Running them again gives the same files unless a source has changed, so look at the diff.
 
 ## Fields
 
@@ -34,7 +34,7 @@ OpenStreetMap is only used to compare station coordinates. Nothing from it is st
 
 ## Berlin packs
 
-Names, lines and their order are curated by hand in the JSON files; `scripts/berlin.ts` adds the rest. A new station needs only ID and name: the script finds its QID by name, or asks for it if that is ambiguous.
+Names, lines and their order are curated by hand in the JSON files; `packs/scripts/berlin.ts` adds the rest. A new station needs only ID and name: the script finds its QID by name, or asks for it if that is ambiguous.
 
 ### `berlin-ubahn.json` — 175 stations, U1–U9
 - 175 unique stations matches the official network size.
@@ -57,7 +57,7 @@ Names, lines and their order are curated by hand in the JSON files; `scripts/ber
 ## `countries.json` — 197 countries
 - 193 UN members, the 2 observer states (Vatican City, Palestine), Taiwan and Kosovo. Compared with Wikidata's list of UN members: same QIDs. For Denmark and the Netherlands, the QID is that of the country, not of the kingdom with its overseas parts.
 - Names are the common English ones from Natural Earth, with a few changes in the script.
-- Groups are continents, one per country, following the UN regions (so Turkey, Cyprus and the Caucasus are in Asia, Russia in Europe). Only `groups` and `groupOf` in `scripts/countries.ts` define them; progress doesn't depend on groups.
+- Groups are continents, one per country, following the UN regions (so Turkey, Cyprus and the Caucasus are in Asia, Russia in Europe). Only `groups` and `groupOf` in `packs/scripts/countries.ts` define them; progress doesn't depend on groups.
 - **Territories**: what Natural Earth has separately, such as Greenland, Puerto Rico or New Caledonia, is background and can't be ticked. What it counts as part of the country stays there, such as French Guiana, Svalbard or Hawaii. Hong Kong and Macau belong to China, and Åland to Finland.
 - **Disputed areas**: Natural Earth shows who controls an area. Changed to follow the UN: Crimea is in Ukraine, the Golan Heights in Syria, Northern Cyprus in Cyprus and Somaliland in Somalia. Western Sahara and the Siachen Glacier are background, like Antarctica. Everything else, such as Kashmir, is as in Natural Earth.
 - Countries below 10,000 km² have `coords` for a dot. Many small islands are lost in simplifying, but every country keeps a shape.

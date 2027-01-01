@@ -19,7 +19,7 @@ The short version:
 | Plain list, no map | dishes, books | names in a text file, `packs:new --slugs` |
 | Places as dots | museums, national parks | `packs:new`, from Wikidata |
 | Areas | regions, countries | a short script with boundaries |
-| Lines with stations | U-Bahn | special case: see `scripts/berlin.ts`. Names and order are written by hand |
+| Lines with stations | U-Bahn | special case: see `packs/scripts/berlin.ts`. Names and order are written by hand |
 
 Areas look best on the map, but are the most work. Dots are fine for everything that you would mark with a pin.
 
@@ -99,6 +99,8 @@ Run the same command again. It doesn't search for everything anew, but reads you
     …
 ```
 
+Case and accents don't matter, and aliases work too. Other punctuation does, as Wikidata's search needs it: it finds "St. Ann's Head Lighthouse", but nothing for "St Ann's Head Lighthouse". So if a name isn't found, try it with and without dots, or open the search link.
+
 Lines of the text file:
 
 | Line | Meaning |
@@ -112,11 +114,12 @@ More to know:
 
 - `--language de` is for German names and descriptions.
 - Once the pack exists, `--overwrite` replaces its items. Title, notes, groups and shapes stay.
+- If Wikidata is busy, the command says so, waits and goes on by itself.
 - If Wikidata takes too long, choose a smaller area or a more specific class.
 - Answers are kept in `node_modules/.cache/packs`. Delete this folder if you have changed something in Wikidata.
 - Any other selection, such as World Heritage Sites, is possible with an own query on <https://query.wikidata.org>. Put the QIDs into the text file, one per line: the names are added.
 
-**A background** is optional. Without one, the dots are on a plain surface. For a border around them, add a script such as `scripts/austrian-parks.ts`, which can run again at any time:
+**A background** is optional. Without one, the dots are on a plain surface. For a border around them, add a script such as `packs/scripts/austrian-parks.ts`:
 
 ```ts
 import { download, mapshaper, readPack, writePack } from './shared.ts'
@@ -140,6 +143,33 @@ writePack(
 )
 ```
 
+Add `"packs:build:austrian-parks": "node packs/scripts/austrian-parks.ts"` to `package.json` and run it with `npm run packs:build:austrian-parks`. `npm run packs:build` then includes it. It reads the pack and only changes the background and the credit, so it can run again at any time.
+
+Natural Earth has these files for borders, all at the same address:
+
+| File | Has | Filter, for example |
+|---|---|---|
+| `ne_50m_admin_0_countries.geojson` | countries | `ADM0_A3 == "AUT"` |
+| `ne_10m_admin_0_map_units.geojson` | also parts of countries, such as Wales | `GU_A3 == "WLS"` |
+| `ne_10m_admin_1_states_provinces.geojson` | states and provinces | `iso_3166_2 == "AT-7"` |
+
+Everything outside the background looks like water. If that misleads, add the neighbours as further features. For Wales, these are England and, across the sea, Ireland:
+
+```ts
+const lands = mapshaper(
+  3,
+  await download(source),
+  ...['-filter', '["WLS", "ENG", "IRL"].includes(GU_A3)'],
+  ...['-simplify', 'weighted', 'keep-shapes', '30%', '-clean'],
+)
+// In writePack:
+lands.map(({ geometry, properties }) => ({
+  type: 'Feature',
+  properties: { id: properties.GU_A3 as string, kind: 'background' },
+  geometry,
+}))
+```
+
 ## 2c. Areas
 
 **Find boundaries:**
@@ -150,7 +180,15 @@ writePack(
 | Mapping or statistics agency of the country, such as the [BKG](https://gdz.bkg.bund.de) for Germany | official and current boundaries | differs, often with credit |
 | [GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) (Eurostat) | regions of Europe (NUTS). These are for statistics and not always what people call a region | only non-commercial, with credit. Prefer another source |
 
-Prefer files made for small scales (1:1 million or less): they are smaller and already simplified well. Use the address of a fixed version, so that the result stays the same. To see what is in a file, and which fields it has, drop it on <https://mapshaper.org>.
+Prefer files made for small scales (1:1 million or less): they are smaller and already simplified well. Use the address of a fixed version, so that the result stays the same.
+
+To see which fields a GeoJSON file has, with the values of its first shape:
+
+```sh
+curl -sL <address> | npx --yes mapshaper@0.8.23 - -filter 'adm0_a3 == "ITA"' -info
+```
+
+Leave out `-filter …` if you don't know the fields yet. With `-o - format=csv` instead of `-info`, you get the fields of all shapes as a table. Download zipped shapefiles first, and give the file name instead of `-`. To look at the shapes, drop the file on <https://mapshaper.org>.
 
 **Write a script.** This is a complete one, for the states of Austria:
 
@@ -191,7 +229,7 @@ writePack(
 )
 ```
 
-Save it as `scripts/austria.ts`, add `"packs:build:austria": "node packs/scripts/austria.ts"` to `package.json`, and run it:
+Save it as `packs/scripts/austria.ts`, add `"packs:build:austria": "node packs/scripts/austria.ts"` to `package.json`, and run it:
 
 ```console
 $ npm run packs:build:austria
@@ -201,10 +239,35 @@ austrian-states: 9 items, 9 features
 `mapshaper` takes the same commands as the [program of this name](https://github.com/mbloch/mapshaper/wiki/Command-Reference) and is downloaded on first use. Often needed:
 
 - `-proj wgs84` if the source isn't in degrees. `packs:check` notices that.
-- `-dissolve region` to merge smaller areas, here by the field `region`.
-- No QIDs in the source? Match by an official code: `wikidataByCode('P300')` finds items by their ISO 3166-2 code such as `AT-7`. `germany.ts` does this with district codes. Avoid matching by name.
-- Areas that are too small to tap need `coords` as well. `countries.ts` shows how.
+- `-dissolve` to merge smaller areas, see below.
+- No QIDs in the source? Match by an official code, see below. Avoid matching by name.
+- Areas that are too small to tap need `coords` as well. `packs/scripts/countries.ts` shows how.
 - Land that isn't on the list, but belongs on the map: `kind: 'background'`.
+
+**Merging areas and finding QIDs.** Natural Earth has the provinces of Italy, but not its regions. `-dissolve` merges all areas with the same value of a field. It drops all other fields, unless `copy-fields` names them. So merge by the code and copy the name:
+
+```ts
+const shapes = mapshaper(
+  3,
+  await download(source),
+  ...['-filter', 'adm0_a3 == "ITA"', '-dissolve', 'region_cod', 'copy-fields=region'],
+  ...['-simplify', 'weighted', 'keep-shapes', '20%', '-clean'],
+)
+/** Natural Earth has these in English, but the others in Italian. */
+const names: Record<string, string> = { 'IT-75': 'Puglia', 'IT-82': 'Sicilia' }
+
+// P300 is the property for ISO 3166-2 codes in Wikidata.
+const qidByCode = await wikidataByCode('P300')
+const regions = shapes
+  .map(({ geometry, properties }) => {
+    const code = properties.region_cod as string
+    return { id: qidByCode(code), name: names[code] ?? (properties.region as string), geometry }
+  })
+  .sort(byName('it'))
+```
+
+- `wikidataByCode` is asynchronous and returns a function that gives the QID of a code. That function fails if there is none or more than one. Then look it up yourself and pass it as an exception: `wikidataByCode('P440', { '06415': 'Q3802' })`. `packs/scripts/germany.ts` does this.
+- Look at all names. After merging, and if the source mixes languages, a few often need a table by hand like `names` above. `packs/scripts/countries.ts` and `packs/scripts/germany.ts` have one too.
 
 **How much detail?** Everyone downloads the shapes of all packs on the first visit, also those who never open the map. All packs together have about 250 KB compressed now. `packs:check` shows the size. Aim for 30 KB for a few dozen areas and at most 100 KB for hundreds. Lower the percentage of `-simplify` until you see it at the zoom level of a whole screen, then go back a step. Three decimals (the first argument of `mapshaper`) are about 100 m and enough for anything bigger than a city.
 
@@ -212,7 +275,7 @@ austrian-states: 9 items, 9 features
 
 `groups` are optional. They become cards with an own progress bar that filter the list. Use them for 3 to 20 groups that people know, such as states or continents. Nobody loses ticks if groups change later.
 
-- For a few groups, edit the JSON. For many, make them in a script, as in `countries.ts`.
+- For a few groups, edit the JSON. For many, make them in a script, as in `packs/scripts/countries.ts`.
 - `packs:check` tells if an item is in no group or a colour is hard to read. Dark colours with white text work best. Light ones need `"textColor": "#111111"`. In a script, `textColor(color)` does this.
 - Use official colours where there are any, such as those of lines. Otherwise choose ones that are easy to tell apart.
 
@@ -230,10 +293,17 @@ austrian-states: 9 items, 9 features
 
 ```sh
 npm run packs:publish-ids   # records the IDs in src/packs/__tests__/published-ids.json
+npm run format              # puts scripts and package.json into the usual format
 npm run check               # everything that CI checks
 ```
 
-`packs:publish-ids` takes all packs in the folder, so remove experiments first. Look at the diff, then commit the pack, its shapes, its script and `published-ids.json` together. Change `README.md` (packs so far) as well.
+`packs:publish-ids` takes all packs in the folder, so remove experiments first. It says how many IDs are new in each pack. Look at the diff, then commit the pack, its shapes, its script and `published-ids.json` together. Change `README.md` (packs so far) as well.
+
+**Published too early?** As long as nothing was pushed, you can go back, also after a commit. Then correct the pack and publish again:
+
+```sh
+git restore --source=origin/main src/packs/__tests__/published-ids.json
+```
 
 After a push to `main`, CI runs the same checks and puts the app online. It never builds packs or asks Wikidata: what is committed counts. The app then offers a reload to everyone. The new pack isn't in existing lists: people add it by editing a list.
 
