@@ -1,0 +1,1079 @@
+{
+  "id": "countries",
+  "version": 1,
+  "title": "Countries of the world",
+  "description": "197 countries by continent",
+  "asOf": "2027-01",
+  "notes": [
+    "The 193 members of the United Nations, its 2 observer states (Vatican City and Palestine), Taiwan and Kosovo. The selection is not a statement about the status of any territory.",
+    "Each country is on one continent only, following the United Nations’ regions: Russia is in Europe, Turkey and Cyprus are in Asia.",
+    "Overseas territories such as Greenland or Puerto Rico are grey on the map and don’t count. Overseas regions that are part of a country, such as French Guiana, do."
+  ],
+  "geometry": "countries.geojson",
+  "attribution": "Made with Natural Earth.",
+  "groups": [
+    {
+      "id": "africa",
+      "name": "Africa",
+      "color": "#B45309",
+      "items": [
+        "Q262",
+        "Q916",
+        "Q962",
+        "Q963",
+        "Q965",
+        "Q967",
+        "Q1009",
+        "Q1011",
+        "Q929",
+        "Q657",
+        "Q970",
+        "Q974",
+        "Q977",
+        "Q79",
+        "Q983",
+        "Q986",
+        "Q1050",
+        "Q115",
+        "Q1000",
+        "Q1005",
+        "Q117",
+        "Q1006",
+        "Q1007",
+        "Q1008",
+        "Q114",
+        "Q1013",
+        "Q1014",
+        "Q1016",
+        "Q1019",
+        "Q1020",
+        "Q912",
+        "Q1025",
+        "Q1027",
+        "Q1028",
+        "Q1029",
+        "Q1030",
+        "Q1032",
+        "Q1033",
+        "Q971",
+        "Q1037",
+        "Q1039",
+        "Q1041",
+        "Q1042",
+        "Q1044",
+        "Q1045",
+        "Q258",
+        "Q958",
+        "Q1049",
+        "Q924",
+        "Q945",
+        "Q948",
+        "Q1036",
+        "Q953",
+        "Q954"
+      ]
+    },
+    {
+      "id": "asia",
+      "name": "Asia",
+      "color": "#BE123C",
+      "items": [
+        "Q889",
+        "Q399",
+        "Q227",
+        "Q398",
+        "Q902",
+        "Q917",
+        "Q921",
+        "Q424",
+        "Q148",
+        "Q229",
+        "Q230",
+        "Q668",
+        "Q252",
+        "Q794",
+        "Q796",
+        "Q801",
+        "Q17",
+        "Q810",
+        "Q232",
+        "Q817",
+        "Q813",
+        "Q819",
+        "Q822",
+        "Q833",
+        "Q826",
+        "Q711",
+        "Q836",
+        "Q837",
+        "Q423",
+        "Q842",
+        "Q843",
+        "Q23792",
+        "Q928",
+        "Q846",
+        "Q851",
+        "Q334",
+        "Q884",
+        "Q854",
+        "Q858",
+        "Q865",
+        "Q863",
+        "Q869",
+        "Q574",
+        "Q43",
+        "Q874",
+        "Q878",
+        "Q265",
+        "Q881",
+        "Q805"
+      ]
+    },
+    {
+      "id": "europe",
+      "name": "Europe",
+      "color": "#1D4ED8",
+      "items": [
+        "Q222",
+        "Q228",
+        "Q40",
+        "Q184",
+        "Q31",
+        "Q225",
+        "Q219",
+        "Q224",
+        "Q213",
+        "Q35",
+        "Q191",
+        "Q33",
+        "Q142",
+        "Q183",
+        "Q41",
+        "Q28",
+        "Q189",
+        "Q27",
+        "Q38",
+        "Q1246",
+        "Q211",
+        "Q347",
+        "Q37",
+        "Q32",
+        "Q233",
+        "Q217",
+        "Q235",
+        "Q236",
+        "Q55",
+        "Q221",
+        "Q20",
+        "Q36",
+        "Q45",
+        "Q218",
+        "Q159",
+        "Q238",
+        "Q403",
+        "Q214",
+        "Q215",
+        "Q29",
+        "Q34",
+        "Q39",
+        "Q212",
+        "Q145",
+        "Q237"
+      ]
+    },
+    {
+      "id": "north-america",
+      "name": "North America",
+      "color": "#15803D",
+      "items": [
+        "Q781",
+        "Q778",
+        "Q244",
+        "Q242",
+        "Q16",
+        "Q800",
+        "Q241",
+        "Q784",
+        "Q786",
+        "Q792",
+        "Q769",
+        "Q774",
+        "Q790",
+        "Q783",
+        "Q766",
+        "Q96",
+        "Q811",
+        "Q804",
+        "Q763",
+        "Q760",
+        "Q757",
+        "Q754",
+        "Q30"
+      ]
+    },
+    {
+      "id": "oceania",
+      "name": "Oceania",
+      "color": "#0E7490",
+      "items": [
+        "Q408",
+        "Q712",
+        "Q710",
+        "Q709",
+        "Q702",
+        "Q697",
+        "Q664",
+        "Q695",
+        "Q691",
+        "Q683",
+        "Q685",
+        "Q678",
+        "Q672",
+        "Q686"
+      ]
+    },
+    {
+      "id": "south-america",
+      "name": "South America",
+      "color": "#7E22CE",
+      "items": [
+        "Q414",
+        "Q750",
+        "Q155",
+        "Q298",
+        "Q739",
+        "Q736",
+        "Q734",
+        "Q733",
+        "Q419",
+        "Q730",
+        "Q77",
+        "Q717"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "Q889",
+      "name": "Afghanistan"
+    },
+    {
+      "id": "Q222",
+      "name": "Albania"
+    },
+    {
+      "id": "Q262",
+      "name": "Algeria"
+    },
+    {
+      "id": "Q228",
+      "name": "Andorra",
+      "coords": [1.561, 42.542]
+    },
+    {
+      "id": "Q916",
+      "name": "Angola"
+    },
+    {
+      "id": "Q781",
+      "name": "Antigua and Barbuda",
+      "coords": [-61.79, 17.078]
+    },
+    {
+      "id": "Q414",
+      "name": "Argentina"
+    },
+    {
+      "id": "Q399",
+      "name": "Armenia"
+    },
+    {
+      "id": "Q408",
+      "name": "Australia"
+    },
+    {
+      "id": "Q40",
+      "name": "Austria"
+    },
+    {
+      "id": "Q227",
+      "name": "Azerbaijan"
+    },
+    {
+      "id": "Q778",
+      "name": "Bahamas"
+    },
+    {
+      "id": "Q398",
+      "name": "Bahrain",
+      "coords": [50.55, 26.035]
+    },
+    {
+      "id": "Q902",
+      "name": "Bangladesh"
+    },
+    {
+      "id": "Q244",
+      "name": "Barbados",
+      "coords": [-59.563, 13.178]
+    },
+    {
+      "id": "Q184",
+      "name": "Belarus"
+    },
+    {
+      "id": "Q31",
+      "name": "Belgium"
+    },
+    {
+      "id": "Q242",
+      "name": "Belize"
+    },
+    {
+      "id": "Q962",
+      "name": "Benin"
+    },
+    {
+      "id": "Q917",
+      "name": "Bhutan"
+    },
+    {
+      "id": "Q750",
+      "name": "Bolivia"
+    },
+    {
+      "id": "Q225",
+      "name": "Bosnia and Herzegovina"
+    },
+    {
+      "id": "Q963",
+      "name": "Botswana"
+    },
+    {
+      "id": "Q155",
+      "name": "Brazil"
+    },
+    {
+      "id": "Q921",
+      "name": "Brunei",
+      "coords": [114.569, 4.49]
+    },
+    {
+      "id": "Q219",
+      "name": "Bulgaria"
+    },
+    {
+      "id": "Q965",
+      "name": "Burkina Faso"
+    },
+    {
+      "id": "Q967",
+      "name": "Burundi"
+    },
+    {
+      "id": "Q424",
+      "name": "Cambodia"
+    },
+    {
+      "id": "Q1009",
+      "name": "Cameroon"
+    },
+    {
+      "id": "Q16",
+      "name": "Canada"
+    },
+    {
+      "id": "Q1011",
+      "name": "Cape Verde",
+      "coords": [-23.644, 15.076]
+    },
+    {
+      "id": "Q929",
+      "name": "Central African Republic"
+    },
+    {
+      "id": "Q657",
+      "name": "Chad"
+    },
+    {
+      "id": "Q298",
+      "name": "Chile"
+    },
+    {
+      "id": "Q148",
+      "name": "China"
+    },
+    {
+      "id": "Q739",
+      "name": "Colombia"
+    },
+    {
+      "id": "Q970",
+      "name": "Comoros",
+      "coords": [43.319, -11.687]
+    },
+    {
+      "id": "Q800",
+      "name": "Costa Rica"
+    },
+    {
+      "id": "Q224",
+      "name": "Croatia"
+    },
+    {
+      "id": "Q241",
+      "name": "Cuba"
+    },
+    {
+      "id": "Q229",
+      "name": "Cyprus",
+      "coords": [33.219, 35.048]
+    },
+    {
+      "id": "Q213",
+      "name": "Czech Republic"
+    },
+    {
+      "id": "Q974",
+      "name": "Democratic Republic of the Congo"
+    },
+    {
+      "id": "Q35",
+      "name": "Denmark"
+    },
+    {
+      "id": "Q977",
+      "name": "Djibouti"
+    },
+    {
+      "id": "Q784",
+      "name": "Dominica",
+      "coords": [-61.348, 15.445]
+    },
+    {
+      "id": "Q786",
+      "name": "Dominican Republic"
+    },
+    {
+      "id": "Q736",
+      "name": "Ecuador"
+    },
+    {
+      "id": "Q79",
+      "name": "Egypt"
+    },
+    {
+      "id": "Q792",
+      "name": "El Salvador"
+    },
+    {
+      "id": "Q983",
+      "name": "Equatorial Guinea"
+    },
+    {
+      "id": "Q986",
+      "name": "Eritrea"
+    },
+    {
+      "id": "Q191",
+      "name": "Estonia"
+    },
+    {
+      "id": "Q1050",
+      "name": "Eswatini"
+    },
+    {
+      "id": "Q115",
+      "name": "Ethiopia"
+    },
+    {
+      "id": "Q712",
+      "name": "Fiji"
+    },
+    {
+      "id": "Q33",
+      "name": "Finland"
+    },
+    {
+      "id": "Q142",
+      "name": "France"
+    },
+    {
+      "id": "Q1000",
+      "name": "Gabon"
+    },
+    {
+      "id": "Q1005",
+      "name": "Gambia"
+    },
+    {
+      "id": "Q230",
+      "name": "Georgia"
+    },
+    {
+      "id": "Q183",
+      "name": "Germany"
+    },
+    {
+      "id": "Q117",
+      "name": "Ghana"
+    },
+    {
+      "id": "Q41",
+      "name": "Greece"
+    },
+    {
+      "id": "Q769",
+      "name": "Grenada",
+      "coords": [-61.682, 12.117]
+    },
+    {
+      "id": "Q774",
+      "name": "Guatemala"
+    },
+    {
+      "id": "Q1006",
+      "name": "Guinea"
+    },
+    {
+      "id": "Q1007",
+      "name": "Guinea-Bissau"
+    },
+    {
+      "id": "Q734",
+      "name": "Guyana"
+    },
+    {
+      "id": "Q790",
+      "name": "Haiti"
+    },
+    {
+      "id": "Q783",
+      "name": "Honduras"
+    },
+    {
+      "id": "Q28",
+      "name": "Hungary"
+    },
+    {
+      "id": "Q189",
+      "name": "Iceland"
+    },
+    {
+      "id": "Q668",
+      "name": "India"
+    },
+    {
+      "id": "Q252",
+      "name": "Indonesia"
+    },
+    {
+      "id": "Q794",
+      "name": "Iran"
+    },
+    {
+      "id": "Q796",
+      "name": "Iraq"
+    },
+    {
+      "id": "Q27",
+      "name": "Ireland"
+    },
+    {
+      "id": "Q801",
+      "name": "Israel"
+    },
+    {
+      "id": "Q38",
+      "name": "Italy"
+    },
+    {
+      "id": "Q1008",
+      "name": "Ivory Coast"
+    },
+    {
+      "id": "Q766",
+      "name": "Jamaica"
+    },
+    {
+      "id": "Q17",
+      "name": "Japan"
+    },
+    {
+      "id": "Q810",
+      "name": "Jordan"
+    },
+    {
+      "id": "Q232",
+      "name": "Kazakhstan"
+    },
+    {
+      "id": "Q114",
+      "name": "Kenya"
+    },
+    {
+      "id": "Q710",
+      "name": "Kiribati",
+      "coords": [-157.386, 1.843]
+    },
+    {
+      "id": "Q1246",
+      "name": "Kosovo"
+    },
+    {
+      "id": "Q817",
+      "name": "Kuwait"
+    },
+    {
+      "id": "Q813",
+      "name": "Kyrgyzstan"
+    },
+    {
+      "id": "Q819",
+      "name": "Laos"
+    },
+    {
+      "id": "Q211",
+      "name": "Latvia"
+    },
+    {
+      "id": "Q822",
+      "name": "Lebanon"
+    },
+    {
+      "id": "Q1013",
+      "name": "Lesotho"
+    },
+    {
+      "id": "Q1014",
+      "name": "Liberia"
+    },
+    {
+      "id": "Q1016",
+      "name": "Libya"
+    },
+    {
+      "id": "Q347",
+      "name": "Liechtenstein",
+      "coords": [9.531, 47.129]
+    },
+    {
+      "id": "Q37",
+      "name": "Lithuania"
+    },
+    {
+      "id": "Q32",
+      "name": "Luxembourg",
+      "coords": [6.07, 49.764]
+    },
+    {
+      "id": "Q1019",
+      "name": "Madagascar"
+    },
+    {
+      "id": "Q1020",
+      "name": "Malawi"
+    },
+    {
+      "id": "Q833",
+      "name": "Malaysia"
+    },
+    {
+      "id": "Q826",
+      "name": "Maldives",
+      "coords": [73.503, 4.191]
+    },
+    {
+      "id": "Q912",
+      "name": "Mali"
+    },
+    {
+      "id": "Q233",
+      "name": "Malta",
+      "coords": [14.443, 35.89]
+    },
+    {
+      "id": "Q709",
+      "name": "Marshall Islands",
+      "coords": [171.103, 7.122]
+    },
+    {
+      "id": "Q1025",
+      "name": "Mauritania"
+    },
+    {
+      "id": "Q1027",
+      "name": "Mauritius",
+      "coords": [57.574, -20.281]
+    },
+    {
+      "id": "Q96",
+      "name": "Mexico"
+    },
+    {
+      "id": "Q702",
+      "name": "Micronesia",
+      "coords": [158.233, 6.886]
+    },
+    {
+      "id": "Q217",
+      "name": "Moldova"
+    },
+    {
+      "id": "Q235",
+      "name": "Monaco",
+      "coords": [7.406, 43.753]
+    },
+    {
+      "id": "Q711",
+      "name": "Mongolia"
+    },
+    {
+      "id": "Q236",
+      "name": "Montenegro"
+    },
+    {
+      "id": "Q1028",
+      "name": "Morocco"
+    },
+    {
+      "id": "Q1029",
+      "name": "Mozambique"
+    },
+    {
+      "id": "Q836",
+      "name": "Myanmar"
+    },
+    {
+      "id": "Q1030",
+      "name": "Namibia"
+    },
+    {
+      "id": "Q697",
+      "name": "Nauru",
+      "coords": [166.933, -0.519]
+    },
+    {
+      "id": "Q837",
+      "name": "Nepal"
+    },
+    {
+      "id": "Q55",
+      "name": "Netherlands"
+    },
+    {
+      "id": "Q664",
+      "name": "New Zealand"
+    },
+    {
+      "id": "Q811",
+      "name": "Nicaragua"
+    },
+    {
+      "id": "Q1032",
+      "name": "Niger"
+    },
+    {
+      "id": "Q1033",
+      "name": "Nigeria"
+    },
+    {
+      "id": "Q423",
+      "name": "North Korea"
+    },
+    {
+      "id": "Q221",
+      "name": "North Macedonia"
+    },
+    {
+      "id": "Q20",
+      "name": "Norway"
+    },
+    {
+      "id": "Q842",
+      "name": "Oman"
+    },
+    {
+      "id": "Q843",
+      "name": "Pakistan"
+    },
+    {
+      "id": "Q695",
+      "name": "Palau",
+      "coords": [134.58, 7.513]
+    },
+    {
+      "id": "Q23792",
+      "name": "Palestine",
+      "coords": [35.276, 32.028]
+    },
+    {
+      "id": "Q804",
+      "name": "Panama"
+    },
+    {
+      "id": "Q691",
+      "name": "Papua New Guinea"
+    },
+    {
+      "id": "Q733",
+      "name": "Paraguay"
+    },
+    {
+      "id": "Q419",
+      "name": "Peru"
+    },
+    {
+      "id": "Q928",
+      "name": "Philippines"
+    },
+    {
+      "id": "Q36",
+      "name": "Poland"
+    },
+    {
+      "id": "Q45",
+      "name": "Portugal"
+    },
+    {
+      "id": "Q846",
+      "name": "Qatar"
+    },
+    {
+      "id": "Q971",
+      "name": "Republic of the Congo"
+    },
+    {
+      "id": "Q218",
+      "name": "Romania"
+    },
+    {
+      "id": "Q159",
+      "name": "Russia"
+    },
+    {
+      "id": "Q1037",
+      "name": "Rwanda"
+    },
+    {
+      "id": "Q763",
+      "name": "Saint Kitts and Nevis",
+      "coords": [-62.748, 17.332]
+    },
+    {
+      "id": "Q760",
+      "name": "Saint Lucia",
+      "coords": [-60.972, 13.895]
+    },
+    {
+      "id": "Q757",
+      "name": "Saint Vincent and the Grenadines",
+      "coords": [-61.196, 13.254]
+    },
+    {
+      "id": "Q683",
+      "name": "Samoa",
+      "coords": [-172.437, -13.631]
+    },
+    {
+      "id": "Q238",
+      "name": "San Marino",
+      "coords": [12.459, 43.942]
+    },
+    {
+      "id": "Q1039",
+      "name": "São Tomé and Príncipe",
+      "coords": [6.607, 0.238]
+    },
+    {
+      "id": "Q851",
+      "name": "Saudi Arabia"
+    },
+    {
+      "id": "Q1041",
+      "name": "Senegal"
+    },
+    {
+      "id": "Q403",
+      "name": "Serbia"
+    },
+    {
+      "id": "Q1042",
+      "name": "Seychelles",
+      "coords": [55.459, -4.634]
+    },
+    {
+      "id": "Q1044",
+      "name": "Sierra Leone"
+    },
+    {
+      "id": "Q334",
+      "name": "Singapore",
+      "coords": [103.817, 1.359]
+    },
+    {
+      "id": "Q214",
+      "name": "Slovakia"
+    },
+    {
+      "id": "Q215",
+      "name": "Slovenia"
+    },
+    {
+      "id": "Q685",
+      "name": "Solomon Islands"
+    },
+    {
+      "id": "Q1045",
+      "name": "Somalia"
+    },
+    {
+      "id": "Q258",
+      "name": "South Africa"
+    },
+    {
+      "id": "Q884",
+      "name": "South Korea"
+    },
+    {
+      "id": "Q958",
+      "name": "South Sudan"
+    },
+    {
+      "id": "Q29",
+      "name": "Spain"
+    },
+    {
+      "id": "Q854",
+      "name": "Sri Lanka"
+    },
+    {
+      "id": "Q1049",
+      "name": "Sudan"
+    },
+    {
+      "id": "Q730",
+      "name": "Suriname"
+    },
+    {
+      "id": "Q34",
+      "name": "Sweden"
+    },
+    {
+      "id": "Q39",
+      "name": "Switzerland"
+    },
+    {
+      "id": "Q858",
+      "name": "Syria"
+    },
+    {
+      "id": "Q865",
+      "name": "Taiwan"
+    },
+    {
+      "id": "Q863",
+      "name": "Tajikistan"
+    },
+    {
+      "id": "Q924",
+      "name": "Tanzania"
+    },
+    {
+      "id": "Q869",
+      "name": "Thailand"
+    },
+    {
+      "id": "Q574",
+      "name": "Timor-Leste"
+    },
+    {
+      "id": "Q945",
+      "name": "Togo"
+    },
+    {
+      "id": "Q678",
+      "name": "Tonga",
+      "coords": [-175.235, -21.166]
+    },
+    {
+      "id": "Q754",
+      "name": "Trinidad and Tobago",
+      "coords": [-61.26, 10.419]
+    },
+    {
+      "id": "Q948",
+      "name": "Tunisia"
+    },
+    {
+      "id": "Q43",
+      "name": "Turkey"
+    },
+    {
+      "id": "Q874",
+      "name": "Turkmenistan"
+    },
+    {
+      "id": "Q672",
+      "name": "Tuvalu",
+      "coords": [179.207, -8.503]
+    },
+    {
+      "id": "Q1036",
+      "name": "Uganda"
+    },
+    {
+      "id": "Q212",
+      "name": "Ukraine"
+    },
+    {
+      "id": "Q878",
+      "name": "United Arab Emirates"
+    },
+    {
+      "id": "Q145",
+      "name": "United Kingdom"
+    },
+    {
+      "id": "Q30",
+      "name": "United States"
+    },
+    {
+      "id": "Q77",
+      "name": "Uruguay"
+    },
+    {
+      "id": "Q265",
+      "name": "Uzbekistan"
+    },
+    {
+      "id": "Q686",
+      "name": "Vanuatu"
+    },
+    {
+      "id": "Q237",
+      "name": "Vatican City",
+      "coords": [12.434, 41.902]
+    },
+    {
+      "id": "Q717",
+      "name": "Venezuela"
+    },
+    {
+      "id": "Q881",
+      "name": "Vietnam"
+    },
+    {
+      "id": "Q805",
+      "name": "Yemen"
+    },
+    {
+      "id": "Q953",
+      "name": "Zambia"
+    },
+    {
+      "id": "Q954",
+      "name": "Zimbabwe"
+    }
+  ]
+}
