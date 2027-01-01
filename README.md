@@ -211,7 +211,9 @@ In packs with `topics`, such as the countries, every item has a page (`…/<pack
 - The search shows what it finds with its headings, and everything in a region or continent that matches. "A–Z" shows one list without headings. The map keeps the continents as a filter.
 - Ways to a page: the arrow in each row, which also shows how many notes there are, and "About" on the map. Links to a region lead to `…/<packId>?region=<ID>`: the list unfolds and shows it, and then removes this from the address, so that going back works as usual. Old addresses of region pages lead there too.
 - A region can't be ticked. It shows how many of its items are.
-- "Set as current focus" marks what you are exploring for a while, such as a region and, one after the other, countries in it. This is shown at the top of the list, with countries below their region, and marked with "Now" elsewhere.
+- "Set as current focus" marks what you are exploring for a while, such as a region and, one after the other, countries in it. It is marked with "Now" in the list.
+- Packs with pages have a third view, **Now**, next to the list ("All") and the map. It has everything in focus, latest first and countries below their region, with the tick, the two latest notes of each topic and "Add note". The first three are unfolded. If someone else ends a focus meanwhile, it stays there until you leave the view, so that nothing disappears while you write.
+- A list opens with "Now" if something is in focus, and otherwise with "All". This is decided once, and then `?view=now`, `?view=all` or `?view=map` in the address keeps it. If the address names no pack, the first one with something in focus opens.
 - "Recent changes" has notes, and what the focus was set on or ended, along with the ticks. Notes that were edited are shown at the time of the edit.
 - The links go through Wikidata (`Special:GoToLinkedPage`), so they only need the QID. `noWikivoyage` is set where there is no page.
 - Text that isn't saved yet stays on the device until it is saved or cancelled, also after a reload. If someone else changes or deletes a note that is being edited, the form says so and keeps the text.
@@ -251,11 +253,12 @@ src/
   drafts.ts     notes that aren't saved yet, on this device only
   links.ts      web addresses in plain text, for notes and source credits
   focus.ts      what is in focus, by region
+  listViews.ts  which views a pack has, and which one to start with
   changes.ts    what someone has changed, in one shape for all kinds; recent changes by day
   incoming.ts   collects what others change, and the message about it
   router/       /space/:spaceId/:packId, …/:packId/about/:subject, /space/:spaceId/changes, /lists, /join
   views/        SpaceView.vue       – keeps a list open and connected while switching between its pages
-                ListView.vue        – checklist, as list or map
+                ListView.vue        – what is in focus, checklist or map
                 SubjectView.vue     – page of an item
                 ChangesView.vue     – recent changes of a list
                 OverviewView.vue    – all lists, nickname
@@ -323,6 +326,7 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
    - Step 1: pages with topics and dated notes, for countries and the regions of the UN.
    - Step 2: the current focus, messages about notes, and notes in "Recent changes".
    - Step 3: one list that unfolds instead of pages for regions.
+   - Step 4: a view with what is in focus and its notes.
 7. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
 ## Risks & open questions
