@@ -1,0 +1,50 @@
+{
+  "id": "test-stations",
+  "title": "Test stations",
+  "description": "Two lines that cross",
+  "version": 1,
+  "asOf": "2027-01",
+  "geometry": "test-stations.geojson",
+  "groups": [
+    {
+      "id": "l1",
+      "name": "L1",
+      "color": "#da421e",
+      "items": ["a", "b", "c"]
+    },
+    {
+      "id": "l2",
+      "name": "L2",
+      "color": "#f0d722",
+      "textColor": "#111111",
+      "items": ["d", "b", "e"]
+    }
+  ],
+  "items": [
+    {
+      "id": "a",
+      "name": "Ahornweg",
+      "coords": [13.0, 52.5]
+    },
+    {
+      "id": "b",
+      "name": "Birkenplatz",
+      "coords": [13.1, 52.5]
+    },
+    {
+      "id": "c",
+      "name": "Ceciliengarten",
+      "coords": [13.2, 52.5]
+    },
+    {
+      "id": "d",
+      "name": "Dorfaue",
+      "coords": [13.1, 52.55]
+    },
+    {
+      "id": "e",
+      "name": "Eichkamp",
+      "coords": [13.1, 52.45]
+    }
+  ]
+}

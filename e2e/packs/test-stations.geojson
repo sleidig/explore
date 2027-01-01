@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "town", "kind": "background" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [12.9, 52.4],
+            [13.3, 52.4],
+            [13.3, 52.6],
+            [12.9, 52.6],
+            [12.9, 52.4]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "l1", "kind": "line" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [13.0, 52.5],
+          [13.1, 52.5],
+          [13.2, 52.5]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "l2", "kind": "line" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [13.1, 52.55],
+          [13.1, 52.5],
+          [13.1, 52.45]
+        ]
+      }
+    }
+  ]
+}

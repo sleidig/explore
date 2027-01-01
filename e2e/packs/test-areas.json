@@ -1,0 +1,41 @@
+{
+  "id": "test-areas",
+  "title": "Test areas",
+  "description": "Three squares in a row, with a tiny one inside the middle one",
+  "version": 1,
+  "asOf": "2027-01",
+  "geometry": "test-areas.geojson",
+  "attribution": "Made up (https://example.org/a/long/path).",
+  "groups": [
+    {
+      "id": "outer",
+      "name": "Outer",
+      "items": ["west", "east"]
+    },
+    {
+      "id": "right",
+      "name": "Right",
+      "color": "#1d4ed8",
+      "items": ["east"]
+    }
+  ],
+  "items": [
+    {
+      "id": "west",
+      "name": "West"
+    },
+    {
+      "id": "middle",
+      "name": "Middle"
+    },
+    {
+      "id": "east",
+      "name": "East"
+    },
+    {
+      "id": "tiny",
+      "name": "Tiny",
+      "coords": [0, 0.7]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import {
   button,
   connectedPair,
@@ -198,4 +198,32 @@ test('shows recent changes without any sync, also when opened directly', async (
   await expect(rows(other)).toHaveCount(1)
   await other.getByRole('link', { name: 'My list' }).click()
   await expect(other.getByRole('heading', { name: /of 1\d\d explored/ })).toBeVisible()
+})
+
+test('shows messages above the panel of the map', async ({ newPerson }) => {
+  const { alice, bob } = await connectedPair(newPerson)
+  await alice.emulateMedia({ reducedMotion: 'reduce' })
+  await alice.getByRole('link', { name: 'Map', exact: true }).click()
+  await expect(button(alice, 'Zoom in')).toBeVisible()
+  await alice.getByRole('searchbox').fill('alexanderplatz')
+  const panel = alice.getByRole('region', { name: 'Alexanderplatz', exact: true })
+  // Puts the only match in the middle.
+  await button(alice, 'Show matches').click()
+  await alice.getByRole('region', { name: /^Map of Berlin U-Bahn/ }).click()
+  await expect(panel).toContainText(/Explored \d/)
+  const bottomOf = async (locator: Locator) => {
+    const { y, height } = (await locator.boundingBox())!
+    return y + height
+  }
+
+  await station(bob, 'Gleisdreieck').check()
+  await expect(message(alice)).toContainText('Bob explored Gleisdreieck')
+  const panelTop = (await panel.boundingBox())!.y
+  expect(await bottomOf(message(alice))).toBeLessThanOrEqual(panelTop)
+
+  await button(alice, 'Untick').click()
+  await expect(undo(alice)).toBeVisible()
+  await expect(message(alice)).toBeHidden()
+  expect(await bottomOf(undo(alice))).toBeLessThanOrEqual(panelTop)
+  await expect(station(bob, 'Alexanderplatz')).not.toBeChecked()
 })

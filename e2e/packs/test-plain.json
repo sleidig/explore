@@ -1,0 +1,13 @@
+{
+  "id": "test-plain",
+  "title": "Test without a map",
+  "description": "No coordinates and no shapes",
+  "version": 1,
+  "asOf": "2027-01",
+  "items": [
+    {
+      "id": "one",
+      "name": "One"
+    }
+  ]
+}

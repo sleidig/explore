@@ -1,0 +1,92 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "west" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-3, -1],
+            [-1, -1],
+            [-1, 1],
+            [-3, 1],
+            [-3, -1]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "middle" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-1, -1],
+            [1, -1],
+            [1, 1],
+            [-1, 1],
+            [-1, -1]
+          ],
+          [
+            [-0.01, 0.69],
+            [-0.01, 0.71],
+            [0.01, 0.71],
+            [0.01, 0.69],
+            [-0.01, 0.69]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "east" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [1, -1],
+            [3, -1],
+            [3, 1],
+            [1, 1],
+            [1, -1]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "tiny" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-0.01, 0.69],
+            [0.01, 0.69],
+            [0.01, 0.71],
+            [-0.01, 0.71],
+            [-0.01, 0.69]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "elsewhere", "kind": "background" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-60, -80],
+            [60, -80],
+            [60, -60],
+            [-60, -60],
+            [-60, -80]
+          ]
+        ]
+      }
+    }
+  ]
+}

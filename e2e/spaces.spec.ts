@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 const station = (page: Page, name: string) => page.getByRole('checkbox', { name })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const packTabs = (page: Page) =>
+  page.getByRole('navigation', { name: 'Parts of this list' }).getByRole('link')
 const cards = (page: Page) => page.getByRole('main').getByRole('listitem')
 
 test.beforeEach(async ({ page }) => {
@@ -23,7 +25,7 @@ test('keeps several lists apart, also offline and after reloading', async ({ pag
   await context.setOffline(true)
   await createList(page, 'Second')
   await expect(page.getByText('0 of 175 explored')).toBeVisible()
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Berlin U-Bahn'])
+  await expect(packTabs(page)).toHaveText(['Berlin U-Bahn'])
   await station(page, 'Uhlandstraße').check()
   await station(page, 'Wittenbergplatz').check()
 
@@ -55,7 +57,7 @@ test('renames a list and chooses its packs', async ({ page }) => {
   await expect(button(page, 'Edit Our <b>list</b>')).toBeFocused()
   await expect(cards(page)).toContainText('1 of 132 explored')
   await page.getByRole('link', { name: 'Our <b>list</b>' }).click()
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Berlin S-Bahn'])
+  await expect(packTabs(page)).toHaveText(['Berlin S-Bahn'])
   // An address with a pack that this list doesn't have leads to one that it has.
   await page.goto(page.url().replace('berlin-sbahn', 'berlin-ubahn'))
   await expect(page).toHaveURL(/\/berlin-sbahn$/)
