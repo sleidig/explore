@@ -21,5 +21,8 @@ onBeforeUnmount(store.close)
 </script>
 
 <template>
-  <RouterView />
+  <RouterView v-slot="{ Component }">
+    <!-- Coming back from "Recent changes", search, filters and the map are as before. -->
+    <KeepAlive include="ListView"><component :is="Component" /></KeepAlive>
+  </RouterView>
 </template>
