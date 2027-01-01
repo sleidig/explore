@@ -61,7 +61,7 @@ async function createList(page: Page) {
   await button(page, 'New list').click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Name', { exact: true }).fill('Test')
-  for (const name of ['Test areas', 'Test stations', 'Test without a map']) {
+  for (const name of ['Test areas', 'Test points', 'Test stations', 'Test without a map']) {
     await dialog.getByRole('checkbox', { name }).check()
   }
   await button(page, 'Save').click()
@@ -151,6 +151,23 @@ test('picks the place that was meant, or none', async ({ page }) => {
   await button(page, 'Close').click()
   await button(page, 'Show all').click()
   await expectColor(page, middle, EXPLORED)
+})
+
+test('shows places that have only coordinates', async ({ page }) => {
+  await link(page, 'Test points').click()
+  await openMap(page)
+  await tap(page, middle)
+  await expect(title(page, 'Centre')).toBeVisible()
+  await button(page, 'Tick as explored').click()
+  await button(page, 'Close').click()
+  await button(page, 'Show all').click()
+  await expectColor(page, middle, EXPLORED)
+  await expect(page.getByRole('heading', { name: '1 of 4 explored' })).toBeVisible()
+
+  // Without coordinates, a place is only in the list.
+  await link(page, 'List').click()
+  await expect(page.getByRole('checkbox', { name: 'Centre' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Nowhere' })).toBeVisible()
 })
 
 test('goes to the selected group and ignores the rest', async ({ page }) => {

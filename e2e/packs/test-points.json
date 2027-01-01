@@ -1,0 +1,28 @@
+{
+  "id": "test-points",
+  "title": "Test points",
+  "description": "Only coordinates, no shapes",
+  "version": 1,
+  "asOf": "2027-01",
+  "items": [
+    {
+      "id": "Q1",
+      "name": "Left",
+      "coords": [13.0, 52.5]
+    },
+    {
+      "id": "Q2",
+      "name": "Centre",
+      "coords": [13.1, 52.5]
+    },
+    {
+      "id": "Q3",
+      "name": "Right",
+      "coords": [13.2, 52.5]
+    },
+    {
+      "id": "Q4",
+      "name": "Nowhere"
+    }
+  ]
+}
