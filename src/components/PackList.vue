@@ -147,7 +147,7 @@ main {
   --controls: calc(max(10px, env(safe-area-inset-top)) + 54px);
 }
 /* They need two lines. */
-@media (max-width: 365px) {
+@media (max-width: 359px) {
   main {
     --controls: calc(max(10px, env(safe-area-inset-top)) + 106px);
   }

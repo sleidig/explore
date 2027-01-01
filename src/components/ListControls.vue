@@ -55,7 +55,7 @@ button {
 }
 input {
   appearance: none;
-  flex: 1 1 130px;
+  flex: 1 1 116px;
   min-width: 0;
   padding: 8px 12px;
   border-radius: 8px;
