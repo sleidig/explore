@@ -206,6 +206,9 @@ export const useProgressStore = defineStore('progress', () => {
     status.value = 'save-error'
   }
 
+  /** Its content is known, even if it can't be changed. */
+  const isLoaded = computed(() => !['loading', 'slow', 'waiting'].includes(status.value))
+
   const canSync = computed(() => status.value === 'ready' || status.value === 'waiting')
 
   function secretOf(spaceId: string): string | undefined {
@@ -352,6 +355,7 @@ export const useProgressStore = defineStore('progress', () => {
   return {
     openId,
     status,
+    isLoaded,
     liveStatus,
     name,
     entries,

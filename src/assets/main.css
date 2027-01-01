@@ -79,6 +79,21 @@ input {
   border-color: var(--danger);
   color: var(--danger);
 }
+/* For what isn't needed every day. */
+.quiet {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .buttons {
   display: flex;
   flex-wrap: wrap;

@@ -12,7 +12,7 @@ import SubjectView from '@/views/SubjectView.vue'
 
 // Part of the address, so that the back button, a reload and changing the pack keep or undo the choice.
 function listProps({ params, query }: RouteLocationNormalized) {
-  return { ...params, view: query.view === 'map' ? 'map' : 'list', region: query.region }
+  return { ...params, view: query.view, region: query.region }
 }
 
 // Hash routing works on any static host and keeps invite secrets out of server logs.

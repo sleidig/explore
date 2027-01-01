@@ -8,7 +8,7 @@ defineOptions({ inheritAttrs: false })
 <template>
   <div class="problem" :class="$attrs.class" role="alert">
     <p>The map can’t be shown here. Everything works in the list, though.</p>
-    <RouterLink class="btn primary" :to="{ query: {} }">Open the list</RouterLink>
+    <RouterLink class="btn primary" :to="{ query: { view: 'all' } }">Open the list</RouterLink>
   </div>
 </template>
 

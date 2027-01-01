@@ -233,7 +233,7 @@ test('leads to a region in the list, also from its old address', async ({ page }
   await expect(aboutRegion(page)).toHaveAttribute('aria-expanded', 'true')
   await expect(heading(page, 'Inner region')).toBeInViewport()
   await expect(heading(page, 'Inner region')).toBeFocused()
-  await expect(page).toHaveURL(/\/test-pages$/)
+  await expect(page).toHaveURL(/\/test-pages\?view=all$/)
   await page.goBack()
   await expect(title(page, 'Middle')).toBeVisible()
   await link(page, 'My list').click()
@@ -251,7 +251,7 @@ test('leads to a region in the list, also from its old address', async ({ page }
   await expect(heading(page, 'Outer region')).toHaveAttribute('aria-expanded', 'true')
   await expect(aboutRegion(page).last()).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByRole('searchbox')).toHaveValue('')
-  await expect(page).toHaveURL(/\/test-pages$/)
+  await expect(page).toHaveURL(/\/test-pages\?view=all$/)
   await page.reload()
   await expect(heading(page, 'World')).toHaveAttribute('aria-expanded', 'false')
 

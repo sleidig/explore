@@ -2,7 +2,8 @@
 import { computed, useTemplateRef } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useSelectedInView } from '@/composables/useSelectedInView'
-import { hasMap } from '@/map/shapes'
+import { queryFor, viewNames, viewsOf, type View } from '@/listViews'
+import { hasPages } from '@/packs/subject'
 import type { Pack } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
 import { useSpacesStore } from '@/stores/spaces'
@@ -11,17 +12,25 @@ import ProgressBar from './ProgressBar.vue'
 import SignHeader from './SignHeader.vue'
 import SyncStatus from './SyncStatus.vue'
 
-const props = defineProps<{ pack: Pack | undefined; showsMap: boolean }>()
+const props = defineProps<{
+  pack: Pack | undefined
+  /** Undefined until it is decided. */
+  view: View | undefined
+}>()
 const route = useRoute()
 const store = useProgressStore()
 const spaces = useSpacesStore()
 
+const showsMap = computed(() => props.view === 'map')
 useSelectedInView(useTemplateRef('packTabs'), '[aria-current]', () => [
   props.pack,
-  props.showsMap,
+  showsMap.value,
   // After a reload, the address tells the pack before the tabs are there.
   store.enabledPacks,
 ])
+
+const views = computed(() => (props.pack ? viewsOf(props.pack) : []))
+const nameOf = (view: View) => (view === 'all' && !hasPages(props.pack!) ? 'List' : viewNames[view])
 
 const count = computed(() => props.pack && store.count(props.pack))
 const space = computed(() => spaces.find(store.openId ?? ''))
@@ -56,15 +65,19 @@ const isShared = computed(() => space.value?.live !== undefined)
         <h1>
           <b>{{ count.done }}</b> of {{ count.total }} explored
         </h1>
-        <nav v-if="hasMap(pack)" class="views" aria-label="View">
-          <RouterLink :to="{ query: {} }" :aria-current="showsMap ? undefined : 'true'">
-            List
-          </RouterLink>
+        <nav
+          v-if="views.length > 1"
+          class="views"
+          :class="{ three: views.length > 2 }"
+          aria-label="View"
+        >
           <RouterLink
-            :to="{ query: { view: 'map' } }"
-            :aria-current="showsMap ? 'true' : undefined"
+            v-for="v in views"
+            :key="v"
+            :to="{ query: queryFor(pack, v) }"
+            :aria-current="v === view ? 'true' : undefined"
           >
-            Map
+            {{ nameOf(v) }}
           </RouterLink>
         </nav>
       </div>
@@ -130,12 +143,15 @@ nav a[aria-current] {
 .views a {
   padding-inline: 16px;
 }
-.views a:first-child {
+.three a {
+  padding-inline: 12px;
+}
+.views a:not(:last-child) {
   border-inline-end: 0;
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
-.views a:last-child {
+.views a:not(:first-child) {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
@@ -144,7 +160,7 @@ nav a[aria-current] {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 12px;
+  gap: 4px 12px;
   margin: 18px 0 10px;
 }
 h1 {

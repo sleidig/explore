@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { countLinks, firstLinks, focusGroups, type FocusGroup } from '@/focus'
+import { focusGroups, type FocusGroup } from '@/focus'
 import type { Pack } from '@/packs/types'
 import type { FocusEntry } from '@/sync/space'
 
@@ -31,11 +31,6 @@ it('shows regions with their items, then other items, latest first', () => {
     'other/b': on('2027-01-01'),
   })
   expect(ids(all)).toEqual(['r2 d c', ' e a'])
-  expect(countLinks(all)).toBe(5)
-  expect(ids(firstLinks(all, 5))).toEqual(['r2 d c', ' e a'])
-  expect(ids(firstLinks(all, 4))).toEqual(['r2 d c', ' e'])
-  expect(ids(firstLinks(all, 3))).toEqual(['r2 d c'])
-  expect(ids(firstLinks(all, 1))).toEqual(['r2'])
 })
 
 it('has nothing to show without focus', () => {

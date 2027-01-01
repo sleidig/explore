@@ -3,12 +3,12 @@ import { computed, defineAsyncComponent, nextTick, toRef, useTemplateRef, watch 
 import { useRouter } from 'vue-router'
 import { useListFilter } from '@/composables/useListFilter'
 import { useOutline } from '@/composables/useOutline'
+import { queryFor } from '@/listViews'
 import { groupsByItem } from '@/packs/filter'
 import { hasOutline } from '@/packs/outline'
 import { hasPages } from '@/packs/subject'
 import type { Pack } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
-import FocusSection from './FocusSection.vue'
 import GroupCards from './GroupCards.vue'
 import ItemRow from './ItemRow.vue'
 import ListControls from './ListControls.vue'
@@ -49,9 +49,7 @@ watch(filter, async () => {
   if (list.value && list.value.getBoundingClientRect().top < 0) list.value.scrollIntoView()
 })
 
-const loadedList = computed(() =>
-  ['loading', 'slow', 'waiting'].includes(store.status) ? null : `${store.openId}/${props.pack.id}`,
-)
+const loadedList = computed(() => (store.isLoaded ? `${store.openId}/${props.pack.id}` : null))
 const outline = useTemplateRef('outline')
 watch(
   [loadedList, () => props.region],
@@ -70,22 +68,15 @@ watch(
       outline.value?.show(region)
     }
     // Or going back would lead there again, instead of to where someone was.
-    await router.replace({ query: {} })
+    await router.replace({ query: queryFor(props.pack, 'all') })
   },
   { immediate: true },
 )
 </script>
 
 <template>
-  <div class="wrap">
-    <FocusSection v-if="!showsMap && hasPages(pack)" :pack="pack" />
-    <GroupCards
-      v-if="showsMap || !hasOutline(pack)"
-      :pack="pack"
-      :selected="filter.groupId"
-      :compact="showsMap"
-      @toggle="toggleGroup"
-    />
+  <div v-if="showsMap || !hasOutline(pack)" class="wrap">
+    <GroupCards :pack="pack" :selected="filter.groupId" :compact="showsMap" @toggle="toggleGroup" />
   </div>
 
   <main ref="list" class="wrap" :class="{ 'with-map': showsMap }">

@@ -12,6 +12,13 @@ test.beforeEach(async ({ page }) => {
   await expect(names(page)).toHaveCount(175)
 })
 
+test('has only a list and a map, without pages', async ({ page }) => {
+  const views = page.getByRole('navigation', { name: 'View' }).getByRole('link')
+  await expect(views).toHaveText(['List', 'Map'])
+  await expect(views.first()).toHaveAttribute('aria-current', 'true')
+  await expect(page).toHaveURL(/\/berlin-ubahn$/)
+})
+
 test('filters by group in route order', async ({ page }) => {
   const u4 = card(page, /^U4 /)
   await u4.click()

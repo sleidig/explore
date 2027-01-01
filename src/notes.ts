@@ -63,6 +63,9 @@ export function notesByTopic(
   return [...all, ...own.sort((a, b) => collator.compare(a.name, b.name))]
 }
 
+/** Has more lines than fit on a phone next to other notes. */
+export const isLongText = (text: string) => text.length > 400 || text.split('\n').length > 8
+
 const collator = new Intl.Collator('en', { numeric: true })
 
 function compareAge([idA, a]: NoteEntry, [idB, b]: NoteEntry): number {

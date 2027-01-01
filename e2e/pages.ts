@@ -10,6 +10,9 @@ export const title = (page: Page, name: string) =>
 export const heading = (page: Page, name: string) =>
   page.getByRole('button', { name: new RegExp(`^${name},`) })
 export const aboutRegion = (page: Page) => page.getByRole('button', { name: /^About this region/ })
+/** What has the notes about an item or region under "Now". */
+export const inFocus = (page: Page, name: string) =>
+  page.locator('[data-subject]').filter({ has: button(page, name) })
 export const newNote = (page: Page) => page.getByLabel('New note')
 
 export async function createList(page: Page) {
@@ -21,8 +24,9 @@ export async function createList(page: Page) {
   await unfold(page)
 }
 
-/** At first, only what is in focus is unfolded. */
+/** In the whole list, only what is in focus is unfolded at first. */
 export async function unfold(page: Page) {
+  await link(page, 'All').click()
   for (const name of ['World', 'Inner region', 'Outer region']) {
     const part = heading(page, name)
     await expect(part).toBeEnabled()

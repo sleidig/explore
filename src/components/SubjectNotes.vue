@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, reactive, useTemplateRef, watch } from 'vue'
 import { NEW_TOPIC, useNoteForms } from '@/composables/useNoteForms'
-import { notesByTopic, type NoteEntry } from '@/notes'
+import { isLongText, notesByTopic, type NoteEntry, type TopicNotes } from '@/notes'
 import type { Subject } from '@/packs/subject'
 import type { Pack } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
 import NoteCard from './NoteCard.vue'
 import NoteConflict from './NoteConflict.vue'
 import NoteForm from './NoteForm.vue'
+
+/** How many notes of a topic are shown at first, if there should be less. */
+const MAX_SHORT = 2
 
 /** Needs a `key` per list, pack and subject. */
 const props = defineProps<{
@@ -16,6 +19,8 @@ const props = defineProps<{
   subject: Subject
   /** For the topics. */
   heading: 'h2' | 'h3' | 'h4'
+  /** Shows less, next to other subjects: what is missing can be unfolded, or is on the page. */
+  short?: boolean
 }>()
 const store = useProgressStore()
 const { forms, justOpened, open, update, close, addKey, editKey, topics, edited } = useNoteForms(
@@ -31,6 +36,27 @@ const sections = computed(() => {
   const notes: NoteEntry[] = [...store.notesAbout(props.pack.id, props.subject.id), ...gone]
   return notesByTopic(props.pack.topics ?? [], notes, topics.value)
 })
+
+/** Topics that are shown in full. */
+const inFull = reactive(new Set<string>())
+const isShort = (key: string) => !!props.short && !inFull.has(key)
+
+/** The latest ones, and those that are being edited. */
+const shownNotes = ({ key, notes }: TopicNotes) =>
+  isShort(key) ? notes.filter(([id], i) => i < MAX_SHORT || forms.has(editKey(id))) : notes
+
+const hasMore = ({ notes }: TopicNotes) =>
+  !!props.short && (notes.length > MAX_SHORT || notes.some(([, { text }]) => isLongText(text)))
+
+async function toggleFull(key: string, event: Event) {
+  if (!inFull.delete(key)) inFull.add(key)
+  await nextTick()
+  // After hiding much above it, it may be out of view.
+  ;(event.target as HTMLElement).scrollIntoView({ block: 'nearest' })
+}
+
+/** For screen readers, where several subjects have the same topics. */
+const labelOf = (topic: string) => (props.short ? `${topic}, ${props.subject.name}` : topic)
 
 function add(key: string) {
   const { topic, text } = forms.get(key)!
@@ -103,31 +129,36 @@ watch(
 </script>
 
 <template>
-  <div ref="root">
-    <section v-for="{ key, topic, name, hint, notes } in sections" :key="key" :aria-label="name">
+  <div ref="root" :class="{ short }">
+    <section v-for="section in sections" :key="section.key" :aria-label="labelOf(section.name)">
       <div class="top">
-        <component :is="heading" class="name">{{ name }}</component>
+        <component :is="heading" class="name">{{ section.name }}</component>
         <button
-          v-if="!forms.has(addKey(key))"
+          v-if="!forms.has(addKey(section.key))"
           type="button"
           class="btn"
-          :aria-label="`Add note: ${name}`"
+          :aria-label="`Add note: ${labelOf(section.name)}`"
           :disabled="!canEdit"
-          :data-focus="`add ${key}`"
-          @click="open(addKey(key), { topic, text: '' })"
+          :data-focus="`add ${section.key}`"
+          @click="open(addKey(section.key), { topic: section.topic, text: '' })"
         >
           Add note
         </button>
       </div>
-      <p v-if="hint" class="muted">{{ hint }}</p>
+      <p v-if="section.hint && !short" class="muted">{{ section.hint }}</p>
       <NoteForm
-        v-if="forms.has(addKey(key))"
-        v-bind="bindForm(addKey(key), `add ${key}`, () => add(addKey(key)))"
+        v-if="forms.has(addKey(section.key))"
+        v-bind="bindForm(addKey(section.key), `add ${section.key}`, () => add(addKey(section.key)))"
         class="card"
         label="New note"
       />
-      <ul v-if="notes.length">
-        <li v-for="[id, note] in notes" :key="id" tabindex="-1" :data-focus="`note ${id}`">
+      <ul v-if="section.notes.length">
+        <li
+          v-for="[id, note] in shownNotes(section)"
+          :key="id"
+          tabindex="-1"
+          :data-focus="`note ${id}`"
+        >
           <NoteForm
             v-if="forms.has(editKey(id))"
             v-bind="bindForm(editKey(id), `note ${id}`, () => saveEdit(id))"
@@ -143,11 +174,27 @@ watch(
             v-else
             :note="note"
             :disabled="!canEdit"
+            :cut="isShort(section.key) && isLongText(note.text)"
             @edit="open(editKey(id), { topic: note.topic, text: note.text, base: note })"
-            @delete="remove(id, key)"
+            @delete="remove(id, section.key)"
           />
         </li>
       </ul>
+      <button
+        v-if="hasMore(section)"
+        type="button"
+        class="quiet"
+        :aria-expanded="inFull.has(section.key)"
+        @click="toggleFull(section.key, $event)"
+      >
+        {{
+          inFull.has(section.key)
+            ? 'Show less'
+            : section.notes.length > MAX_SHORT
+              ? `Show all ${section.notes.length} notes`
+              : 'Show more'
+        }}
+      </button>
     </section>
 
     <NoteForm
@@ -157,16 +204,20 @@ watch(
       label="First note"
       asks-topic
     />
-    <button
-      v-else
-      type="button"
-      class="btn new-topic"
-      :disabled="!canEdit"
-      :data-focus="`add ${NEW_TOPIC}`"
-      @click="open(NEW_TOPIC, { topic: '', text: '' })"
-    >
-      Add topic
-    </button>
+    <div class="bottom">
+      <button
+        v-if="!forms.has(NEW_TOPIC)"
+        type="button"
+        :class="short ? 'quiet' : 'btn'"
+        :aria-label="short ? `Add topic: ${subject.name}` : undefined"
+        :disabled="!canEdit"
+        :data-focus="`add ${NEW_TOPIC}`"
+        @click="open(NEW_TOPIC, { topic: '', text: '' })"
+      >
+        Add topic
+      </button>
+      <slot />
+    </div>
   </div>
 </template>
 
@@ -218,7 +269,38 @@ li:has(form) {
 li :deep(textarea) {
   background: var(--bg);
 }
-.new-topic {
+.new-topic,
+.bottom {
   margin-top: 24px;
+}
+.short section {
+  margin-top: 4px;
+}
+.short section:has(ul, form) {
+  margin-bottom: 12px;
+}
+.short .top {
+  min-height: 44px;
+}
+.short .name {
+  font-size: 19px;
+}
+.short li,
+.short .card {
+  margin-top: 4px;
+  padding: 8px 12px 0;
+}
+.short li + li {
+  margin-top: 8px;
+}
+.short .card,
+.short li:has(form) {
+  padding-bottom: 12px;
+}
+.short .bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 4px;
 }
 </style>

@@ -59,7 +59,7 @@ watch(selectedId, async () => {
 
 <template>
   <div class="map" :aria-busy="status === 'loading'" @keydown.esc="selectedId = null">
-    <RouterLink class="hint btn" :to="{ query: {} }">
+    <RouterLink class="hint btn" :to="{ query: { view: 'all' } }">
       Tick places in the list: it works with keyboards and screen readers
     </RouterLink>
     <div ref="container" class="canvas"></div>

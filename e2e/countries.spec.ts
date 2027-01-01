@@ -13,6 +13,9 @@ async function controlsEnd(page: Page) {
   return box.y + box.height
 }
 
+const controlsHeight = async (page: Page) =>
+  (await page.getByRole('searchbox').locator('..').boundingBox())!.height
+
 async function expectOpen(page: Page, open: string[], folded: string[]) {
   for (const [names, expanded] of [
     [open, 'true'],
@@ -133,6 +136,7 @@ test('has no extra level for a continent that is one region', async ({ page }) =
   await expect(heading(page, 'South America')).toHaveAccessibleName(/current focus/)
   await heading(page, 'South America').click()
 
+  await page.getByRole('link', { name: 'Now', exact: true }).click()
   await page.getByRole('link', { name: 'About South America' }).click()
   await expect(page.getByRole('button', { name: 'End focus' })).toBeInViewport()
   await expect(heading(page, 'South America')).toBeFocused()
@@ -196,27 +200,37 @@ test('filters the map by continent, which changes nothing in the list', async ({
     'aria-pressed',
     'true',
   )
-  await page.getByRole('link', { name: 'List', exact: true }).click()
+  await page.getByRole('link', { name: 'All', exact: true }).click()
   await expect(filter).toBeHidden()
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(6)
   await expectOpen(page, ['Asia'], ['Europe'])
 })
 
-test('keeps the list in reach while many countries are in focus', async ({ page }) => {
-  const names = ['Albania', 'Algeria', 'Andorra', 'Angola', 'Argentina', 'Armenia', 'Australia']
+test('stays short with many countries in focus, and fits on small phones', async ({ page }) => {
   await page.getByRole('button', { name: 'Sort A–Z' }).click()
-  for (const name of names) {
-    await page
-      .getByRole('main')
-      .getByRole('link', { name: `About ${name}` })
-      .click()
+  for (const name of ['Albania', 'Algeria', 'Andorra', 'Angola', 'Argentina']) {
+    await about(page, name).click()
     await page.getByRole('button', { name: 'Set as current focus' }).click()
     await page.getByRole('link', { name: 'World', exact: true }).click()
   }
-  const section = page.getByRole('region', { name: 'Current focus' })
-  await expect(section.getByRole('link')).toHaveCount(5)
-  await section.getByRole('button', { name: 'Show all 7' }).click()
-  await expect(section.getByRole('link')).toHaveCount(7)
-  await section.getByRole('button', { name: 'Show fewer' }).click()
-  await expect(section.getByRole('link')).toHaveCount(5)
+  await page.getByRole('link', { name: 'Now', exact: true }).click()
+  const folds = page.getByRole('heading', { level: 2 }).getByRole('button')
+  await expect(folds).toHaveCount(5)
+  await expect(page.getByRole('button', { name: /^Add note: Cuisine/ })).toHaveCount(3)
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 700 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+})
+
+test('has its controls in one line from 360 pixels on', async ({ page }) => {
+  for (const [width, lines] of [
+    [359, 2],
+    [360, 1],
+  ] as const) {
+    await page.setViewportSize({ width, height: 700 })
+    await expect
+      .poll(async () => Math.round(await controlsHeight(page)))
+      .toBe(lines === 1 ? 65 : 117)
+  }
 })

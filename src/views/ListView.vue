@@ -3,7 +3,8 @@ import { computed, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ListHeader from '@/components/ListHeader.vue'
 import PackList from '@/components/PackList.vue'
-import { hasMap } from '@/map/shapes'
+import FocusTab from '@/components/FocusTab.vue'
+import { firstView, viewIn } from '@/listViews'
 import { findPack } from '@/packs'
 import { useProgressStore } from '@/stores/progress'
 import { useSpacesStore } from '@/stores/spaces'
@@ -11,7 +12,7 @@ import { useSpacesStore } from '@/stores/spaces'
 const props = defineProps<{
   spaceId: string
   packId?: string
-  view: 'list' | 'map'
+  view?: string
   region?: string
 }>()
 const route = useRoute()
@@ -39,12 +40,20 @@ watchEffect(() => {
     void router.replace({ params: { packId: first.id }, query: route.query })
 })
 
-const showsMap = computed(() => props.view === 'map' && !!pack.value && hasMap(pack.value))
+const view = computed(() => pack.value && viewIn(pack.value, props))
+const showsMap = computed(() => view.value === 'map')
+
+// Decided only once, and then part of the address. Nothing is shown before, or it might change at once.
+watchEffect(() => {
+  if (route.name !== 'list' || !pack.value || view.value || !store.isLoaded) return
+  const query = { ...route.query, view: firstView(pack.value, store.focus) }
+  void router.replace({ query })
+})
 </script>
 
 <template>
   <div :class="{ screen: showsMap }">
-    <ListHeader :pack="pack" :shows-map="showsMap" />
+    <ListHeader :pack="pack" :view="view" />
     <main v-if="store.status === 'waiting'" class="wrap page">
       <h2>Waiting for someone who has this list to open the app</h2>
       <p>
@@ -56,7 +65,21 @@ const showsMap = computed(() => props.view === 'map' && !!pack.value && hasMap(p
         <button type="button" class="btn" @click="cancelJoining">Cancel joining</button>
       </div>
     </main>
-    <PackList v-else-if="pack" :pack="pack" :shows-map="showsMap" :region="region" />
+    <!-- Each view is as before when coming back to it. -->
+    <KeepAlive v-else-if="pack">
+      <FocusTab
+        v-if="view === 'now' && store.isLoaded"
+        :key="pack.id"
+        :space-id="spaceId"
+        :pack="pack"
+      />
+      <PackList
+        v-else-if="view && view !== 'now'"
+        :pack="pack"
+        :shows-map="showsMap"
+        :region="region"
+      />
+    </KeepAlive>
     <main v-else-if="store.status === 'ready'" class="wrap page">
       <p>This version of the app has nothing to show for this list. Please update the app.</p>
     </main>

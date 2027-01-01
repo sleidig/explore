@@ -4,13 +4,18 @@ import { noteText } from '@/statusText'
 import type { Note } from '@/sync/space'
 import LinkedText from './LinkedText.vue'
 
-const props = defineProps<{ note: Note; disabled: boolean }>()
+const props = defineProps<{
+  note: Note
+  disabled: boolean
+  /** Shows only the beginning. */
+  cut?: boolean
+}>()
 const emit = defineEmits<{ edit: []; delete: [] }>()
 const about = computed(() => noteText(props.note))
 </script>
 
 <template>
-  <p class="text" dir="auto"><LinkedText :text="note.text" /></p>
+  <p class="text" :class="{ cut }" dir="auto"><LinkedText :text="note.text" /></p>
   <div class="bottom">
     <small>{{ about }}</small>
     <button
@@ -37,6 +42,12 @@ const about = computed(() => noteText(props.note))
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+.cut {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
 }
 .bottom {
   display: flex;

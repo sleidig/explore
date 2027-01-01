@@ -30,18 +30,3 @@ export function focusGroups(pack: Pack, focus: ReadonlyMap<string, FocusEntry>):
   const others = inFocus(pack.items).filter((item) => !grouped.has(item))
   return others.length ? [...regions, { items: others }] : regions
 }
-
-export function countLinks(groups: FocusGroup[]): number {
-  return groups.reduce((sum, { region, items }) => sum + (region ? 1 : 0) + items.length, 0)
-}
-
-/** Only as many links as fit. */
-export function firstLinks(groups: FocusGroup[], max: number): FocusGroup[] {
-  const result: FocusGroup[] = []
-  for (const { region, items } of groups) {
-    const left = max - countLinks(result)
-    if (left <= 0) break
-    result.push({ ...(region && { region }), items: items.slice(0, region ? left - 1 : left) })
-  }
-  return result
-}

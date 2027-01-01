@@ -18,7 +18,10 @@ const text = computed(() => {
   const { map, key, value } = store.lastChange
   if (!value) return 'Deleted the note'
   const change = describeChange(store.enabledPacks, `${map}/${key}`, value)
-  return change ? `${verbs[change.what]} ${change.subject.name}` : null
+  if (!change) return null
+  const done = `${verbs[change.what]} ${change.subject.name}`
+  const hasNotes = store.notesAbout(change.pack.id, change.subject.id).length > 0
+  return change.what === 'ended' && hasNotes ? `${done}. Its notes stay.` : done
 })
 
 watch(
