@@ -6,6 +6,7 @@ const wanted = process.argv.slice(2)
 const all = packIds()
 const unknown = wanted.filter((id) => !all.includes(id))
 for (const id of unknown) console.error(`There is no packs/${id}.json. Packs: ${all.join(', ')}`)
+const undoPublishing = 'git restore --source=origin/main src/packs/__tests__/published-ids.json'
 let failed = unknown.length > 0
 
 for (const id of wanted.length ? wanted.filter((id) => all.includes(id)) : all) {
@@ -15,7 +16,7 @@ for (const id of wanted.length ? wanted.filter((id) => all.includes(id)) : all) 
   for (const warning of warnings) console.log(`  warning: ${warning}`)
   if (unpublished.length && !errors.length) {
     console.log(
-      `  to do: ${unpublished.length} IDs are not published. They can never change afterwards, so check them first. Then run \`npm run packs:publish-ids\``,
+      `  new: ${unpublished.length} IDs are not published yet. First compare the pack with an official list and look at it in the app (packs/GUIDE.md, section 3). Only then run \`npm run packs:publish-ids\`, as it makes the IDs permanent`,
     )
   }
   failed ||= errors.length > 0
@@ -23,7 +24,9 @@ for (const id of wanted.length ? wanted.filter((id) => all.includes(id)) : all) 
 
 if (!wanted.length) {
   for (const id of Object.keys(readPublishedIds()).filter((id) => !all.includes(id))) {
-    console.log(`${id}: needs work\n  error: This pack was published, but packs/${id}.json is gone`)
+    console.log(
+      `${id}: needs work\n  error: This pack was published, but packs/${id}.json is gone. Put it back. If it was never pushed, run \`${undoPublishing}\` instead`,
+    )
     failed = true
   }
 }

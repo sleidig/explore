@@ -14,6 +14,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import type { Pack, PackGroup } from '../../src/packs/types.ts'
@@ -31,6 +32,33 @@ const cacheDir =
 
 // --- Fetching ---
 
+const MAX_TRIES = 5
+const MAX_WAIT_SECONDS = 120
+
+/** Like `fetch`, but if the server is busy or has had too many requests, waits as long as it asks for. */
+export async function fetchPatiently(
+  url: string,
+  options?: RequestInit,
+  wait: (milliseconds: number) => Promise<unknown> = sleep,
+): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, options)
+    if (![429, 503].includes(response.status) || attempt === MAX_TRIES) return response
+    const seconds = retryAfter(response) ?? 5 * 2 ** (attempt - 1)
+    if (seconds > MAX_WAIT_SECONDS) return response
+    console.log(`${new URL(url).host} is busy (${response.status}). Waiting for ${seconds} s …`)
+    await wait(seconds * 1000)
+  }
+}
+
+/** In seconds. The header has either a number of them, or a date. */
+function retryAfter({ headers }: Response): number | undefined {
+  const value = headers.get('Retry-After')
+  if (!value) return undefined
+  const seconds = /^\d+$/.test(value) ? Number(value) : (Date.parse(value) - Date.now()) / 1000
+  return Number.isNaN(seconds) ? undefined : Math.max(1, Math.ceil(seconds))
+}
+
 /** Downloads a file once and returns its path. Delete the cache folder to get newer data. */
 export async function download(url: string, body?: URLSearchParams): Promise<string> {
   const key = createHash('sha256')
@@ -41,7 +69,7 @@ export async function download(url: string, body?: URLSearchParams): Promise<str
   const path = join(cacheDir, key + extension)
   if (existsSync(path)) return path
 
-  const response = await fetch(url, {
+  const response = await fetchPatiently(url, {
     method: body ? 'POST' : 'GET',
     body,
     headers: {
@@ -85,12 +113,13 @@ export async function queryWikidata(query: string): Promise<Record<string, strin
 }
 
 /** Finds the one QID for a key. Fails if there is none or more than one: pass these as `known`. */
-function finder(rows: { key: string; item: string }[], known: Record<string, string> = {}) {
+export function finder(rows: { key: string; item: string }[], known: Record<string, string> = {}) {
   const found = new Map<string, Set<string>>()
   for (const { key, item } of rows) {
     found.set(key, (found.get(key) ?? new Set()).add(item.split('/').pop()!))
   }
   return (key: string): string => {
+    if (!key) throw new Error('The code or name to look up is missing. Is the field name right?')
     const qids = known[key] ? [known[key]] : [...(found.get(key) ?? [])]
     if (qids.length !== 1)
       throw new Error(`Wikidata has ${qids.length} items for "${key}": ${qids}`)
@@ -141,6 +170,7 @@ export function parsePoint(point: string): Position {
  */
 export function mapshaper(digits: number, ...args: string[]): Feature[] {
   const output = join(temporaryDir, 'output.json')
+  rmSync(output, { force: true })
   execFileSync(
     'npx',
     [
@@ -149,7 +179,10 @@ export function mapshaper(digits: number, ...args: string[]): Feature[] {
     ],
     { stdio: ['ignore', 'ignore', 'inherit'] },
   )
-  return readJson<{ features: Feature[] }>(output).features
+  const features = existsSync(output) ? readJson<{ features?: Feature[] }>(output).features : []
+  if (!features?.length)
+    throw new Error(`mapshaper: nothing is left. Check the -filter: ${args.join(' ')}`)
+  return features
 }
 
 /** Writes input for mapshaper to a temporary file and returns its path. */

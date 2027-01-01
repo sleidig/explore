@@ -17,8 +17,11 @@ try {
 
 for (const file of readdirSync(packsDir).filter((name) => name.endsWith('.json'))) {
   const pack: { id: string; items: { id: string }[] } = readJson(new URL(file, packsDir))
-  const ids = new Set([...(published[pack.id] ?? []), ...pack.items.map((item) => item.id)])
+  const known = published[pack.id] ?? []
+  const ids = new Set([...known, ...pack.items.map((item) => item.id)])
   published[pack.id] = [...ids].sort()
+  const added = ids.size - known.length
+  console.log(`${pack.id}: ${added ? `${added} new IDs` : 'nothing new'}`)
 }
 
 writeFileSync(target, JSON.stringify(published, null, 2) + '\n')
