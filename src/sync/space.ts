@@ -118,6 +118,12 @@ export function readName(doc: Y.Doc): string {
   return cleanText(spaceMaps(doc).meta.get('name'), MAX_LIST_NAME) || 'Unnamed list'
 }
 
+/** The day on which the list was created, if it is known. It may be one that can't be right. */
+export function readCreated(doc: Y.Doc): string | undefined {
+  const created = spaceMaps(doc).meta.get('created')
+  return isDate(created) ? created : undefined
+}
+
 export function readPackIds(doc: Y.Doc): string[] {
   return [...spaceMaps(doc).packs.keys()]
 }

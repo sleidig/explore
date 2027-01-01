@@ -4,11 +4,24 @@ import {
   cleanLines,
   initSpace,
   MAX_NOTE,
+  readCreated,
   readFocus,
   readNotes,
   readProgress,
   spaceMaps,
 } from '../space'
+
+it('reads when a list was created, and ignores anything that is no date', () => {
+  const doc = new Y.Doc()
+  expect(readCreated(doc)).toBeUndefined()
+  initSpace(doc, 'List', [], '2026-12-12')
+  expect(readCreated(doc)).toBe('2026-12-12')
+  const meta = doc.getMap<unknown>('meta')
+  for (const created of ['yesterday', '2026-12-12T10:00', 20261212, null, {}, new Y.Map()]) {
+    meta.set('created', created)
+    expect(readCreated(doc)).toBeUndefined()
+  }
+})
 
 it('reads a valid time and ignores anything else, without losing the entry', () => {
   const doc = new Y.Doc()

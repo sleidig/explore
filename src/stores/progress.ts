@@ -18,6 +18,7 @@ import {
   MAX_TOPIC,
   needsNewerApp,
   progressKey,
+  readCreated,
   readFocus,
   readName,
   readNote,
@@ -72,6 +73,7 @@ export const useProgressStore = defineStore('progress', () => {
   const openId = ref<string | null>(null)
   const status = ref<Status>('loading')
   const name = ref('')
+  const created = ref<string>()
   const entries = shallowRef<ReadonlyMap<string, ProgressEntry>>(new Map())
   const notes = shallowRef<ReadonlyMap<string, Note>>(new Map())
   const focus = shallowRef<ReadonlyMap<string, FocusEntry>>(new Map())
@@ -120,6 +122,7 @@ export const useProgressStore = defineStore('progress', () => {
     doc = null
     status.value = 'loading'
     name.value = ''
+    created.value = undefined
     entries.value = new Map()
     notes.value = new Map()
     focus.value = new Map()
@@ -136,6 +139,7 @@ export const useProgressStore = defineStore('progress', () => {
     meta.observe(
       whileOpen(() => {
         name.value = readName(source)
+        created.value = readCreated(source)
         if (status.value === 'waiting' && isInitialised(source)) void receive()
       }),
     )
@@ -358,6 +362,7 @@ export const useProgressStore = defineStore('progress', () => {
     isLoaded,
     liveStatus,
     name,
+    created,
     entries,
     notes,
     focus,

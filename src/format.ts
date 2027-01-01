@@ -1,6 +1,8 @@
 // The interface is in English, so dates are too, whatever the device language is.
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' })
+const fullMonth = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
 const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
 
 /** "2026-12-31" → "31 Dec 2026" */
@@ -11,6 +13,16 @@ export function formatDay(date: string): string {
 /** "2026-12" → "Dec 2026" */
 export function formatMonth(yearMonth: string): string {
   return format(month, `${yearMonth}-01T00:00`, yearMonth)
+}
+
+/** "2026-12" → "December 2026" */
+export function formatFullMonth(yearMonth: string): string {
+  return format(fullMonth, `${yearMonth}-01T00:00`, yearMonth)
+}
+
+/** "2026-12-31" → "Thu" */
+export function formatWeekday(date: string): string {
+  return format(weekday, `${date}T00:00`, '')
 }
 
 /** ISO timestamp → "today at 14:05" or "31 Dec 2026 at 14:05", in local time */

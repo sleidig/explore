@@ -79,7 +79,8 @@ function changeText({ what, by, subject: { name } }: Change): string {
   }
 }
 
-function people(all: string[]): string {
+/** "Alex and Kim", or "others" if nobody has a name. */
+export function people(all: string[]): string {
   const names = [...new Set(all.filter(Boolean))]
   const [first, second] = names
   if (!first) return 'others'

@@ -91,7 +91,7 @@ function latestPossibleDay(now: Date): string {
 }
 
 /** False for dates like 2026-02-31. */
-function isRealDay(date: string): boolean {
+export function isRealDay(date: string): boolean {
   const parsed = new Date(`${date}T00:00Z`)
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date)
 }
