@@ -2,10 +2,11 @@
 import { onScopeDispose, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import SignHeader from '@/components/SignHeader.vue'
-import { packs } from '@/packs'
 import { statusText } from '@/statusText'
 import { SLOW_AFTER_MS, type Status } from '@/stores/progress'
 import { useSpacesStore } from '@/stores/spaces'
+
+const firstPackIds = ['berlin-ubahn', 'berlin-sbahn']
 
 // Only reached without any list: creates one, so that the app is usable without any setup.
 const router = useRouter()
@@ -17,8 +18,7 @@ onScopeDispose(() => clearTimeout(slow))
 
 async function createFirstList() {
   try {
-    const packIds = packs.map((pack) => pack.id)
-    const spaceId = await spaces.create({ name: 'My list', packIds })
+    const spaceId = await spaces.create({ name: 'My list', packIds: firstPackIds })
     await router.replace({ name: 'list', params: { spaceId } })
   } catch (error) {
     console.error('Could not create the first list', error)

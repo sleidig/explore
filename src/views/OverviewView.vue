@@ -5,7 +5,6 @@ import ListDialog from '@/components/ListDialog.vue'
 import NicknameField from '@/components/NicknameField.vue'
 import SignHeader from '@/components/SignHeader.vue'
 import SpaceCard from '@/components/SpaceCard.vue'
-import { packs } from '@/packs'
 import { useSpacesStore, type ListSettings } from '@/stores/spaces'
 
 const router = useRouter()
@@ -19,7 +18,7 @@ watch(
   (saved) => (nickname.value = saved ?? ''),
   { immediate: true },
 )
-const newList: ListSettings = { name: '', packIds: packs.map((pack) => pack.id) }
+const newList: ListSettings = { name: '', packIds: [] }
 
 async function create(settings: ListSettings) {
   const spaceId = await spaces.create(settings)

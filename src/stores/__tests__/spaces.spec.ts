@@ -289,7 +289,7 @@ describe('import', () => {
       tick(id, d)
       tick(id, e)
       tick(id, items[5]!, false) // was not ticked before either: not worth mentioning
-      await spaces.edit(id, { name: 'Renamed', packIds })
+      await spaces.edit(id, { name: 'Renamed', packIds: [pack.id, otherPack.id] })
       return exportText(spaces, id)
     })
     await alice(async (spaces) => {

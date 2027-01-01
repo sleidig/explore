@@ -13,7 +13,8 @@ test.beforeEach(async ({ page }) => {
 async function createList(page: Page, name: string) {
   await button(page, 'New list').click()
   await page.getByLabel('Name', { exact: true }).fill(name)
-  await page.getByRole('checkbox', { name: 'Berlin S-Bahn' }).uncheck()
+  await expect(page.getByRole('dialog').getByRole('checkbox', { checked: true })).toHaveCount(0)
+  await page.getByRole('checkbox', { name: 'Berlin U-Bahn' }).check()
   await button(page, 'Save').click()
 }
 
