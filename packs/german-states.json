@@ -1,0 +1,75 @@
+{
+  "id": "german-states",
+  "version": 1,
+  "title": "German states",
+  "description": "The 16 federal states of Germany",
+  "asOf": "2027-01",
+  "geometry": "german-states.geojson",
+  "attribution": "© BKG (2027) dl-de/by-2-0 (https://www.govdata.de/dl-de/by-2-0), simplified. Federal Agency for Cartography and Geodesy: https://www.bkg.bund.de. Data sources: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf",
+  "items": [
+    {
+      "id": "Q985",
+      "name": "Baden-Württemberg"
+    },
+    {
+      "id": "Q980",
+      "name": "Bayern"
+    },
+    {
+      "id": "Q64",
+      "name": "Berlin"
+    },
+    {
+      "id": "Q1208",
+      "name": "Brandenburg"
+    },
+    {
+      "id": "Q1209",
+      "name": "Bremen"
+    },
+    {
+      "id": "Q1055",
+      "name": "Hamburg"
+    },
+    {
+      "id": "Q1199",
+      "name": "Hessen"
+    },
+    {
+      "id": "Q1196",
+      "name": "Mecklenburg-Vorpommern"
+    },
+    {
+      "id": "Q1197",
+      "name": "Niedersachsen"
+    },
+    {
+      "id": "Q1198",
+      "name": "Nordrhein-Westfalen"
+    },
+    {
+      "id": "Q1200",
+      "name": "Rheinland-Pfalz"
+    },
+    {
+      "id": "Q1201",
+      "name": "Saarland"
+    },
+    {
+      "id": "Q1202",
+      "name": "Sachsen"
+    },
+    {
+      "id": "Q1206",
+      "name": "Sachsen-Anhalt"
+    },
+    {
+      "id": "Q1194",
+      "name": "Schleswig-Holstein"
+    },
+    {
+      "id": "Q1205",
+      "name": "Thüringen"
+    }
+  ]
+}

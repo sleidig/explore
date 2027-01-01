@@ -1,0 +1,2138 @@
+{
+  "id": "german-districts",
+  "version": 1,
+  "title": "German districts",
+  "description": "All 401 districts of Germany: 294 Landkreise and 107 kreisfreie Städte",
+  "asOf": "2027-01",
+  "notes": [
+    "Boundaries and names as of 1 January 2026, including Hanau, which left the Main-Kinzig-Kreis on that day.",
+    "Where a city and its surrounding district have the same name, “(Stadt)” or “(Landkreis)” is added."
+  ],
+  "geometry": "german-districts.geojson",
+  "attribution": "© BKG (2027) dl-de/by-2-0 (https://www.govdata.de/dl-de/by-2-0), simplified. Federal Agency for Cartography and Geodesy: https://www.bkg.bund.de. Data sources: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf",
+  "groups": [
+    {
+      "id": "Q985",
+      "name": "Baden-Württemberg",
+      "color": "#F2C14E",
+      "textColor": "#111111",
+      "items": [
+        "Q8221",
+        "Q4100",
+        "Q8223",
+        "Q8536",
+        "Q8228",
+        "Q8195",
+        "Q8186",
+        "Q8193",
+        "Q8184",
+        "Q8533",
+        "Q2833",
+        "Q8189",
+        "Q8525",
+        "Q2966",
+        "Q8523",
+        "Q7166",
+        "Q715",
+        "Q8518",
+        "Q8178",
+        "Q1040",
+        "Q8206",
+        "Q8198",
+        "Q8541",
+        "Q8517",
+        "Q2119",
+        "Q8174",
+        "Q8191",
+        "Q8522",
+        "Q3046",
+        "Q8182",
+        "Q8225",
+        "Q8528",
+        "Q8217",
+        "Q8177",
+        "Q8211",
+        "Q8520",
+        "Q8203",
+        "Q8230",
+        "Q1022",
+        "Q8214",
+        "Q8208",
+        "Q3012",
+        "Q8200",
+        "Q8233"
+      ]
+    },
+    {
+      "id": "Q980",
+      "name": "Bayern",
+      "color": "#2563EB",
+      "items": [
+        "Q10415",
+        "Q10533",
+        "Q7042",
+        "Q10421",
+        "Q10454",
+        "Q14859",
+        "Q10471",
+        "Q3942",
+        "Q10414",
+        "Q2749",
+        "Q10466",
+        "Q10522",
+        "Q10444",
+        "Q3936",
+        "Q10439",
+        "Q3923",
+        "Q10530",
+        "Q10424",
+        "Q10440",
+        "Q14821",
+        "Q10500",
+        "Q10485",
+        "Q10417",
+        "Q10480",
+        "Q10418",
+        "Q10541",
+        "Q10491",
+        "Q10539",
+        "Q3126",
+        "Q10447",
+        "Q10445",
+        "Q10497",
+        "Q10487",
+        "Q10502",
+        "Q10455",
+        "Q3075",
+        "Q10518",
+        "Q10412",
+        "Q10462",
+        "Q10431",
+        "Q6938",
+        "Q3004",
+        "Q14805",
+        "Q10474",
+        "Q3994",
+        "Q10459",
+        "Q10434",
+        "Q10436",
+        "Q10507",
+        "Q10475",
+        "Q3974",
+        "Q10442",
+        "Q10401",
+        "Q10469",
+        "Q14825",
+        "Q10523",
+        "Q10472",
+        "Q10537",
+        "Q10544",
+        "Q1726",
+        "Q10410",
+        "Q10493",
+        "Q10427",
+        "Q10456",
+        "Q10420",
+        "Q2090",
+        "Q10449",
+        "Q10402",
+        "Q10405",
+        "Q10489",
+        "Q4190",
+        "Q10496",
+        "Q10483",
+        "Q10429",
+        "Q2978",
+        "Q10465",
+        "Q10526",
+        "Q4007",
+        "Q10451",
+        "Q10477",
+        "Q14889",
+        "Q10423",
+        "Q10461",
+        "Q4126",
+        "Q10504",
+        "Q7027",
+        "Q10482",
+        "Q10419",
+        "Q10528",
+        "Q10408",
+        "Q14803",
+        "Q10516",
+        "Q10453",
+        "Q10432",
+        "Q10458",
+        "Q2999"
+      ]
+    },
+    {
+      "id": "Q64",
+      "name": "Berlin",
+      "color": "#3F3F46",
+      "items": [
+        "Q64"
+      ]
+    },
+    {
+      "id": "Q1208",
+      "name": "Brandenburg",
+      "color": "#7F1D1D",
+      "items": [
+        "Q6115",
+        "Q3931",
+        "Q3214",
+        "Q6173",
+        "Q6152",
+        "Q4024",
+        "Q6139",
+        "Q6181",
+        "Q6119",
+        "Q6156",
+        "Q6178",
+        "Q6125",
+        "Q1711",
+        "Q6142",
+        "Q6132",
+        "Q6165",
+        "Q6146",
+        "Q6109"
+      ]
+    },
+    {
+      "id": "Q1209",
+      "name": "Bremen",
+      "color": "#9F1239",
+      "items": [
+        "Q24879",
+        "Q2706"
+      ]
+    },
+    {
+      "id": "Q1055",
+      "name": "Hamburg",
+      "color": "#C1121F",
+      "items": [
+        "Q1055"
+      ]
+    },
+    {
+      "id": "Q1199",
+      "name": "Hessen",
+      "color": "#6D28D9",
+      "items": [
+        "Q7917",
+        "Q2973",
+        "Q7916",
+        "Q1794",
+        "Q7899",
+        "Q7904",
+        "Q7914",
+        "Q3802",
+        "Q7898",
+        "Q7908",
+        "Q7890",
+        "Q2865",
+        "Q7905",
+        "Q7906",
+        "Q7911",
+        "Q7909",
+        "Q7902",
+        "Q7919",
+        "Q7912",
+        "Q3042",
+        "Q7907",
+        "Q7894",
+        "Q7901",
+        "Q7893",
+        "Q7896",
+        "Q7910",
+        "Q1721"
+      ]
+    },
+    {
+      "id": "Q1196",
+      "name": "Mecklenburg-Vorpommern",
+      "color": "#67C3D0",
+      "textColor": "#111111",
+      "items": [
+        "Q2905",
+        "Q2902",
+        "Q2876",
+        "Q2898",
+        "Q2861",
+        "Q1709",
+        "Q2917",
+        "Q2909"
+      ]
+    },
+    {
+      "id": "Q1197",
+      "name": "Niedersachsen",
+      "color": "#B45309",
+      "items": [
+        "Q5947",
+        "Q5929",
+        "Q2773",
+        "Q5919",
+        "Q5945",
+        "Q5897",
+        "Q3907",
+        "Q5956",
+        "Q4174",
+        "Q5936",
+        "Q5932",
+        "Q6053",
+        "Q6040",
+        "Q6022",
+        "Q5939",
+        "Q5970",
+        "Q5907",
+        "Q5922",
+        "Q6047",
+        "Q5978",
+        "Q5973",
+        "Q5934",
+        "Q5913",
+        "Q5910",
+        "Q5958",
+        "Q6018",
+        "Q5952",
+        "Q2936",
+        "Q5940",
+        "Q2916",
+        "Q5926",
+        "Q6045",
+        "Q5963",
+        "Q5923",
+        "Q3200",
+        "Q5966",
+        "Q5906",
+        "Q5915",
+        "Q5941",
+        "Q5927",
+        "Q5948",
+        "Q3857",
+        "Q5931",
+        "Q6041",
+        "Q3014"
+      ]
+    },
+    {
+      "id": "Q1198",
+      "name": "Nordrhein-Westfalen",
+      "color": "#15803D",
+      "items": [
+        "Q2112",
+        "Q2103",
+        "Q586",
+        "Q6191",
+        "Q3069",
+        "Q6210",
+        "Q1295",
+        "Q2100",
+        "Q6275",
+        "Q1718",
+        "Q11280",
+        "Q2066",
+        "Q6280",
+        "Q2765",
+        "Q6218",
+        "Q2871",
+        "Q2880",
+        "Q6264",
+        "Q6234",
+        "Q2904",
+        "Q5946",
+        "Q6228",
+        "Q6246",
+        "Q365",
+        "Q2805",
+        "Q2938",
+        "Q6230",
+        "Q5937",
+        "Q6257",
+        "Q6239",
+        "Q2758",
+        "Q2899",
+        "Q2742",
+        "Q6298",
+        "Q2838",
+        "Q5953",
+        "Q6224",
+        "Q6214",
+        "Q3097",
+        "Q6292",
+        "Q6253",
+        "Q6287",
+        "Q6295",
+        "Q5982",
+        "Q5965",
+        "Q2942",
+        "Q6272",
+        "Q6187",
+        "Q6163",
+        "Q6249",
+        "Q2839",
+        "Q6245",
+        "Q2107"
+      ]
+    },
+    {
+      "id": "Q1200",
+      "name": "Rheinland-Pfalz",
+      "color": "#0F766E",
+      "items": [
+        "Q8596",
+        "Q8608",
+        "Q8566",
+        "Q8557",
+        "Q8572",
+        "Q8585",
+        "Q8575",
+        "Q8590",
+        "Q8564",
+        "Q8580",
+        "Q6905",
+        "Q8543",
+        "Q8559",
+        "Q3758",
+        "Q3104",
+        "Q8562",
+        "Q7052",
+        "Q2910",
+        "Q1720",
+        "Q8569",
+        "Q8593",
+        "Q4149",
+        "Q8606",
+        "Q14849",
+        "Q8574",
+        "Q8601",
+        "Q8554",
+        "Q6829",
+        "Q8551",
+        "Q8552",
+        "Q3138",
+        "Q8579",
+        "Q8583",
+        "Q8602",
+        "Q3852",
+        "Q16017"
+      ]
+    },
+    {
+      "id": "Q1201",
+      "name": "Saarland",
+      "color": "#A21CAF",
+      "items": [
+        "Q6802",
+        "Q6799",
+        "Q6805",
+        "Q6794",
+        "Q6793",
+        "Q6789"
+      ]
+    },
+    {
+      "id": "Q1202",
+      "name": "Sachsen",
+      "color": "#9BC53D",
+      "textColor": "#111111",
+      "items": [
+        "Q571947",
+        "Q2795",
+        "Q1731",
+        "Q6339",
+        "Q6317",
+        "Q6308",
+        "Q2079",
+        "Q6313",
+        "Q6328",
+        "Q6301",
+        "Q6323",
+        "Q6337",
+        "Q6330"
+      ]
+    },
+    {
+      "id": "Q1206",
+      "name": "Sachsen-Anhalt",
+      "color": "#78540A",
+      "items": [
+        "Q6061",
+        "Q6071",
+        "Q6064",
+        "Q6102",
+        "Q3828",
+        "Q2814",
+        "Q6087",
+        "Q6068",
+        "Q1733",
+        "Q6092",
+        "Q6098",
+        "Q6081",
+        "Q6057",
+        "Q6075"
+      ]
+    },
+    {
+      "id": "Q1194",
+      "name": "Schleswig-Holstein",
+      "color": "#1E6091",
+      "items": [
+        "Q2947",
+        "Q3798",
+        "Q3000",
+        "Q1707",
+        "Q2843",
+        "Q3879",
+        "Q2937",
+        "Q2975",
+        "Q3006",
+        "Q2970",
+        "Q2967",
+        "Q2941",
+        "Q2980",
+        "Q3011",
+        "Q3003"
+      ]
+    },
+    {
+      "id": "Q1205",
+      "name": "Thüringen",
+      "color": "#E58FB1",
+      "textColor": "#111111",
+      "items": [
+        "Q7888",
+        "Q7861",
+        "Q1729",
+        "Q3750",
+        "Q7869",
+        "Q7887",
+        "Q7872",
+        "Q7878",
+        "Q3150",
+        "Q7862",
+        "Q7858",
+        "Q7884",
+        "Q7883",
+        "Q7882",
+        "Q7871",
+        "Q7865",
+        "Q7875",
+        "Q14891",
+        "Q7864",
+        "Q7866",
+        "Q3955",
+        "Q7879"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "Q8596",
+      "name": "Ahrweiler"
+    },
+    {
+      "id": "Q10415",
+      "name": "Aichach-Friedberg"
+    },
+    {
+      "id": "Q8221",
+      "name": "Alb-Donau-Kreis"
+    },
+    {
+      "id": "Q7888",
+      "name": "Altenburger Land"
+    },
+    {
+      "id": "Q8608",
+      "name": "Altenkirchen (Westerwald)"
+    },
+    {
+      "id": "Q6061",
+      "name": "Altmarkkreis Salzwedel"
+    },
+    {
+      "id": "Q10533",
+      "name": "Altötting"
+    },
+    {
+      "id": "Q8566",
+      "name": "Alzey-Worms"
+    },
+    {
+      "id": "Q7042",
+      "name": "Amberg"
+    },
+    {
+      "id": "Q10421",
+      "name": "Amberg-Sulzbach"
+    },
+    {
+      "id": "Q5947",
+      "name": "Ammerland"
+    },
+    {
+      "id": "Q6071",
+      "name": "Anhalt-Bitterfeld"
+    },
+    {
+      "id": "Q10454",
+      "name": "Ansbach (Landkreis)"
+    },
+    {
+      "id": "Q14859",
+      "name": "Ansbach (Stadt)"
+    },
+    {
+      "id": "Q10471",
+      "name": "Aschaffenburg (Landkreis)"
+    },
+    {
+      "id": "Q3942",
+      "name": "Aschaffenburg (Stadt)"
+    },
+    {
+      "id": "Q10414",
+      "name": "Augsburg (Landkreis)"
+    },
+    {
+      "id": "Q2749",
+      "name": "Augsburg (Stadt)"
+    },
+    {
+      "id": "Q5929",
+      "name": "Aurich"
+    },
+    {
+      "id": "Q8557",
+      "name": "Bad Dürkheim"
+    },
+    {
+      "id": "Q10466",
+      "name": "Bad Kissingen"
+    },
+    {
+      "id": "Q8572",
+      "name": "Bad Kreuznach"
+    },
+    {
+      "id": "Q10522",
+      "name": "Bad Tölz-Wolfratshausen"
+    },
+    {
+      "id": "Q4100",
+      "name": "Baden-Baden"
+    },
+    {
+      "id": "Q10444",
+      "name": "Bamberg (Landkreis)"
+    },
+    {
+      "id": "Q3936",
+      "name": "Bamberg (Stadt)"
+    },
+    {
+      "id": "Q6115",
+      "name": "Barnim"
+    },
+    {
+      "id": "Q571947",
+      "name": "Bautzen"
+    },
+    {
+      "id": "Q10439",
+      "name": "Bayreuth (Landkreis)"
+    },
+    {
+      "id": "Q3923",
+      "name": "Bayreuth (Stadt)"
+    },
+    {
+      "id": "Q10530",
+      "name": "Berchtesgadener Land"
+    },
+    {
+      "id": "Q7917",
+      "name": "Bergstraße"
+    },
+    {
+      "id": "Q64",
+      "name": "Berlin"
+    },
+    {
+      "id": "Q8585",
+      "name": "Bernkastel-Wittlich"
+    },
+    {
+      "id": "Q8223",
+      "name": "Biberach"
+    },
+    {
+      "id": "Q2112",
+      "name": "Bielefeld"
+    },
+    {
+      "id": "Q8575",
+      "name": "Birkenfeld"
+    },
+    {
+      "id": "Q8536",
+      "name": "Böblingen"
+    },
+    {
+      "id": "Q2103",
+      "name": "Bochum"
+    },
+    {
+      "id": "Q8228",
+      "name": "Bodenseekreis"
+    },
+    {
+      "id": "Q586",
+      "name": "Bonn"
+    },
+    {
+      "id": "Q6064",
+      "name": "Börde"
+    },
+    {
+      "id": "Q6191",
+      "name": "Borken"
+    },
+    {
+      "id": "Q3069",
+      "name": "Bottrop"
+    },
+    {
+      "id": "Q3931",
+      "name": "Brandenburg an der Havel"
+    },
+    {
+      "id": "Q2773",
+      "name": "Braunschweig"
+    },
+    {
+      "id": "Q8195",
+      "name": "Breisgau-Hochschwarzwald"
+    },
+    {
+      "id": "Q24879",
+      "name": "Bremen"
+    },
+    {
+      "id": "Q2706",
+      "name": "Bremerhaven"
+    },
+    {
+      "id": "Q6102",
+      "name": "Burgenlandkreis"
+    },
+    {
+      "id": "Q8186",
+      "name": "Calw"
+    },
+    {
+      "id": "Q5919",
+      "name": "Celle"
+    },
+    {
+      "id": "Q10424",
+      "name": "Cham"
+    },
+    {
+      "id": "Q2795",
+      "name": "Chemnitz"
+    },
+    {
+      "id": "Q5945",
+      "name": "Cloppenburg"
+    },
+    {
+      "id": "Q10440",
+      "name": "Coburg (Landkreis)"
+    },
+    {
+      "id": "Q14821",
+      "name": "Coburg (Stadt)"
+    },
+    {
+      "id": "Q8590",
+      "name": "Cochem-Zell"
+    },
+    {
+      "id": "Q6210",
+      "name": "Coesfeld"
+    },
+    {
+      "id": "Q3214",
+      "name": "Cottbus"
+    },
+    {
+      "id": "Q5897",
+      "name": "Cuxhaven"
+    },
+    {
+      "id": "Q10500",
+      "name": "Dachau"
+    },
+    {
+      "id": "Q6173",
+      "name": "Dahme-Spreewald"
+    },
+    {
+      "id": "Q2973",
+      "name": "Darmstadt"
+    },
+    {
+      "id": "Q7916",
+      "name": "Darmstadt-Dieburg"
+    },
+    {
+      "id": "Q10485",
+      "name": "Deggendorf"
+    },
+    {
+      "id": "Q3907",
+      "name": "Delmenhorst"
+    },
+    {
+      "id": "Q3828",
+      "name": "Dessau-Roßlau"
+    },
+    {
+      "id": "Q5956",
+      "name": "Diepholz"
+    },
+    {
+      "id": "Q10417",
+      "name": "Dillingen an der Donau"
+    },
+    {
+      "id": "Q10480",
+      "name": "Dingolfing-Landau"
+    },
+    {
+      "id": "Q2947",
+      "name": "Dithmarschen"
+    },
+    {
+      "id": "Q10418",
+      "name": "Donau-Ries"
+    },
+    {
+      "id": "Q8564",
+      "name": "Donnersbergkreis"
+    },
+    {
+      "id": "Q1295",
+      "name": "Dortmund"
+    },
+    {
+      "id": "Q1731",
+      "name": "Dresden"
+    },
+    {
+      "id": "Q2100",
+      "name": "Duisburg"
+    },
+    {
+      "id": "Q6275",
+      "name": "Düren"
+    },
+    {
+      "id": "Q1718",
+      "name": "Düsseldorf"
+    },
+    {
+      "id": "Q10541",
+      "name": "Ebersberg"
+    },
+    {
+      "id": "Q7861",
+      "name": "Eichsfeld"
+    },
+    {
+      "id": "Q10491",
+      "name": "Eichstätt"
+    },
+    {
+      "id": "Q8580",
+      "name": "Eifelkreis Bitburg-Prüm"
+    },
+    {
+      "id": "Q6152",
+      "name": "Elbe-Elster"
+    },
+    {
+      "id": "Q4174",
+      "name": "Emden"
+    },
+    {
+      "id": "Q8193",
+      "name": "Emmendingen"
+    },
+    {
+      "id": "Q5936",
+      "name": "Emsland"
+    },
+    {
+      "id": "Q11280",
+      "name": "Ennepe-Ruhr-Kreis"
+    },
+    {
+      "id": "Q8184",
+      "name": "Enzkreis"
+    },
+    {
+      "id": "Q10539",
+      "name": "Erding"
+    },
+    {
+      "id": "Q1729",
+      "name": "Erfurt"
+    },
+    {
+      "id": "Q3126",
+      "name": "Erlangen"
+    },
+    {
+      "id": "Q10447",
+      "name": "Erlangen-Höchstadt"
+    },
+    {
+      "id": "Q6339",
+      "name": "Erzgebirgskreis"
+    },
+    {
+      "id": "Q2066",
+      "name": "Essen"
+    },
+    {
+      "id": "Q8533",
+      "name": "Esslingen"
+    },
+    {
+      "id": "Q6280",
+      "name": "Euskirchen"
+    },
+    {
+      "id": "Q3798",
+      "name": "Flensburg"
+    },
+    {
+      "id": "Q10445",
+      "name": "Forchheim"
+    },
+    {
+      "id": "Q6905",
+      "name": "Frankenthal (Pfalz)"
+    },
+    {
+      "id": "Q4024",
+      "name": "Frankfurt (Oder)"
+    },
+    {
+      "id": "Q1794",
+      "name": "Frankfurt am Main"
+    },
+    {
+      "id": "Q2833",
+      "name": "Freiburg im Breisgau"
+    },
+    {
+      "id": "Q10497",
+      "name": "Freising"
+    },
+    {
+      "id": "Q8189",
+      "name": "Freudenstadt"
+    },
+    {
+      "id": "Q10487",
+      "name": "Freyung-Grafenau"
+    },
+    {
+      "id": "Q5932",
+      "name": "Friesland"
+    },
+    {
+      "id": "Q7899",
+      "name": "Fulda"
+    },
+    {
+      "id": "Q10502",
+      "name": "Fürstenfeldbruck"
+    },
+    {
+      "id": "Q10455",
+      "name": "Fürth (Landkreis)"
+    },
+    {
+      "id": "Q3075",
+      "name": "Fürth (Stadt)"
+    },
+    {
+      "id": "Q10518",
+      "name": "Garmisch-Partenkirchen"
+    },
+    {
+      "id": "Q2765",
+      "name": "Gelsenkirchen"
+    },
+    {
+      "id": "Q3750",
+      "name": "Gera"
+    },
+    {
+      "id": "Q8543",
+      "name": "Germersheim"
+    },
+    {
+      "id": "Q7904",
+      "name": "Gießen"
+    },
+    {
+      "id": "Q6053",
+      "name": "Gifhorn"
+    },
+    {
+      "id": "Q8525",
+      "name": "Göppingen"
+    },
+    {
+      "id": "Q6317",
+      "name": "Görlitz"
+    },
+    {
+      "id": "Q6040",
+      "name": "Goslar"
+    },
+    {
+      "id": "Q7869",
+      "name": "Gotha"
+    },
+    {
+      "id": "Q6022",
+      "name": "Göttingen"
+    },
+    {
+      "id": "Q5939",
+      "name": "Grafschaft Bentheim"
+    },
+    {
+      "id": "Q7887",
+      "name": "Greiz"
+    },
+    {
+      "id": "Q7914",
+      "name": "Groß-Gerau"
+    },
+    {
+      "id": "Q10412",
+      "name": "Günzburg"
+    },
+    {
+      "id": "Q6218",
+      "name": "Gütersloh"
+    },
+    {
+      "id": "Q2871",
+      "name": "Hagen"
+    },
+    {
+      "id": "Q2814",
+      "name": "Halle (Saale)"
+    },
+    {
+      "id": "Q1055",
+      "name": "Hamburg"
+    },
+    {
+      "id": "Q5970",
+      "name": "Hameln-Pyrmont"
+    },
+    {
+      "id": "Q2880",
+      "name": "Hamm"
+    },
+    {
+      "id": "Q3802",
+      "name": "Hanau"
+    },
+    {
+      "id": "Q5907",
+      "name": "Harburg"
+    },
+    {
+      "id": "Q6087",
+      "name": "Harz"
+    },
+    {
+      "id": "Q10462",
+      "name": "Haßberge"
+    },
+    {
+      "id": "Q6139",
+      "name": "Havelland"
+    },
+    {
+      "id": "Q5922",
+      "name": "Heidekreis"
+    },
+    {
+      "id": "Q2966",
+      "name": "Heidelberg"
+    },
+    {
+      "id": "Q8523",
+      "name": "Heidenheim"
+    },
+    {
+      "id": "Q7166",
+      "name": "Heilbronn (Landkreis)"
+    },
+    {
+      "id": "Q715",
+      "name": "Heilbronn (Stadt)"
+    },
+    {
+      "id": "Q6264",
+      "name": "Heinsberg"
+    },
+    {
+      "id": "Q6047",
+      "name": "Helmstedt"
+    },
+    {
+      "id": "Q6234",
+      "name": "Herford"
+    },
+    {
+      "id": "Q2904",
+      "name": "Herne"
+    },
+    {
+      "id": "Q7898",
+      "name": "Hersfeld-Rotenburg"
+    },
+    {
+      "id": "Q3000",
+      "name": "Herzogtum Lauenburg"
+    },
+    {
+      "id": "Q7872",
+      "name": "Hildburghausen"
+    },
+    {
+      "id": "Q5978",
+      "name": "Hildesheim"
+    },
+    {
+      "id": "Q5946",
+      "name": "Hochsauerlandkreis"
+    },
+    {
+      "id": "Q7908",
+      "name": "Hochtaunuskreis"
+    },
+    {
+      "id": "Q10431",
+      "name": "Hof (Landkreis)"
+    },
+    {
+      "id": "Q6938",
+      "name": "Hof (Stadt)"
+    },
+    {
+      "id": "Q8518",
+      "name": "Hohenlohekreis"
+    },
+    {
+      "id": "Q5973",
+      "name": "Holzminden"
+    },
+    {
+      "id": "Q6228",
+      "name": "Höxter"
+    },
+    {
+      "id": "Q7878",
+      "name": "Ilm-Kreis"
+    },
+    {
+      "id": "Q3004",
+      "name": "Ingolstadt"
+    },
+    {
+      "id": "Q3150",
+      "name": "Jena"
+    },
+    {
+      "id": "Q6068",
+      "name": "Jerichower Land"
+    },
+    {
+      "id": "Q8559",
+      "name": "Kaiserslautern (Landkreis)"
+    },
+    {
+      "id": "Q3758",
+      "name": "Kaiserslautern (Stadt)"
+    },
+    {
+      "id": "Q8178",
+      "name": "Karlsruhe (Landkreis)"
+    },
+    {
+      "id": "Q1040",
+      "name": "Karlsruhe (Stadt)"
+    },
+    {
+      "id": "Q7890",
+      "name": "Kassel (Landkreis)"
+    },
+    {
+      "id": "Q2865",
+      "name": "Kassel (Stadt)"
+    },
+    {
+      "id": "Q14805",
+      "name": "Kaufbeuren"
+    },
+    {
+      "id": "Q10474",
+      "name": "Kelheim"
+    },
+    {
+      "id": "Q3994",
+      "name": "Kempten (Allgäu)"
+    },
+    {
+      "id": "Q1707",
+      "name": "Kiel"
+    },
+    {
+      "id": "Q10459",
+      "name": "Kitzingen"
+    },
+    {
+      "id": "Q6246",
+      "name": "Kleve"
+    },
+    {
+      "id": "Q3104",
+      "name": "Koblenz"
+    },
+    {
+      "id": "Q365",
+      "name": "Köln"
+    },
+    {
+      "id": "Q8206",
+      "name": "Konstanz"
+    },
+    {
+      "id": "Q2805",
+      "name": "Krefeld"
+    },
+    {
+      "id": "Q10434",
+      "name": "Kronach"
+    },
+    {
+      "id": "Q10436",
+      "name": "Kulmbach"
+    },
+    {
+      "id": "Q8562",
+      "name": "Kusel"
+    },
+    {
+      "id": "Q7862",
+      "name": "Kyffhäuserkreis"
+    },
+    {
+      "id": "Q7905",
+      "name": "Lahn-Dill-Kreis"
+    },
+    {
+      "id": "Q7052",
+      "name": "Landau in der Pfalz"
+    },
+    {
+      "id": "Q10507",
+      "name": "Landsberg am Lech"
+    },
+    {
+      "id": "Q10475",
+      "name": "Landshut (Landkreis)"
+    },
+    {
+      "id": "Q3974",
+      "name": "Landshut (Stadt)"
+    },
+    {
+      "id": "Q5934",
+      "name": "Leer"
+    },
+    {
+      "id": "Q6308",
+      "name": "Leipzig (Landkreis)"
+    },
+    {
+      "id": "Q2079",
+      "name": "Leipzig (Stadt)"
+    },
+    {
+      "id": "Q2938",
+      "name": "Leverkusen"
+    },
+    {
+      "id": "Q10442",
+      "name": "Lichtenfels"
+    },
+    {
+      "id": "Q7906",
+      "name": "Limburg-Weilburg"
+    },
+    {
+      "id": "Q10401",
+      "name": "Lindau (Bodensee)"
+    },
+    {
+      "id": "Q6230",
+      "name": "Lippe"
+    },
+    {
+      "id": "Q8198",
+      "name": "Lörrach"
+    },
+    {
+      "id": "Q2843",
+      "name": "Lübeck"
+    },
+    {
+      "id": "Q5913",
+      "name": "Lüchow-Dannenberg"
+    },
+    {
+      "id": "Q8541",
+      "name": "Ludwigsburg"
+    },
+    {
+      "id": "Q2910",
+      "name": "Ludwigshafen am Rhein"
+    },
+    {
+      "id": "Q2905",
+      "name": "Ludwigslust-Parchim"
+    },
+    {
+      "id": "Q5910",
+      "name": "Lüneburg"
+    },
+    {
+      "id": "Q1733",
+      "name": "Magdeburg"
+    },
+    {
+      "id": "Q7911",
+      "name": "Main-Kinzig-Kreis"
+    },
+    {
+      "id": "Q10469",
+      "name": "Main-Spessart"
+    },
+    {
+      "id": "Q8517",
+      "name": "Main-Tauber-Kreis"
+    },
+    {
+      "id": "Q7909",
+      "name": "Main-Taunus-Kreis"
+    },
+    {
+      "id": "Q1720",
+      "name": "Mainz"
+    },
+    {
+      "id": "Q8569",
+      "name": "Mainz-Bingen"
+    },
+    {
+      "id": "Q2119",
+      "name": "Mannheim"
+    },
+    {
+      "id": "Q6092",
+      "name": "Mansfeld-Südharz"
+    },
+    {
+      "id": "Q7902",
+      "name": "Marburg-Biedenkopf"
+    },
+    {
+      "id": "Q6181",
+      "name": "Märkisch-Oderland"
+    },
+    {
+      "id": "Q5937",
+      "name": "Märkischer Kreis"
+    },
+    {
+      "id": "Q8593",
+      "name": "Mayen-Koblenz"
+    },
+    {
+      "id": "Q2902",
+      "name": "Mecklenburgische Seenplatte"
+    },
+    {
+      "id": "Q6313",
+      "name": "Meißen"
+    },
+    {
+      "id": "Q14825",
+      "name": "Memmingen"
+    },
+    {
+      "id": "Q6802",
+      "name": "Merzig-Wadern"
+    },
+    {
+      "id": "Q6257",
+      "name": "Mettmann"
+    },
+    {
+      "id": "Q10523",
+      "name": "Miesbach"
+    },
+    {
+      "id": "Q10472",
+      "name": "Miltenberg"
+    },
+    {
+      "id": "Q6239",
+      "name": "Minden-Lübbecke"
+    },
+    {
+      "id": "Q6328",
+      "name": "Mittelsachsen"
+    },
+    {
+      "id": "Q2758",
+      "name": "Mönchengladbach"
+    },
+    {
+      "id": "Q10537",
+      "name": "Mühldorf am Inn"
+    },
+    {
+      "id": "Q2899",
+      "name": "Mülheim an der Ruhr"
+    },
+    {
+      "id": "Q10544",
+      "name": "München (Landkreis)"
+    },
+    {
+      "id": "Q1726",
+      "name": "München (Stadt)"
+    },
+    {
+      "id": "Q2742",
+      "name": "Münster"
+    },
+    {
+      "id": "Q8174",
+      "name": "Neckar-Odenwald-Kreis"
+    },
+    {
+      "id": "Q10410",
+      "name": "Neu-Ulm"
+    },
+    {
+      "id": "Q10493",
+      "name": "Neuburg-Schrobenhausen"
+    },
+    {
+      "id": "Q10427",
+      "name": "Neumarkt in der Oberpfalz"
+    },
+    {
+      "id": "Q3879",
+      "name": "Neumünster"
+    },
+    {
+      "id": "Q6799",
+      "name": "Neunkirchen"
+    },
+    {
+      "id": "Q10456",
+      "name": "Neustadt an der Aisch-Bad Windsheim"
+    },
+    {
+      "id": "Q10420",
+      "name": "Neustadt an der Waldnaab"
+    },
+    {
+      "id": "Q4149",
+      "name": "Neustadt an der Weinstraße"
+    },
+    {
+      "id": "Q8606",
+      "name": "Neuwied"
+    },
+    {
+      "id": "Q5958",
+      "name": "Nienburg (Weser)"
+    },
+    {
+      "id": "Q2937",
+      "name": "Nordfriesland"
+    },
+    {
+      "id": "Q7858",
+      "name": "Nordhausen"
+    },
+    {
+      "id": "Q6301",
+      "name": "Nordsachsen"
+    },
+    {
+      "id": "Q2876",
+      "name": "Nordwestmecklenburg"
+    },
+    {
+      "id": "Q6018",
+      "name": "Northeim"
+    },
+    {
+      "id": "Q2090",
+      "name": "Nürnberg"
+    },
+    {
+      "id": "Q10449",
+      "name": "Nürnberger Land"
+    },
+    {
+      "id": "Q10402",
+      "name": "Oberallgäu"
+    },
+    {
+      "id": "Q6298",
+      "name": "Oberbergischer Kreis"
+    },
+    {
+      "id": "Q2838",
+      "name": "Oberhausen"
+    },
+    {
+      "id": "Q6119",
+      "name": "Oberhavel"
+    },
+    {
+      "id": "Q6156",
+      "name": "Oberspreewald-Lausitz"
+    },
+    {
+      "id": "Q7919",
+      "name": "Odenwaldkreis"
+    },
+    {
+      "id": "Q6178",
+      "name": "Oder-Spree"
+    },
+    {
+      "id": "Q7912",
+      "name": "Offenbach (Landkreis)"
+    },
+    {
+      "id": "Q3042",
+      "name": "Offenbach am Main"
+    },
+    {
+      "id": "Q5952",
+      "name": "Oldenburg (Landkreis)"
+    },
+    {
+      "id": "Q2936",
+      "name": "Oldenburg (Stadt)"
+    },
+    {
+      "id": "Q5953",
+      "name": "Olpe"
+    },
+    {
+      "id": "Q8191",
+      "name": "Ortenaukreis"
+    },
+    {
+      "id": "Q5940",
+      "name": "Osnabrück (Landkreis)"
+    },
+    {
+      "id": "Q2916",
+      "name": "Osnabrück (Stadt)"
+    },
+    {
+      "id": "Q8522",
+      "name": "Ostalbkreis"
+    },
+    {
+      "id": "Q10405",
+      "name": "Ostallgäu"
+    },
+    {
+      "id": "Q5926",
+      "name": "Osterholz"
+    },
+    {
+      "id": "Q2975",
+      "name": "Ostholstein"
+    },
+    {
+      "id": "Q6125",
+      "name": "Ostprignitz-Ruppin"
+    },
+    {
+      "id": "Q6224",
+      "name": "Paderborn"
+    },
+    {
+      "id": "Q10489",
+      "name": "Passau (Landkreis)"
+    },
+    {
+      "id": "Q4190",
+      "name": "Passau (Stadt)"
+    },
+    {
+      "id": "Q6045",
+      "name": "Peine"
+    },
+    {
+      "id": "Q10496",
+      "name": "Pfaffenhofen an der Ilm"
+    },
+    {
+      "id": "Q3046",
+      "name": "Pforzheim"
+    },
+    {
+      "id": "Q3006",
+      "name": "Pinneberg"
+    },
+    {
+      "id": "Q14849",
+      "name": "Pirmasens"
+    },
+    {
+      "id": "Q2970",
+      "name": "Plön"
+    },
+    {
+      "id": "Q1711",
+      "name": "Potsdam"
+    },
+    {
+      "id": "Q6142",
+      "name": "Potsdam-Mittelmark"
+    },
+    {
+      "id": "Q6132",
+      "name": "Prignitz"
+    },
+    {
+      "id": "Q8182",
+      "name": "Rastatt"
+    },
+    {
+      "id": "Q8225",
+      "name": "Ravensburg"
+    },
+    {
+      "id": "Q6214",
+      "name": "Recklinghausen"
+    },
+    {
+      "id": "Q10483",
+      "name": "Regen"
+    },
+    {
+      "id": "Q10429",
+      "name": "Regensburg (Landkreis)"
+    },
+    {
+      "id": "Q2978",
+      "name": "Regensburg (Stadt)"
+    },
+    {
+      "id": "Q5963",
+      "name": "Region Hannover"
+    },
+    {
+      "id": "Q6805",
+      "name": "Regionalverband Saarbrücken"
+    },
+    {
+      "id": "Q8528",
+      "name": "Rems-Murr-Kreis"
+    },
+    {
+      "id": "Q3097",
+      "name": "Remscheid"
+    },
+    {
+      "id": "Q2967",
+      "name": "Rendsburg-Eckernförde"
+    },
+    {
+      "id": "Q8217",
+      "name": "Reutlingen"
+    },
+    {
+      "id": "Q6292",
+      "name": "Rhein-Erft-Kreis"
+    },
+    {
+      "id": "Q8574",
+      "name": "Rhein-Hunsrück-Kreis"
+    },
+    {
+      "id": "Q6253",
+      "name": "Rhein-Kreis Neuss"
+    },
+    {
+      "id": "Q8601",
+      "name": "Rhein-Lahn-Kreis"
+    },
+    {
+      "id": "Q8177",
+      "name": "Rhein-Neckar-Kreis"
+    },
+    {
+      "id": "Q8554",
+      "name": "Rhein-Pfalz-Kreis"
+    },
+    {
+      "id": "Q6287",
+      "name": "Rhein-Sieg-Kreis"
+    },
+    {
+      "id": "Q7907",
+      "name": "Rheingau-Taunus-Kreis"
+    },
+    {
+      "id": "Q6295",
+      "name": "Rheinisch-Bergischer Kreis"
+    },
+    {
+      "id": "Q10465",
+      "name": "Rhön-Grabfeld"
+    },
+    {
+      "id": "Q10526",
+      "name": "Rosenheim (Landkreis)"
+    },
+    {
+      "id": "Q4007",
+      "name": "Rosenheim (Stadt)"
+    },
+    {
+      "id": "Q2898",
+      "name": "Rostock (Landkreis)"
+    },
+    {
+      "id": "Q2861",
+      "name": "Rostock (Stadt)"
+    },
+    {
+      "id": "Q5923",
+      "name": "Rotenburg (Wümme)"
+    },
+    {
+      "id": "Q10451",
+      "name": "Roth"
+    },
+    {
+      "id": "Q10477",
+      "name": "Rottal-Inn"
+    },
+    {
+      "id": "Q8211",
+      "name": "Rottweil"
+    },
+    {
+      "id": "Q7884",
+      "name": "Saale-Holzland-Kreis"
+    },
+    {
+      "id": "Q7883",
+      "name": "Saale-Orla-Kreis"
+    },
+    {
+      "id": "Q6098",
+      "name": "Saalekreis"
+    },
+    {
+      "id": "Q7882",
+      "name": "Saalfeld-Rudolstadt"
+    },
+    {
+      "id": "Q6794",
+      "name": "Saarlouis"
+    },
+    {
+      "id": "Q6793",
+      "name": "Saarpfalz-Kreis"
+    },
+    {
+      "id": "Q6323",
+      "name": "Sächsische Schweiz-Osterzgebirge"
+    },
+    {
+      "id": "Q3200",
+      "name": "Salzgitter"
+    },
+    {
+      "id": "Q6081",
+      "name": "Salzlandkreis"
+    },
+    {
+      "id": "Q5966",
+      "name": "Schaumburg"
+    },
+    {
+      "id": "Q2941",
+      "name": "Schleswig-Flensburg"
+    },
+    {
+      "id": "Q7871",
+      "name": "Schmalkalden-Meiningen"
+    },
+    {
+      "id": "Q14889",
+      "name": "Schwabach"
+    },
+    {
+      "id": "Q8520",
+      "name": "Schwäbisch Hall"
+    },
+    {
+      "id": "Q7894",
+      "name": "Schwalm-Eder-Kreis"
+    },
+    {
+      "id": "Q10423",
+      "name": "Schwandorf"
+    },
+    {
+      "id": "Q8203",
+      "name": "Schwarzwald-Baar-Kreis"
+    },
+    {
+      "id": "Q10461",
+      "name": "Schweinfurt (Landkreis)"
+    },
+    {
+      "id": "Q4126",
+      "name": "Schweinfurt (Stadt)"
+    },
+    {
+      "id": "Q1709",
+      "name": "Schwerin"
+    },
+    {
+      "id": "Q2980",
+      "name": "Segeberg"
+    },
+    {
+      "id": "Q5982",
+      "name": "Siegen-Wittgenstein"
+    },
+    {
+      "id": "Q8230",
+      "name": "Sigmaringen"
+    },
+    {
+      "id": "Q5965",
+      "name": "Soest"
+    },
+    {
+      "id": "Q2942",
+      "name": "Solingen"
+    },
+    {
+      "id": "Q7865",
+      "name": "Sömmerda"
+    },
+    {
+      "id": "Q7875",
+      "name": "Sonneberg"
+    },
+    {
+      "id": "Q6829",
+      "name": "Speyer"
+    },
+    {
+      "id": "Q6165",
+      "name": "Spree-Neiße"
+    },
+    {
+      "id": "Q6789",
+      "name": "St. Wendel"
+    },
+    {
+      "id": "Q5906",
+      "name": "Stade"
+    },
+    {
+      "id": "Q6272",
+      "name": "Städteregion Aachen"
+    },
+    {
+      "id": "Q10504",
+      "name": "Starnberg"
+    },
+    {
+      "id": "Q3011",
+      "name": "Steinburg"
+    },
+    {
+      "id": "Q6187",
+      "name": "Steinfurt"
+    },
+    {
+      "id": "Q6057",
+      "name": "Stendal"
+    },
+    {
+      "id": "Q3003",
+      "name": "Stormarn"
+    },
+    {
+      "id": "Q7027",
+      "name": "Straubing"
+    },
+    {
+      "id": "Q10482",
+      "name": "Straubing-Bogen"
+    },
+    {
+      "id": "Q1022",
+      "name": "Stuttgart"
+    },
+    {
+      "id": "Q8551",
+      "name": "Südliche Weinstraße"
+    },
+    {
+      "id": "Q8552",
+      "name": "Südwestpfalz"
+    },
+    {
+      "id": "Q14891",
+      "name": "Suhl"
+    },
+    {
+      "id": "Q6146",
+      "name": "Teltow-Fläming"
+    },
+    {
+      "id": "Q10419",
+      "name": "Tirschenreuth"
+    },
+    {
+      "id": "Q10528",
+      "name": "Traunstein"
+    },
+    {
+      "id": "Q3138",
+      "name": "Trier"
+    },
+    {
+      "id": "Q8579",
+      "name": "Trier-Saarburg"
+    },
+    {
+      "id": "Q8214",
+      "name": "Tübingen"
+    },
+    {
+      "id": "Q8208",
+      "name": "Tuttlingen"
+    },
+    {
+      "id": "Q6109",
+      "name": "Uckermark"
+    },
+    {
+      "id": "Q5915",
+      "name": "Uelzen"
+    },
+    {
+      "id": "Q3012",
+      "name": "Ulm"
+    },
+    {
+      "id": "Q6163",
+      "name": "Unna"
+    },
+    {
+      "id": "Q7864",
+      "name": "Unstrut-Hainich-Kreis"
+    },
+    {
+      "id": "Q10408",
+      "name": "Unterallgäu"
+    },
+    {
+      "id": "Q5941",
+      "name": "Vechta"
+    },
+    {
+      "id": "Q5927",
+      "name": "Verden"
+    },
+    {
+      "id": "Q6249",
+      "name": "Viersen"
+    },
+    {
+      "id": "Q7901",
+      "name": "Vogelsbergkreis"
+    },
+    {
+      "id": "Q6337",
+      "name": "Vogtlandkreis"
+    },
+    {
+      "id": "Q2917",
+      "name": "Vorpommern-Greifswald"
+    },
+    {
+      "id": "Q2909",
+      "name": "Vorpommern-Rügen"
+    },
+    {
+      "id": "Q8583",
+      "name": "Vulkaneifel"
+    },
+    {
+      "id": "Q7893",
+      "name": "Waldeck-Frankenberg"
+    },
+    {
+      "id": "Q8200",
+      "name": "Waldshut"
+    },
+    {
+      "id": "Q2839",
+      "name": "Warendorf"
+    },
+    {
+      "id": "Q7866",
+      "name": "Wartburgkreis"
+    },
+    {
+      "id": "Q14803",
+      "name": "Weiden in der Oberpfalz"
+    },
+    {
+      "id": "Q10516",
+      "name": "Weilheim-Schongau"
+    },
+    {
+      "id": "Q3955",
+      "name": "Weimar"
+    },
+    {
+      "id": "Q7879",
+      "name": "Weimarer Land"
+    },
+    {
+      "id": "Q10453",
+      "name": "Weißenburg-Gunzenhausen"
+    },
+    {
+      "id": "Q7896",
+      "name": "Werra-Meißner-Kreis"
+    },
+    {
+      "id": "Q6245",
+      "name": "Wesel"
+    },
+    {
+      "id": "Q5948",
+      "name": "Wesermarsch"
+    },
+    {
+      "id": "Q8602",
+      "name": "Westerwaldkreis"
+    },
+    {
+      "id": "Q7910",
+      "name": "Wetteraukreis"
+    },
+    {
+      "id": "Q1721",
+      "name": "Wiesbaden"
+    },
+    {
+      "id": "Q3857",
+      "name": "Wilhelmshaven"
+    },
+    {
+      "id": "Q6075",
+      "name": "Wittenberg"
+    },
+    {
+      "id": "Q5931",
+      "name": "Wittmund"
+    },
+    {
+      "id": "Q6041",
+      "name": "Wolfenbüttel"
+    },
+    {
+      "id": "Q3014",
+      "name": "Wolfsburg"
+    },
+    {
+      "id": "Q3852",
+      "name": "Worms"
+    },
+    {
+      "id": "Q10432",
+      "name": "Wunsiedel im Fichtelgebirge"
+    },
+    {
+      "id": "Q2107",
+      "name": "Wuppertal"
+    },
+    {
+      "id": "Q10458",
+      "name": "Würzburg (Landkreis)"
+    },
+    {
+      "id": "Q2999",
+      "name": "Würzburg (Stadt)"
+    },
+    {
+      "id": "Q8233",
+      "name": "Zollernalbkreis"
+    },
+    {
+      "id": "Q16017",
+      "name": "Zweibrücken"
+    },
+    {
+      "id": "Q6330",
+      "name": "Zwickau"
+    }
+  ]
+}
