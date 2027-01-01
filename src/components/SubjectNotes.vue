@@ -10,7 +10,13 @@ import NoteConflict from './NoteConflict.vue'
 import NoteForm from './NoteForm.vue'
 
 /** Needs a `key` per list, pack and subject. */
-const props = defineProps<{ spaceId: string; pack: Pack; subject: Subject }>()
+const props = defineProps<{
+  spaceId: string
+  pack: Pack
+  subject: Subject
+  /** For the topics. */
+  heading: 'h2' | 'h3' | 'h4'
+}>()
 const store = useProgressStore()
 const { forms, justOpened, open, update, close, addKey, editKey, topics, edited } = useNoteForms(
   props.spaceId,
@@ -100,7 +106,7 @@ watch(
   <div ref="root">
     <section v-for="{ key, topic, name, hint, notes } in sections" :key="key" :aria-label="name">
       <div class="top">
-        <h2>{{ name }}</h2>
+        <component :is="heading" class="name">{{ name }}</component>
         <button
           v-if="!forms.has(addKey(key))"
           type="button"
@@ -174,10 +180,14 @@ section {
   justify-content: space-between;
   gap: 12px;
 }
-h2 {
+.name {
   margin: 0;
   overflow-wrap: anywhere;
   font: 700 26px/1.1 var(--condensed);
+}
+h3.name,
+h4.name {
+  font-size: 21px;
 }
 .top .btn {
   flex: none;

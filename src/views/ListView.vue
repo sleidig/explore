@@ -8,7 +8,12 @@ import { findPack } from '@/packs'
 import { useProgressStore } from '@/stores/progress'
 import { useSpacesStore } from '@/stores/spaces'
 
-const props = defineProps<{ spaceId: string; packId?: string; view: 'list' | 'map' }>()
+const props = defineProps<{
+  spaceId: string
+  packId?: string
+  view: 'list' | 'map'
+  region?: string
+}>()
 const route = useRoute()
 const router = useRouter()
 const spaces = useSpacesStore()
@@ -51,7 +56,7 @@ const showsMap = computed(() => props.view === 'map' && !!pack.value && hasMap(p
         <button type="button" class="btn" @click="cancelJoining">Cancel joining</button>
       </div>
     </main>
-    <PackList v-else-if="pack" :pack="pack" :shows-map="showsMap" />
+    <PackList v-else-if="pack" :pack="pack" :shows-map="showsMap" :region="region" />
     <main v-else-if="store.status === 'ready'" class="wrap page">
       <p>This version of the app has nothing to show for this list. Please update the app.</p>
     </main>

@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDocumentVisibility } from '@/composables/useDocumentVisibility'
 import { incomingChanges, incomingText } from '@/incoming'
-import { hasPages } from '@/packs/subject'
+import { hasPages, placeOf } from '@/packs/subject'
 import { useProgressStore } from '@/stores/progress'
 import AppToast from './AppToast.vue'
 
@@ -35,16 +35,16 @@ const changes = computed(() =>
 )
 const text = computed(() => incomingText(changes.value))
 
-/** The page to open if all changes are about the same item or region. */
+/** Where to go if all changes are about the same item or region. */
 const page = computed(() => {
   const [first, ...others] = changes.value
   if (!first || !hasPages(first.pack)) return null
-  const params = { spaceId: store.openId, packId: first.pack.id, subject: first.subject.id }
+  const place = placeOf(first.pack.id, first.subject)
   const isSame = others.every(
     ({ pack, subject }) => pack === first.pack && subject === first.subject,
   )
-  const isOpen = params.packId === route.params.packId && params.subject === route.params.subject
-  return isSame && !isOpen ? { name: 'about', params } : null
+  const isOpen = first.pack.id === route.params.packId && first.subject.id === route.params.subject
+  return isSame && !isOpen ? { ...place, params: { ...place.params, spaceId: store.openId } } : null
 })
 
 // The page with all changes shows them anyway, and elsewhere no list is visible.

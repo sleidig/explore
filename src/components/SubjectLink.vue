@@ -2,11 +2,12 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { plural } from '@/format'
-import type { Subject } from '@/packs/subject'
+import { placeOf, type Subject } from '@/packs/subject'
 import { useProgressStore } from '@/stores/progress'
 import NoteCount from './NoteCount.vue'
+import NowTag from './NowTag.vue'
 
-/** Leads to the page of an item or region, and shows if there are notes. */
+/** Leads to where an item or region is described, and shows if there are notes. */
 const props = defineProps<{
   packId: string
   subject: Subject
@@ -28,9 +29,9 @@ const label = computed(() =>
 
 <template>
   <!-- Inherits the ID of the list from the address. -->
-  <RouterLink :to="{ name: 'about', params: { packId, subject: subject.id } }" :aria-label="label">
+  <RouterLink :to="placeOf(packId, subject)" :aria-label="label">
     <slot />
-    <span v-if="isNow" class="now" aria-hidden="true">Now</span>
+    <NowTag v-if="isNow" />
     <NoteCount :count="count" />
     <span class="arrow" aria-hidden="true">›</span>
   </RouterLink>
@@ -46,13 +47,6 @@ a {
   min-height: 44px;
   color: inherit;
   text-decoration: none;
-}
-.now {
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #111;
-  font: 700 14px/1.2 var(--condensed);
 }
 .arrow {
   font: 400 26px/1 system-ui;

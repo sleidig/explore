@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, toRef, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useListFilter } from '@/composables/useListFilter'
+import { useOutline } from '@/composables/useOutline'
 import { groupsByItem } from '@/packs/filter'
+import { hasOutline } from '@/packs/outline'
 import { hasPages } from '@/packs/subject'
 import type { Pack } from '@/packs/types'
 import { useProgressStore } from '@/stores/progress'
@@ -13,19 +16,23 @@ import MapLoading from './MapLoading.vue'
 import MapProblem from './MapProblem.vue'
 import PackCredit from './PackCredit.vue'
 import PackNotes from './PackNotes.vue'
-import RegionRow from './RegionRow.vue'
+import PackOutline from './PackOutline.vue'
 
-const props = defineProps<{ pack: Pack; showsMap: boolean }>()
+const props = defineProps<{
+  pack: Pack
+  showsMap: boolean
+  /** ID of a region to go to. */
+  region?: string | undefined
+}>()
 const store = useProgressStore()
+const router = useRouter()
 
-const groups = computed(() => groupsByItem(props.pack))
-const { filter, sections, mapItems, toggleGroup, clear } = useListFilter(toRef(() => props.pack))
+const badges = computed(() => groupsByItem(props.pack))
+const packRef = toRef(() => props.pack)
+const { filter, groups, items, mapItems, toggleGroup, clear } = useListFilter(packRef)
+const { isOpen, toggle, reset, openAbout } = useOutline(packRef, () => filter.query)
 
-const isEmpty = computed(() =>
-  props.showsMap
-    ? !mapItems.value.length
-    : !sections.value.some(({ region, items }) => region || items.length),
-)
+const isEmpty = computed(() => !(props.showsMap ? mapItems : items).value.length)
 
 // The map library is bigger than the rest of the app.
 const PackMap = defineAsyncComponent({
@@ -37,16 +44,48 @@ const PackMap = defineAsyncComponent({
 // After filtering, show the first match instead of some place further down.
 const list = useTemplateRef('list')
 watch(filter, async () => {
-  if (props.showsMap) return
+  if (props.showsMap || props.region) return
   await nextTick()
   if (list.value && list.value.getBoundingClientRect().top < 0) list.value.scrollIntoView()
 })
+
+const loadedList = computed(() =>
+  ['loading', 'slow', 'waiting'].includes(store.status) ? null : `${store.openId}/${props.pack.id}`,
+)
+const outline = useTemplateRef('outline')
+watch(
+  [loadedList, () => props.region],
+  async ([loaded, region], [previous]) => {
+    if (!loaded) return
+    if (loaded !== previous) reset()
+    if (!region) return
+    if (props.pack.regions?.some(({ id }) => id === region)) {
+      Object.assign(filter, { query: '', alphabetical: false })
+      openAbout(region)
+      const isShown = groups.value.some(({ sections }) =>
+        sections.some((section) => section.region?.id === region),
+      )
+      if (!isShown) filter.hideExplored = false
+      await nextTick()
+      outline.value?.show(region)
+    }
+    // Or going back would lead there again, instead of to where someone was.
+    await router.replace({ query: {} })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <div class="wrap">
     <FocusSection v-if="!showsMap && hasPages(pack)" :pack="pack" />
-    <GroupCards :pack="pack" :selected="filter.groupId" :compact="showsMap" @toggle="toggleGroup" />
+    <GroupCards
+      v-if="showsMap || !hasOutline(pack)"
+      :pack="pack"
+      :selected="filter.groupId"
+      :compact="showsMap"
+      @toggle="toggleGroup"
+    />
   </div>
 
   <main ref="list" class="wrap" :class="{ 'with-map': showsMap }">
@@ -57,21 +96,26 @@ watch(filter, async () => {
       :only-search="showsMap"
     />
     <template v-if="!showsMap">
-      <template v-for="{ region, items } in sections" :key="region?.id ?? ''">
-        <RegionRow v-if="region" :pack="pack" :region="region" />
-        <ul v-if="items.length">
-          <ItemRow
-            v-for="item in items"
-            :key="item.id"
-            :item="item"
-            :groups="groups.get(item.id)"
-            :entry="store.entry(pack.id, item.id)"
-            :disabled="store.status !== 'ready'"
-            :pages-in="hasPages(pack) ? pack.id : undefined"
-            @toggle="store.setDone(pack.id, item.id, $event)"
-          />
-        </ul>
-      </template>
+      <PackOutline
+        v-if="hasOutline(pack) && !filter.alphabetical"
+        ref="outline"
+        :pack="pack"
+        :groups="groups"
+        :is-open="isOpen"
+        @toggle="toggle"
+      />
+      <ul v-else>
+        <ItemRow
+          v-for="item in items"
+          :key="item.id"
+          :item="item"
+          :groups="badges.get(item.id)"
+          :entry="store.entry(pack.id, item.id)"
+          :disabled="store.status !== 'ready'"
+          :pages-in="hasPages(pack) ? pack.id : undefined"
+          @toggle="store.setDone(pack.id, item.id, $event)"
+        />
+      </ul>
     </template>
     <div role="status">
       <div v-if="isEmpty" class="empty">
@@ -98,6 +142,16 @@ watch(filter, async () => {
 </template>
 
 <style scoped>
+main {
+  /* Height of the controls, which stay at the top. 1px less, so that there is never a gap below. */
+  --controls: calc(max(10px, env(safe-area-inset-top)) + 54px);
+}
+/* They need two lines. */
+@media (max-width: 365px) {
+  main {
+    --controls: calc(max(10px, env(safe-area-inset-top)) + 106px);
+  }
+}
 ul {
   margin: 0;
   padding: 0;

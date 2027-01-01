@@ -15,6 +15,14 @@ export function findSubject(pack: Pack, id: string): Subject | undefined {
   return pack.items.find(isIt) ?? pack.regions?.find(isIt)
 }
 
+/** Where to read and write about it: items have a page, and regions a place in the list. */
+export function placeOf(packId: string, subject: Subject) {
+  const { id } = subject
+  return isRegion(subject)
+    ? { name: 'list', params: { packId }, query: { region: id } }
+    : { name: 'about', params: { packId, subject: id } }
+}
+
 export function regionOf(pack: Pack, itemId: string): PackRegion | undefined {
   return pack.regions?.find((region) => region.items.includes(itemId))
 }

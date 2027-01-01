@@ -1,4 +1,6 @@
 import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
+import { findPack } from '@/packs'
+import { placeOf } from '@/packs/subject'
 import { useSpacesStore } from '@/stores/spaces'
 import ChangesView from '@/views/ChangesView.vue'
 import ImportView from '@/views/ImportView.vue'
@@ -10,13 +12,17 @@ import SubjectView from '@/views/SubjectView.vue'
 
 // Part of the address, so that the back button, a reload and changing the pack keep or undo the choice.
 function listProps({ params, query }: RouteLocationNormalized) {
-  return { ...params, view: query.view === 'map' ? 'map' : 'list' }
+  return { ...params, view: query.view === 'map' ? 'map' : 'list', region: query.region }
 }
 
 // Hash routing works on any static host and keeps invite secrets out of server logs.
 const router = createRouter({
   history: createWebHashHistory(),
-  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
+  scrollBehavior: (to, from, savedPosition) => {
+    // The list goes to this region itself, and then removes it from the address.
+    const showsRegion = to.name === 'list' && (to.query.region || from.query.region)
+    return showsRegion ? false : (savedPosition ?? { top: 0 })
+  },
   routes: [
     {
       path: '/',
@@ -58,6 +64,15 @@ router.beforeEach((to) => {
   const { spaceId } = to.params
   if (spaceId === undefined || useSpacesStore().has(String(spaceId))) return true
   return { name: 'overview', replace: true }
+})
+
+// Regions once had pages like items.
+router.beforeEach(({ name, params }) => {
+  if (name !== 'about') return true
+  const { spaceId, packId, subject } = params
+  const region = findPack(String(packId))?.regions?.find(({ id }) => id === subject)
+  if (!region) return true
+  return { ...placeOf(String(packId), region), params: { spaceId, packId }, replace: true }
 })
 
 export default router

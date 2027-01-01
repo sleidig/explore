@@ -1,6 +1,16 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page } from '@playwright/test'
-import { addNote, connectedPair, createList, link, newNote, title } from './pages'
+import {
+  aboutRegion,
+  addNote,
+  connectedPair,
+  createList,
+  heading,
+  link,
+  newNote,
+  title,
+  unfold,
+} from './pages'
 import { button, openShareDialog, status, test } from './people'
 
 // Runs on an own build with the small packs in e2e/packs/, see playwright.config.ts.
@@ -58,6 +68,7 @@ test('adds, edits and deletes notes', async ({ page }) => {
   await page.reload()
   await expect(notes(page, 'Food & drink')).toContainText(['Third', 'First'])
   await link(page, 'My list').click()
+  await unfold(page)
   await expect(link(page, 'About West, 2 notes')).toBeVisible()
   await expect(link(page, 'About East')).toBeVisible()
 })
@@ -137,6 +148,7 @@ test('keeps text that is not saved yet', async ({ page }) => {
   await expectDrafts()
   await expect(newNote(page)).not.toBeFocused()
   await link(page, 'My list').click()
+  await unfold(page)
   await link(page, 'About East').click()
   await expect(newNote(page)).toBeHidden()
   await page.goBack()
@@ -152,20 +164,20 @@ test('keeps text that is not saved yet', async ({ page }) => {
   await expect(page.getByRole('textbox')).toHaveCount(0)
 })
 
-test('leads through regions, and back to the same place', async ({ page }) => {
+test('has notes about a region in the list', async ({ page }) => {
   await createList(page)
-  await expect(link(page, 'About Inner region')).toBeHidden()
-  await page.getByRole('button', { name: /^World/ }).click()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText([/Inner region/, /Outer region/])
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([/World/])
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText([/Inner region/, /Outer region/])
   await page.getByRole('checkbox', { name: 'West' }).check()
-  await expect(link(page, 'About Outer region')).toContainText('1 of 2')
-  await link(page, 'About Outer region').click()
-
-  await expect(title(page, 'Outer region')).toBeVisible()
-  await expect(page.getByText('1 of 2 explored')).toBeVisible()
+  await expect(heading(page, 'Outer region')).toContainText('1 of 2')
+  await expect(aboutRegion(page)).toHaveCount(2)
+  await aboutRegion(page).last().click()
   await addNote(page, 'Culture', 'Regional')
-  await expect(page.getByRole('checkbox')).toHaveCount(2)
-  await expect(page.getByRole('checkbox', { name: 'West' })).toBeChecked()
+  await expect(notes(page, 'Culture')).toBeFocused()
+  await expect(heading(page, 'Outer region')).toHaveAccessibleName(/, 1 of 2 explored, 1 note$/)
+  await expect(aboutRegion(page).last()).toHaveAccessibleName(/: Outer region, 1 note$/)
+
+  // A page has only its own notes, and leads back to where someone was.
   await link(page, 'About East').click()
   await expect(title(page, 'East')).toBeVisible()
   await expect(notes(page, 'Culture')).toHaveCount(0)
@@ -173,22 +185,81 @@ test('leads through regions, and back to the same place', async ({ page }) => {
   await button(page, 'Undo').click()
   await expect(page.getByRole('checkbox', { name: 'Explored' })).not.toBeChecked()
   await page.getByRole('checkbox', { name: 'Explored' }).check()
-
-  // The link names where it leads: first to the region, then to the list as it was.
-  await page.getByRole('banner').getByRole('link', { name: 'Outer region' }).first().click()
-  await expect(page.getByText('2 of 2 explored')).toBeVisible()
   await link(page, 'My list').click()
-  await expect(link(page, 'About Outer region, 1 note')).toContainText('2 of 2')
+  await expect(heading(page, 'Outer region')).toContainText('2 of 2')
+  await expect(page.getByText('Regional')).toBeVisible()
 
-  await page.getByRole('searchbox').fill('inner')
-  await expect(page.getByText('Nothing matches')).toBeHidden()
-  await expect(page.getByRole('main').getByRole('checkbox')).toHaveCount(0)
-  await link(page, 'About Inner region').click()
+  await aboutRegion(page).last().click()
+  await expect(page.getByText('Regional')).toBeHidden()
+  await aboutRegion(page).first().click()
   await expect(link(page, 'Wikipedia')).toHaveAttribute(
     'href',
     /Special:GoToLinkedPage\/enwiki\/Q1$/,
   )
   await expect(link(page, 'Wikivoyage')).toBeHidden()
+})
+
+test('unfolds a region again if something about it is not saved yet', async ({ page }) => {
+  await createList(page)
+  await aboutRegion(page).last().click()
+  await button(page, 'Add note: Culture').click()
+  await newNote(page).fill('Half a th')
+  // It is also there when going away and back, or folding everything meanwhile.
+  await link(page, 'About East').click()
+  await link(page, 'My list').click()
+  await expect(newNote(page)).toHaveValue('Half a th')
+  await heading(page, 'World').click()
+  await expect(newNote(page)).toBeHidden()
+  await heading(page, 'World').click()
+  await expect(newNote(page)).toHaveValue('Half a th')
+
+  await page.reload()
+  await expect(newNote(page)).toHaveValue('Half a th')
+  await expect(newNote(page)).not.toBeFocused()
+  await expect(heading(page, 'Inner region')).toHaveAttribute('aria-expanded', 'false')
+  await button(page, 'Save').click()
+  await expect(notes(page, 'Culture')).toContainText('Half a th')
+  await page.reload()
+  await expect(heading(page, 'World')).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('leads to a region in the list, also from its old address', async ({ page }) => {
+  await createList(page)
+  await heading(page, 'Outer region').click()
+  await link(page, 'About Middle').click()
+  const address = page.url()
+  await page.getByRole('searchbox').waitFor({ state: 'hidden' })
+  await page.getByRole('banner').getByRole('link', { name: 'Inner region' }).click()
+  await expect(aboutRegion(page)).toHaveAttribute('aria-expanded', 'true')
+  await expect(heading(page, 'Inner region')).toBeInViewport()
+  await expect(heading(page, 'Inner region')).toBeFocused()
+  await expect(page).toHaveURL(/\/test-pages$/)
+  await page.goBack()
+  await expect(title(page, 'Middle')).toBeVisible()
+  await link(page, 'My list').click()
+  await expect(heading(page, 'Outer region')).toHaveAttribute('aria-expanded', 'false')
+
+  // Neither a search nor another order is in the way, nor that everything there is explored.
+  for (const name of ['East', 'West']) {
+    await page.getByRole('searchbox').fill(name)
+    await page.getByRole('checkbox', { name }).check()
+  }
+  await button(page, 'Hide explored').click()
+  await button(page, 'Sort A–Z').click()
+  await expect(page.getByText('Everything here is explored')).toBeHidden()
+  await page.goto(address.replace('/middle', '/outer-region'))
+  await expect(heading(page, 'Outer region')).toHaveAttribute('aria-expanded', 'true')
+  await expect(aboutRegion(page).last()).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  await expect(page).toHaveURL(/\/test-pages$/)
+  await page.reload()
+  await expect(heading(page, 'World')).toHaveAttribute('aria-expanded', 'false')
+
+  // Also when the app starts with it.
+  await page.goto('about:blank')
+  await page.goto(address.replace('/middle', '/outer-region'))
+  await expect(aboutRegion(page)).toHaveAttribute('aria-expanded', 'true')
+  await expect(heading(page, 'Inner region')).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('leads from the map to a page and back', async ({ page }) => {
@@ -307,6 +378,7 @@ test('imports a file that adds only notes, and prefers files to long links', asy
   await choose(bob, first)
   await expect(bob.getByText('0 of 4 explored, 1 note')).toBeVisible()
   await button(bob, 'Join list').click()
+  await unfold(bob)
   await link(bob, 'About West, 1 note').click()
   // Text that can't be compressed well.
   const long = Array.from({ length: 2500 }, (_, i) => ((i * 7919) % 46_649).toString(36)).join(' ')
@@ -318,6 +390,7 @@ test('imports a file that adds only notes, and prefers files to long links', asy
   await choose(alice, second)
   await expect(alice.getByRole('main').getByRole('listitem')).toHaveText(['Adds 1 note'])
   await button(alice, 'Merge').click()
+  await unfold(alice)
   await expect(link(alice, 'About West, 2 notes')).toBeVisible()
   await choose(alice, first)
   await expect(alice.getByText('changes that are missing in what you got')).toBeVisible()

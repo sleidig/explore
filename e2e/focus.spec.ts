@@ -1,6 +1,16 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page } from '@playwright/test'
-import { addNote, connectedPair, createList, link, newNote, title } from './pages'
+import {
+  aboutRegion,
+  addNote,
+  connectedPair,
+  createList,
+  heading,
+  link,
+  newNote,
+  title,
+  unfold,
+} from './pages'
 import { button, openShareDialog, status, test } from './people'
 
 // Runs on an own build with the small packs in e2e/packs/, see playwright.config.ts.
@@ -37,8 +47,7 @@ test('shows what is in focus, apart from ticks', async ({ page }) => {
   await expect(link(page, 'About West, current focus, 1 note')).toBeVisible()
   await expect(link(page, 'About East')).toBeVisible()
   await start(page).click()
-  await link(page, 'West').click()
-  await link(page, 'My list').click()
+  await expect(stop(page)).toBeFocused()
   await link(page, 'About Middle').click()
   await start(page).click()
 
@@ -50,7 +59,8 @@ test('shows what is in focus, apart from ticks', async ({ page }) => {
   ])
   const list = section(page).getByRole('listitem')
   await expect(list.filter({ hasText: 'Outer region' }).getByRole('listitem')).toHaveText([/West/])
-  await expect(page.getByRole('main').getByText('Now', { exact: true })).toHaveCount(2)
+  // West, Middle and the heading of the region.
+  await expect(page.getByRole('main').getByText('Now', { exact: true })).toHaveCount(3)
   await link(page, 'Map').click()
   await expect(section(page)).toBeHidden()
   await link(page, 'List').click()
@@ -61,6 +71,26 @@ test('shows what is in focus, apart from ticks', async ({ page }) => {
   await stop(page).click()
   await link(page, 'My list').click()
   await expect(section(page).getByRole('link')).toHaveText([/^Outer region/, /^Middle/])
+
+  // From here, a region is on the same page.
+  await aboutRegion(page).last().click()
+  await section(page).getByRole('link', { name: 'About Outer region' }).click()
+  await expect(stop(page)).toBeVisible()
+  await expect(heading(page, 'Outer region')).toBeInViewport()
+  await expect(heading(page, 'Outer region')).toBeFocused()
+})
+
+test('unfolds what is in focus at first', async ({ page }) => {
+  await createList(page)
+  await link(page, 'About West').click()
+  await start(page).click()
+  await link(page, 'My list').click()
+  await page.reload()
+  await expect(link(page, 'About West, current focus')).toBeVisible()
+  await expect(heading(page, 'World')).toHaveAttribute('aria-expanded', 'true')
+  await expect(heading(page, 'Outer region')).toHaveAttribute('aria-expanded', 'true')
+  await expect(heading(page, 'Inner region')).toHaveAttribute('aria-expanded', 'false')
+  await expect(aboutRegion(page)).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('tells what others focus on and write, and lists it', async ({ newPerson }) => {
@@ -89,6 +119,7 @@ test('tells what others focus on and write, and lists it', async ({ newPerson })
   await addNote(bob, 'Culture', 'Film')
   await link(bob, 'Outer region').click()
   await start(bob).click()
+  await expect(toast(bob, 'Set the focus on Outer region')).toBeVisible()
   await expect(toast(alice, '3 changes from Bob')).toBeVisible()
   await bob.getByRole('checkbox', { name: 'East' }).check()
   await expect(toast(alice, '4 changes from Bob')).toBeVisible()
@@ -111,9 +142,21 @@ test('tells what others focus on and write, and lists it', async ({ newPerson })
   await expect(title(alice, 'West')).toBeVisible()
   await link(alice, 'Recent changes').click()
   await expect(rows(alice)).toHaveCount(5)
-  await link(alice, 'My list').click()
+  await rows(alice).filter({ hasText: 'Outer region' }).click()
+  await expect(stop(alice)).toBeVisible()
+  await expect(heading(alice, 'Outer region')).toBeInViewport()
   await expect(section(alice).getByRole('link')).toHaveCount(2)
   await expect(status(alice)).toContainText('Connected with Bob')
+
+  // The message about a region leads to the list as well.
+  await aboutRegion(alice).last().click()
+  await link(alice, 'About East').click()
+  await addNote(bob, 'Culture', 'Everywhere')
+  await expect(toast(alice, 'Bob added a note about Outer region')).toBeVisible()
+  await button(alice, 'Open').click()
+  await expect(alice.getByText('Everywhere')).toBeInViewport()
+  await alice.goBack()
+  await expect(title(alice, 'East')).toBeVisible()
 })
 
 test('announces a note below what is in view', async ({ newPerson }) => {
@@ -160,6 +203,7 @@ test('imports a file that only changes the focus', async ({ page, browser }) => 
   }
   await createList(page)
   const before = await saveFile()
+  await unfold(page)
   await link(page, 'About West').click()
   await start(page).click()
   await link(page, 'My list').click()
@@ -173,6 +217,7 @@ test('imports a file that only changes the focus', async ({ page, browser }) => 
   }
   await choose(before)
   await button(other, 'Join list').click()
+  await unfold(other)
   await expect(link(other, 'About West')).toBeVisible()
   await choose(after)
   await expect(rows(other)).toHaveText(['Changes the current focus'])

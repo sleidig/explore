@@ -54,3 +54,11 @@ it('has a page for recent changes, which no pack hides', async () => {
   expect(path()).toBe('/lists')
   expect(findPack('changes')).toBeUndefined()
 })
+
+it('leads from old addresses of regions to the list', async () => {
+  store(['a'])
+  await router.push('/space/a/countries/about/southeast-asia')
+  expect(path()).toBe('/space/a/countries?region=southeast-asia')
+  await router.push('/space/a/countries/about/Q869')
+  expect(path()).toBe('/space/a/countries/about/Q869')
+})

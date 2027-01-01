@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { Change } from '@/changes'
 import { topicName } from '@/notes'
-import { hasPages } from '@/packs/subject'
+import { hasPages, placeOf } from '@/packs/subject'
 
 const props = defineProps<{ change: Change; showTime: boolean }>()
 
@@ -42,7 +42,7 @@ const about = computed(() => {
       <RouterLink
         v-if="hasPages(change.pack)"
         class="name"
-        :to="{ name: 'about', params: { packId: change.pack.id, subject: change.subject.id } }"
+        :to="placeOf(change.pack.id, change.subject)"
         >{{ change.subject.name }}</RouterLink
       >
       <span v-else class="name">{{ change.subject.name }}</span>
