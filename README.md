@@ -156,7 +156,7 @@ All channels exchange Yjs updates, so they can be mixed freely.
    - *Link* → `…/#/join?…` with the same content. 100 ticks take about 2,500 characters, all 307 about 6,000–7,300. Above 4,000 the app recommends the file, as Telegram allows 4,096 per message. Notes make links long: 20 notes of 200 characters or 10 of 500 already reach this limit. So with more than a few notes, the file is the better way.
    - *Import* takes a file, an opened link or a pasted link. It never merges blindly, because a Yjs merge can't be undone and would happily mix two unrelated spaces: check format, versions, size and space ID, load into a temporary doc, show a preview ("Adds 12 explored places and 3 notes"), then merge. The backup is an export.
    - Importing is idempotent; importing the same file twice does nothing. Each import goes one way, so the app offers to send your version back if you have changes that the import lacked.
-3. **Live peer-to-peer** — the devices of everyone who has the list open connect directly with WebRTC and exchange changes at once. [Trystero](https://github.com/dmotz/trystero) does the connecting: devices find each other through public Nostr relays, in a room made of space ID and secret. (y-webrtc doesn't work without an own server: its public signaling servers are down.)
+3. **Live peer-to-peer** — the devices of everyone who has the list open connect directly with WebRTC and exchange changes at once. [Trystero](https://github.com/dmotz/trystero) does the connecting: devices find each other through public Nostr relays, in a room made of space ID and secret. If there is no direct connection after a few seconds, the same messages go encrypted through these relays (see [below](#without-a-direct-connection)). (y-webrtc doesn't work without an own server: its public signaling servers are down.)
    - *Off by default*, per list and per device. Sharing an invite or joining a list switches it on, the share dialog switches it off. A list that was never shared connects nowhere.
    - *Invite* → a short link `…/#/join?id=…&name=…&secret=…`, also shown as a QR code. Phone cameras can open it, and so can the scanner on the import page. It has no content: a list joined this way is empty until someone who has it is online too. Until then the app must not write anything into it.
    - *Exchange* (`sync/exchange.ts`) → both sides greet each other (schema version, nickname), send what the other one lacks, and then every change. Changes are passed on, as not all devices may reach each other.
@@ -165,16 +165,27 @@ All channels exchange Yjs updates, so they can be mixed freely.
    - *Phones* → connects anew after sleep and network changes, and disconnects after 5 minutes in the background.
    - *Tabs* of the same browser use the same exchange through a `BroadcastChannel`, also without live sync.
 
-What others can see with live sync:
+### Without a direct connection
 
-- **Relays** see your IP address, a hash that stands for the list (always the same, so they can tell which addresses belong together, and when), and random IDs (new ones each time the list is opened). Connection details are encrypted with the list's secret. Ticks, notes and names never go there.
+Mobile networks often don't allow direct connections, and there is no TURN server that could help. So devices then sync through the relays that they are connected with anyway (`sync/relayed.ts`, `sync/packets.ts`):
+
+- *Presence* → every device says "I'm here" when it opens a list and every 25 seconds, and says goodbye when it leaves. If someone is there without a direct connection after 4.5 seconds, a link through the relays starts. It ends 20 seconds after a direct connection works, and comes back when that ends.
+- *Encryption* → AES-GCM with a key derived from the list's secret (HKDF). Events are of a kind that relays pass on without storing it, and signed with a new random key each time.
+- *Delivery* → relays may lose, repeat or reorder events. So messages are compressed, sent in parts of at most 30 KB through two relays, confirmed, and otherwise sent again through other relays. Changes within 300 ms are sent together, as relays limit the number of events.
+- *Trust* → what arrives goes through the same checks as with a direct connection. Sizes and numbers are limited, also for someone who has the secret.
+
+### What others can see
+
+- **Relays** see your IP address, two hashes that stand for the list (always the same, so they can tell which addresses belong together, and when), and random IDs (new ones each time the list is opened). Connection details are encrypted with the list's secret. Without a direct connection, all changes go through relays too, also encrypted: they see how much is sent and when, but not what, nor any names.
 - **STUN servers** (Google, Cloudflare) see your IP address, as they are asked for it.
 - **People on the list** see your IP address, nickname and everything in the list, including all notes. The same goes for everyone who gets hold of an exported file or a link with the content. Anyone on the list can also edit and delete all notes.
 
-Limits:
+### Limits
 
 - Both people must have the list open at the same time. The overview of all lists doesn't connect.
-- There is no TURN server, so some networks don't allow a direct connection. This is most likely with two phones on mobile data. The app then suggests the same Wi-Fi or sending a file.
+- Without a direct connection, both people need a version of the app that can sync through relays (from January 2027). Otherwise the app suggests updating, the same Wi-Fi or sending a file.
+- Through relays, it takes some seconds longer to connect. Someone who loses the network or whose app is ended by the phone is shown as connected for up to a minute.
+- Public relays can refuse or limit traffic at any time. Lists are small: all 307 stations take about 6 KB.
 - Two devices only meet on relays that both use, so never replace the whole list of relays (`sync/peers.ts`) at once.
 
 On iPhones, an installed Home Screen app does not share storage with Safari, and a link tapped in a messenger is expected to open in Safari (to be confirmed on a real device). So the page for joining explains this there and offers to copy the link, to be pasted in the installed app. The installed app can also scan the code itself.
@@ -225,6 +236,8 @@ src/
                 invite.ts           – short link for QR codes
                 exchange.ts         – keeps a document in sync over any transport, checks what arrives
                 tabs.ts, peers.ts   – transports: other tabs, other devices (Trystero, loaded on demand)
+                relayed.ts          – transport through the relays, if there is no direct connection
+                packets.ts          – encrypted packets over Nostr relays
                 connection.ts       – connects, reconnects and pauses; status for the header
   map/          shapes.ts           – loads the GeoJSON of a pack
                 places.ts, box.ts   – where items are, which part of the map to show
@@ -308,7 +321,7 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
 
 ## Risks & open questions
 
-- **Live sync may not connect** (relays unavailable, no TURN server) → the app says so, and file/link sync stays as the dependable channel.
+- **Live sync may not connect** (relays unavailable) → the app says so, and file/link sync stays as the dependable channel. Without a direct connection, it depends on public relays that we don't control: they could refuse our events. Then others can be added (see Limits).
 - **An invite can't be taken back**: whoever has the secret can join for good. Start a new list if one gets into the wrong hands.
 - **iOS invite links open outside the installed app** → explained on the join page; still to be tested on a real iPhone.
 - **Changing the web address loses local data** → keep <https://explore.sleidig.de>.
