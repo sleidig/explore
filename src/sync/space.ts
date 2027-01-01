@@ -10,8 +10,8 @@ export const MAX_NICKNAME = 30
 export const MAX_TOPIC = 40
 export const MAX_NOTE = 5000
 
-export interface ProgressEntry {
-  done: boolean
+/** When someone did something, and who it was. */
+export interface Moment {
   /** Local calendar date, YYYY-MM-DD. */
   date: string
   /** Local time on that day, HH:MM:SS. Missing if an older app version wrote the entry. */
@@ -19,8 +19,12 @@ export interface ProgressEntry {
   by: string
 }
 
+export interface ProgressEntry extends Moment {
+  done: boolean
+}
+
 /** A dated entry about an item or a region. Each one is replaced as a whole. */
-export interface Note {
+export interface Note extends Moment {
   pack: string
   /** ID of an item or a region of the pack. These never overlap. */
   subject: string
@@ -28,12 +32,17 @@ export interface Note {
   topic: string
   /** Plain text with line breaks. */
   text: string
-  date: string
-  time?: string
-  by: string
   /** The latest edit, if there was one. */
-  edited?: { date: string; by: string }
+  edited?: Moment
 }
+
+/** Whether an item or region is being explored for a while. Independent of ticks and notes. */
+export interface FocusEntry extends Moment {
+  on: boolean
+}
+
+export type SharedEntry = ProgressEntry | Note | FocusEntry
+export type EntryMap = 'progress' | 'notes' | 'focus'
 
 /**
  * Typed access to the shared Yjs document of one space (layout: see README, "Progress store").
@@ -47,11 +56,13 @@ export function spaceMaps(doc: Y.Doc) {
     progress: doc.getMap<ProgressEntry>('progress'),
     /** By random ID, so that two people who write at the same time both keep their note. */
     notes: doc.getMap<Note>('notes'),
+    focus: doc.getMap<FocusEntry>('focus'),
   }
 }
 
-export function progressKey(packId: string, itemId: string): string {
-  return `${packId}/${itemId}`
+/** The key of ticks and of what is in focus. */
+export function progressKey(packId: string, subjectId: string): string {
+  return `${packId}/${subjectId}`
 }
 
 /** Call only when creating a space, never as a default for a joined one. */
@@ -111,56 +122,59 @@ export function readPackIds(doc: Y.Doc): string[] {
   return [...spaceMaps(doc).packs.keys()]
 }
 
-/** All usable progress entries by key. Skips malformed ones. */
+/** All usable progress entries by key. Skips malformed ones, like the functions below. */
 export function readProgress(doc: Y.Doc): Map<string, ProgressEntry> {
-  const entries = new Map<string, ProgressEntry>()
-  spaceMaps(doc).progress.forEach((value: unknown, key) => {
-    const entry = readEntry(value)
+  return readAll(spaceMaps(doc).progress, ({ done, ...value }) => {
+    const moment = readMoment(value)
+    return typeof done === 'boolean' && moment ? { done, ...moment } : undefined
+  })
+}
+
+/** What is or was in focus, by key. */
+export function readFocus(doc: Y.Doc): Map<string, FocusEntry> {
+  return readAll(spaceMaps(doc).focus, ({ on, ...value }) => {
+    const moment = readMoment(value)
+    return typeof on === 'boolean' && moment ? { on, ...moment } : undefined
+  })
+}
+
+/** All notes by ID, also about what this app version doesn't know. */
+export function readNotes(doc: Y.Doc): Map<string, Note> {
+  return readAll(spaceMaps(doc).notes, readNote)
+}
+
+function readAll<T>(
+  map: Y.Map<T>,
+  read: (value: Record<string, unknown>) => T | undefined,
+): Map<string, T> {
+  const entries = new Map<string, T>()
+  map.forEach((value: unknown, key) => {
+    const entry = isObject(value) && read(value)
     if (entry) entries.set(key, entry)
   })
   return entries
 }
 
-function readEntry(value: unknown): ProgressEntry | undefined {
-  if (typeof value !== 'object' || value === null) return undefined
-  const { done, date, time, by } = value as Record<string, unknown>
-  if (typeof done !== 'boolean' || !isDate(date)) return undefined
-  return { done, date, ...(isTime(time) && { time }), by: cleanText(by, MAX_NICKNAME) }
-}
-
-/** All usable notes by ID, also about what this app version doesn't know. Skips malformed ones. */
-export function readNotes(doc: Y.Doc): Map<string, Note> {
-  const notes = new Map<string, Note>()
-  spaceMaps(doc).notes.forEach((value: unknown, id) => {
-    const note = readNote(value)
-    if (note) notes.set(id, note)
-  })
-  return notes
-}
-
 /** Undefined unless the value is a usable note. */
 export function readNote(value: unknown): Note | undefined {
-  if (typeof value !== 'object' || value === null) return undefined
-  const { pack, subject, topic, text, date, time, by, edited } = value as Record<string, unknown>
-  if (typeof pack !== 'string' || typeof subject !== 'string' || !isDate(date)) return undefined
+  if (!isObject(value)) return undefined
+  const { pack, subject, topic, text, edited } = value
+  const moment = readMoment(value)
+  if (typeof pack !== 'string' || typeof subject !== 'string' || !moment) return undefined
   const note = { topic: cleanText(topic, MAX_TOPIC), text: cleanLines(text, MAX_NOTE) }
   if (!note.topic || !note.text) return undefined
-  const edit = readEdit(edited)
-  return {
-    pack,
-    subject,
-    ...note,
-    date,
-    ...(isTime(time) && { time }),
-    by: cleanText(by, MAX_NICKNAME),
-    ...(edit && { edited: edit }),
-  }
+  const edit = isObject(edited) && readMoment(edited)
+  return { pack, subject, ...note, ...moment, ...(edit && { edited: edit }) }
 }
 
-function readEdit(value: unknown): Note['edited'] {
-  if (typeof value !== 'object' || value === null) return undefined
-  const { date, by } = value as Record<string, unknown>
-  return isDate(date) ? { date, by: cleanText(by, MAX_NICKNAME) } : undefined
+/** Undefined without a usable date. */
+function readMoment({ date, time, by }: Record<string, unknown>): Moment | undefined {
+  if (!isDate(date)) return undefined
+  return { date, ...(isTime(time) && { time }), by: cleanText(by, MAX_NICKNAME) }
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function isDate(value: unknown): value is string {

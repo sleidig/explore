@@ -1,28 +1,62 @@
 <script setup lang="ts">
-import type { PlaceChange } from '@/changes'
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import type { Change } from '@/changes'
+import { topicName } from '@/notes'
+import { hasPages } from '@/packs/subject'
 
-defineProps<{ change: PlaceChange; showTime: boolean }>()
+const props = defineProps<{ change: Change; showTime: boolean }>()
+
+const marks: Record<Change['what'], string> = {
+  explored: '✓',
+  unticked: '',
+  added: '',
+  edited: '',
+  started: '▸',
+  ended: '■',
+}
+
+const about = computed(() => {
+  const { what, note, pack, by } = props.change
+  const inTopic = note && `Note in ${topicName(pack.topics ?? [], note.topic)}`
+  const texts: Record<Change['what'], string | undefined> = {
+    explored: 'Explored',
+    unticked: 'Unticked',
+    added: inTopic,
+    edited: `${inTopic}, edited`,
+    started: 'Exploring started',
+    ended: 'Exploring ended',
+  }
+  return `${texts[what]}${by && ` by ${by}`} · ${pack.title}`
+})
 </script>
 
 <template>
   <li>
-    <span class="mark" :class="{ done: change.entry.done }" aria-hidden="true">
-      {{ change.entry.done ? '✓' : '' }}
+    <span class="mark" :class="change.what" aria-hidden="true">
+      <svg v-if="change.note" viewBox="0 0 16 16"><path d="M2 2h12v9l-3 3H2zM5 6h6M5 9h4" /></svg>
+      <template v-else>{{ marks[change.what] }}</template>
     </span>
     <span class="text">
-      <span class="name">{{ change.item.name }}</span>
-      <small>
-        {{ change.entry.done ? 'Explored' : 'Unticked'
-        }}<template v-if="change.entry.by"> by {{ change.entry.by }}</template> ·
-        {{ change.pack.title }}
-      </small>
+      <!-- Inherits the ID of the list from the address. -->
+      <RouterLink
+        v-if="hasPages(change.pack)"
+        class="name"
+        :to="{ name: 'about', params: { packId: change.pack.id, subject: change.subject.id } }"
+        >{{ change.subject.name }}</RouterLink
+      >
+      <span v-else class="name">{{ change.subject.name }}</span>
+      <!-- Cut off after two lines. Nobody needs more of a long text here. -->
+      <span v-if="change.note" class="note" dir="auto">{{ change.note.text.slice(0, 300) }}</span>
+      <small>{{ about }}</small>
     </span>
-    <time v-if="showTime && change.entry.time">{{ change.entry.time.slice(0, 5) }}</time>
+    <time v-if="showTime && change.time">{{ change.time.slice(0, 5) }}</time>
   </li>
 </template>
 
 <style scoped>
 li {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -39,10 +73,29 @@ li {
   font: 700 15px/20px system-ui;
   text-align: center;
 }
-.mark.done {
+.mark.explored {
   border-color: #2a8a3e;
   background: #2a8a3e;
   color: #fff;
+}
+.mark.started {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #111;
+}
+.mark.ended {
+  color: var(--muted);
+  font-size: 9px;
+}
+.mark.added,
+.mark.edited {
+  border: 0;
+}
+svg {
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
 }
 .text {
   flex: 1 1 auto;
@@ -51,7 +104,21 @@ li {
 }
 .name {
   display: block;
+  color: inherit;
   font: 700 21px/1.1 var(--condensed);
+  text-decoration: none;
+}
+/* Makes the whole row tappable. */
+a.name::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 small,
 time {

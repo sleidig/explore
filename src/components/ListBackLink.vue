@@ -3,7 +3,7 @@ import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from 'vue-rout
 import { findPack } from '@/packs'
 import { findSubject } from '@/packs/subject'
 
-/** Leads back to where someone came from, if it was the list or a page about something in it. */
+/** Leads back to where someone came from, if it was another page of the same list. */
 const props = defineProps<{ name: string | undefined }>()
 const route = useRoute()
 const router = useRouter()
@@ -17,10 +17,13 @@ function findPrevious() {
   if (typeof path !== 'string') return undefined
   const location = router.resolve(path)
   const isSameList = location.params.spaceId === route.params.spaceId
-  return isSameList && ['list', 'about'].includes(String(location.name)) ? location : undefined
+  return isSameList && ['list', 'about', 'changes'].includes(String(location.name))
+    ? location
+    : undefined
 }
 
 function label(): string | undefined {
+  if (previous?.name === 'changes') return 'Recent changes'
   const { packId, subject } = previous?.params ?? {}
   const pack = subject ? findPack(String(packId)) : undefined
   return (pack && findSubject(pack, String(subject))?.name) ?? props.name

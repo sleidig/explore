@@ -1,52 +1,85 @@
 import { localMoment } from '@/format'
-import type { Pack, PackItem } from '@/packs/types'
-import { progressKey, type ProgressEntry } from '@/sync/space'
+import { findSubject, hasPages, isRegion, type Subject } from '@/packs/subject'
+import type { Pack } from '@/packs/types'
+import type { Moment, Note, SharedEntry } from '@/sync/space'
 
-/** The latest state of a place that someone has ticked or unticked. */
-export interface PlaceChange {
+/** What someone did last with a place or note, for messages and for the page with recent changes. */
+export interface Change extends Moment {
+  /** Name of the map in the document and key in it. */
   key: string
   pack: Pack
-  item: PackItem
-  entry: ProgressEntry
+  subject: Subject
+  what: 'explored' | 'unticked' | 'added' | 'edited' | 'started' | 'ended'
+  /** The note that was added or edited. */
+  note?: Note
 }
+
+/** Undefined for what these packs don't show. */
+export function describeChange(packs: Pack[], key: string, entry: SharedEntry): Change | undefined {
+  const [, packId, subjectId = ''] =
+    'text' in entry ? ['', entry.pack, entry.subject] : key.split('/')
+  const pack = packs.find(({ id }) => id === packId)
+  const subject = pack && findSubject(pack, subjectId)
+  const isShown = subject && ('done' in entry ? !isRegion(subject) : hasPages(pack))
+  if (!isShown) return undefined
+  const common = { key, pack, subject }
+  if ('text' in entry) {
+    const { edited } = entry
+    return {
+      ...common,
+      ...momentOf(edited ?? entry),
+      what: edited ? 'edited' : 'added',
+      note: entry,
+    }
+  }
+  const tickOrFocus = { ...common, ...momentOf(entry) }
+  if ('done' in entry) return { ...tickOrFocus, what: entry.done ? 'explored' : 'unticked' }
+  return { ...tickOrFocus, what: entry.on ? 'started' : 'ended' }
+}
+
+const momentOf = ({ date, time, by }: Moment): Moment => ({ date, time, by })
 
 export interface ChangeDay {
   /** YYYY-MM-DD, or null for dates that can't be right. They come last. */
   date: string | null
-  changes: PlaceChange[]
+  changes: Change[]
 }
 
 const collator = new Intl.Collator('en', { numeric: true })
 
-/** All places of these packs with an entry, newest first. Entries for anything else are left out. */
+/** The latest change of everything in these packs, newest first. */
 export function changesByDay(
   packs: Pack[],
-  entries: ReadonlyMap<string, ProgressEntry>,
+  entries: ReadonlyMap<string, SharedEntry>,
   now = new Date(),
 ): ChangeDay[] {
   const latest = latestPossibleDay(now)
-  const days = new Map<string | null, PlaceChange[]>()
-  for (const pack of packs) {
-    for (const item of pack.items) {
-      const key = progressKey(pack.id, item.id)
-      const entry = entries.get(key)
-      if (!entry) continue
-      const date = isRealDay(entry.date) && entry.date <= latest ? entry.date : null
-      const day = days.get(date)
-      if (day) day.push({ key, pack, item, entry })
-      else days.set(date, [{ key, pack, item, entry }])
-    }
+  const isUsable = (date: string) => isRealDay(date) && date <= latest
+  const days = new Map<string | null, Change[]>()
+  for (const [key, entry] of entries) {
+    // An edit with a wrong date would hide when the note was written.
+    const isWrongEdit = 'text' in entry && entry.edited && !isUsable(entry.edited.date)
+    const change = describeChange(packs, key, isWrongEdit ? withoutEdit(entry) : entry)
+    if (!change) continue
+    const date = isUsable(change.date) ? change.date : null
+    const day = days.get(date)
+    if (day) day.push(change)
+    else days.set(date, [change])
   }
   return [...days]
     .map(([date, changes]) => ({ date, changes: changes.sort(compareInDay) }))
     .sort((a, b) => compareText(b.date ?? '', a.date ?? ''))
 }
 
+/** As if the note had been written like this at once. */
+export const withoutEdit = (note: Note): Note => ({ ...note, edited: undefined })
+
 /** Latest first, then those without a time. */
-function compareInDay(a: PlaceChange, b: PlaceChange): number {
+function compareInDay(a: Change, b: Change): number {
   return (
-    compareText(b.entry.time ?? '', a.entry.time ?? '') ||
-    collator.compare(a.item.name, b.item.name)
+    compareText(b.time ?? '', a.time ?? '') ||
+    collator.compare(a.subject.name, b.subject.name) ||
+    compareText(a.key, b.key)
   )
 }
 

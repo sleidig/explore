@@ -353,6 +353,34 @@ describe('import', () => {
     })
   })
 
+  it('previews a change of what is being explored, also if nothing else has changed', async () => {
+    const [alice, bob] = [createDevice(), createDevice()]
+    const setFocus = (id: string, on: boolean, date = '2027-01-01') =>
+      change(id, (doc) => spaceMaps(doc).focus.set('p/s', { on, date, by: '' }))
+    const { id, invite } = await alice(async (spaces) => {
+      const id = await spaces.create({ name: 'Ours', packIds: [pack.id] })
+      return { id, invite: await exportText(spaces, id) }
+    })
+    const [started, same, ended] = await bob(async (spaces) => {
+      await spaces.applyImport(await spaces.previewImport(invite))
+      setFocus(id, true)
+      const started = await exportText(spaces, id)
+      setFocus(id, true)
+      const same = await exportText(spaces, id)
+      setFocus(id, false)
+      return [started, same, await exportText(spaces, id)]
+    })
+    await alice(async (spaces) => {
+      const preview = await spaces.previewImport(started!)
+      const changes = { focusChanged: 1, added: 0, notesAdded: 0 }
+      expect(preview).toMatchObject({ hasNews: true, ownHasMore: false, changes })
+      await spaces.applyImport(preview)
+      expect(await spaces.previewImport(invite)).toMatchObject({ hasNews: false, ownHasMore: true })
+      expect(await spaces.previewImport(same!)).toMatchObject({ hasNews: false })
+      expect(await spaces.previewImport(ended!)).toMatchObject({ hasNews: true, changes })
+    })
+  })
+
   it('ends up identical after exchanging files both ways, in either order', async () => {
     const [alice, bob] = [createDevice(), createDevice()]
     const { id, invite } = await alice(async (spaces) => {

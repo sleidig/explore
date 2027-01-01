@@ -2,7 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDocumentVisibility } from '@/composables/useDocumentVisibility'
-import { incomingText } from '@/incoming'
+import { incomingChanges, incomingText } from '@/incoming'
+import { hasPages } from '@/packs/subject'
 import { useProgressStore } from '@/stores/progress'
 import AppToast from './AppToast.vue'
 
@@ -29,9 +30,22 @@ watch(
   },
 )
 
-const text = computed(() =>
-  isFree.value ? incomingText(store.incoming, store.enabledPacks, store.entries) : null,
+const changes = computed(() =>
+  isFree.value ? incomingChanges(store.incoming, store.enabledPacks, store.shared) : [],
 )
+const text = computed(() => incomingText(changes.value))
+
+/** The page to open if all changes are about the same item or region. */
+const page = computed(() => {
+  const [first, ...others] = changes.value
+  if (!first || !hasPages(first.pack)) return null
+  const params = { spaceId: store.openId, packId: first.pack.id, subject: first.subject.id }
+  const isSame = others.every(
+    ({ pack, subject }) => pack === first.pack && subject === first.subject,
+  )
+  const isOpen = params.packId === route.params.packId && params.subject === route.params.subject
+  return isSame && !isOpen ? { name: 'about', params } : null
+})
 
 // The page with all changes shows them anyway, and elsewhere no list is visible.
 const isListShown = computed(() => 'spaceId' in route.params && route.name !== 'changes')
@@ -42,16 +56,17 @@ watch(
     if (!incoming.size) return
     if (!isShown) return store.forgetIncoming()
     if (!free || visible !== 'visible') return
-    const timer = setTimeout(store.forgetIncoming, SHOW_MS)
+    const timer = setTimeout(() => store.forgetIncoming(), SHOW_MS)
     onCleanup(() => clearTimeout(timer))
   },
 )
 
 function open() {
-  void router.push({ name: 'changes', params: { spaceId: store.openId } })
+  void router.push(page.value ?? { name: 'changes', params: { spaceId: store.openId } })
+  store.forgetIncoming()
 }
 </script>
 
 <template>
-  <AppToast :text="text" action="See changes" @action="open" />
+  <AppToast :text="text" :action="page ? 'Open' : 'See changes'" @action="open" />
 </template>

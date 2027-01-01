@@ -55,9 +55,9 @@ it('collects what someone else has changed, before and after connecting', async 
   const { store, doc, other, me } = await setUp()
   expect([...store.incoming.keys()]).toEqual([])
   connect(doc, me, other, 'other')
-  expect([...store.incoming.keys()]).toEqual(['p/new'])
+  expect([...store.incoming.keys()]).toEqual(['progress/p/new'])
   spaceMaps(other).progress.set('p/live', entry(''))
-  expect([...store.incoming.keys()]).toEqual(['p/new', 'p/live'])
+  expect([...store.incoming.keys()]).toEqual(['progress/p/new', 'progress/p/live'])
   store.forgetIncoming()
   expect(store.incoming.size).toBe(0)
 })
@@ -67,7 +67,7 @@ it('ignores own changes, and takes back what they replace', async () => {
   connect(doc, me, other, 'other')
   store.setDone('p', 'mine', true)
   store.undo()
-  expect([...store.incoming.keys()]).toEqual(['p/new'])
+  expect([...store.incoming.keys()]).toEqual(['progress/p/new'])
   store.setDone('p', 'new', false)
   expect(store.incoming.size).toBe(0)
 })
@@ -85,7 +85,7 @@ it('ignores the first content of a list, but not what follows', async () => {
   expect(store.entry('p', 'new')).toBeDefined()
   expect(store.incoming.size).toBe(0)
   spaceMaps(other).progress.set('p/live', entry('Alex'))
-  expect([...store.incoming.keys()]).toEqual(['p/live'])
+  expect([...store.incoming.keys()]).toEqual(['progress/p/live'])
 })
 
 it('forgets everything with the list', async () => {
@@ -93,4 +93,26 @@ it('forgets everything with the list', async () => {
   connect(doc, me, other, 'other')
   store.close()
   expect(store.incoming.size).toBe(0)
+})
+
+it('treats notes and focus like ticks', async () => {
+  const { store, doc, other, me } = await setUp()
+  connect(doc, me, other, 'other')
+  store.forgetIncoming()
+  const note = { pack: 'p', subject: 's', topic: 't', text: 'Hi', date: '2026-12-31', by: 'Alex' }
+  spaceMaps(other).notes.set('n', note)
+  spaceMaps(other).focus.set('p/s', { on: true, date: '2026-12-31', by: 'Alex' })
+  expect([...store.incoming.keys()]).toEqual(['notes/n', 'focus/p/s'])
+
+  // Own changes replace them.
+  store.editNote('n', note, 'Hello')
+  store.setFocus('p', 's', false)
+  store.addNote(note)
+  expect(store.incoming.size).toBe(0)
+
+  // Undo is over once someone else has changed the same.
+  store.setFocus('p', 's', true)
+  expect(store.lastChange?.key).toBe('p/s')
+  spaceMaps(other).focus.set('p/s', { on: true, date: '2026-12-31', by: 'Alex' })
+  expect(store.lastChange).toBeNull()
 })

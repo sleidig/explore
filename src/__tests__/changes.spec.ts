@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { changesByDay } from '@/changes'
 import type { Pack } from '@/packs/types'
-import type { ProgressEntry } from '@/sync/space'
+import type { Note, ProgressEntry, SharedEntry } from '@/sync/space'
 
 const pack = (id: string, names: string[]): Pack => ({
   id,
@@ -20,7 +20,7 @@ const entry = (date: string, time?: string): ProgressEntry => ({
   ...(time && { time }),
   by: '',
 })
-const sorted = (entries: Record<string, ProgressEntry>) =>
+const sorted = (entries: Record<string, SharedEntry>) =>
   changesByDay(packs, new Map(Object.entries(entries)), now).map(({ date, changes }) => [
     date,
     changes.map(({ key }) => key),
@@ -29,37 +29,77 @@ const sorted = (entries: Record<string, ProgressEntry>) =>
 describe('changesByDay', () => {
   it('sorts by day and time, with entries without a time after the others of that day', () => {
     const entries = {
-      'one/a': entry('2026-12-30'),
-      'one/b': entry('2026-12-31'),
-      'one/c': entry('2026-12-31', '08:00:00'),
-      'one/d': entry('2026-12-30', '23:00:00'),
-      'two/a': entry('2026-12-31'),
-      'two/e': entry('2026-12-31', '08:00:01'),
+      'progress/one/a': entry('2026-12-30'),
+      'progress/one/b': entry('2026-12-31'),
+      'progress/one/c': entry('2026-12-31', '08:00:00'),
+      'progress/one/d': entry('2026-12-30', '23:00:00'),
+      'progress/two/a': entry('2026-12-31'),
+      'progress/two/e': entry('2026-12-31', '08:00:01'),
     }
     expect(sorted(entries)).toEqual([
-      ['2026-12-31', ['two/e', 'one/c', 'two/a', 'one/b']],
-      ['2026-12-30', ['one/d', 'one/a']],
+      ['2026-12-31', ['progress/two/e', 'progress/one/c', 'progress/two/a', 'progress/one/b']],
+      ['2026-12-30', ['progress/one/d', 'progress/one/a']],
     ])
   })
 
   it('leaves out unknown places and packs', () => {
     const today = entry('2026-12-31')
-    expect(sorted({ 'one/x': today, 'three/a': today, '': today, __proto__x: today })).toEqual([])
+    expect(
+      sorted({ 'progress/one/x': today, 'progress/three/a': today, '': today, __proto__x: today }),
+    ).toEqual([])
   })
 
   it('puts dates that cannot be right last, but allows for other time zones', () => {
     const entries = {
-      'one/a': entry('2099-01-01', '10:00:00'),
-      'one/b': entry('2026-02-31'),
-      'one/c': entry('9999-99-99'),
-      'one/d': entry('1970-01-01'),
-      'two/a': entry('2027-01-01', '01:00:00'),
-      'two/e': entry('2027-01-02'),
+      'progress/one/a': entry('2099-01-01', '10:00:00'),
+      'progress/one/b': entry('2026-02-31'),
+      'progress/one/c': entry('9999-99-99'),
+      'progress/one/d': entry('1970-01-01'),
+      'progress/two/a': entry('2027-01-01', '01:00:00'),
+      'progress/two/e': entry('2027-01-02'),
     }
     expect(sorted(entries)).toEqual([
-      ['2027-01-01', ['two/a']],
-      ['1970-01-01', ['one/d']],
-      [null, ['one/a', 'one/b', 'one/c', 'two/e']],
+      ['2027-01-01', ['progress/two/a']],
+      ['1970-01-01', ['progress/one/d']],
+      [null, ['progress/one/a', 'progress/one/b', 'progress/one/c', 'progress/two/e']],
+    ])
+  })
+
+  it('mixes ticks, notes and focus of packs with pages', () => {
+    const paged: Pack = {
+      ...pack('q', ['A']),
+      topics: [{ id: 't', name: 'T' }],
+      regions: [{ id: 'r', name: 'R', items: ['a'] }],
+    }
+    const note: Note = {
+      ...{ pack: 'q', subject: 'r', topic: 't', text: 'Hi' },
+      ...{ date: '2026-12-29', time: '10:00:00', by: 'Alex' },
+    }
+    const edited = { date: '2026-12-30', time: '09:00:00', by: 'Kim' }
+    const entries: Record<string, SharedEntry> = {
+      'progress/q/a': entry('2026-12-30', '08:00:00'),
+      'focus/q/a': { on: true, date: '2026-12-30', time: '08:30:00', by: 'Kim' },
+      'focus/q/r': { on: false, date: '2026-12-29', by: '' },
+      'notes/new': note,
+      'notes/edited': { ...note, edited },
+      // An edit in the future, by a wrong clock.
+      'notes/wrong': { ...note, edited: { ...edited, date: '2030-01-01' } },
+      // Nothing that is shown anywhere.
+      'progress/q/r': entry('2026-12-30'),
+      'focus/one/a': { on: true, date: '2026-12-30', by: '' },
+      'focus/q/x': { on: true, date: '2026-12-30', by: '' },
+      'notes/unknown': { ...note, subject: 'x' },
+      'notes/without-pages': { ...note, pack: 'one', subject: 'a' },
+    }
+    const days = changesByDay([...packs, paged], new Map(Object.entries(entries)), now)
+    expect(
+      days.map(({ date, changes }) => [
+        date,
+        ...changes.map(({ key, what, by }) => [key, what, by].join(' ')),
+      ]),
+    ).toEqual([
+      ['2026-12-30', 'notes/edited edited Kim', 'focus/q/a started Kim', 'progress/q/a explored '],
+      ['2026-12-29', 'notes/new added Alex', 'notes/wrong added Alex', 'focus/q/r ended '],
     ])
   })
 })

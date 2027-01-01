@@ -23,9 +23,17 @@ function nameKey(name: string): string {
 
 /** Finds out which topic is meant: one of the pack, by ID or name, or an own one. */
 export function topicKey(topics: PackTopic[], topic: string): string {
+  const known = findTopic(topics, topic)
+  return known ? `pack/${known.id}` : `own/${nameKey(topic)}`
+}
+
+export function topicName(topics: PackTopic[], topic: string): string {
+  return findTopic(topics, topic)?.name ?? topic
+}
+
+function findTopic(topics: PackTopic[], topic: string): PackTopic | undefined {
   const key = nameKey(topic)
-  const known = topics.find(({ id, name }) => id === topic || nameKey(name) === key)
-  return known ? `pack/${known.id}` : `own/${key}`
+  return topics.find(({ id, name }) => id === topic || nameKey(name) === key)
 }
 
 /**

@@ -1,16 +1,17 @@
+import { describeChange, withoutEdit, type Change } from '@/changes'
 import { plural } from '@/format'
 import type { Pack } from '@/packs/types'
 import { isVisibleChange } from '@/sync/compare'
-import { progressKey, type ProgressEntry } from '@/sync/space'
+import type { SharedEntry } from '@/sync/space'
 
-type Entries = ReadonlyMap<string, ProgressEntry>
+type Entries = ReadonlyMap<string, SharedEntry>
 
 /** What others have changed and no message has told yet: by key, with the entry from before. */
-export type Incoming = ReadonlyMap<string, ProgressEntry | undefined>
+export type Incoming = ReadonlyMap<string, SharedEntry | undefined>
 
 /**
- * Adds changes of others. Always compares with the state before the first of them, so a tick that is
- * undone right away leaves nothing behind.
+ * Adds changes of others. Always compares with the state before the first of them, so what is undone
+ * right away leaves nothing behind.
  */
 export function addIncoming(
   incoming: Incoming,
@@ -27,31 +28,55 @@ export function addIncoming(
   return result
 }
 
-/** Removes places that were then changed on this device: what others did there is outdated. */
+/** Removes what was then changed on this device: what others did there is outdated. */
 export function withoutKeys(incoming: Incoming, keys: Iterable<string>): Incoming {
   const result = new Map(incoming)
   for (const key of keys) result.delete(key)
   return result
 }
 
-/** One message for all changes to places of these packs, or null if there are none. */
-export function incomingText(incoming: Incoming, packs: Pack[], entries: Entries): string | null {
-  const changes = packs.flatMap((pack) =>
-    pack.items.flatMap((item) => {
-      const key = progressKey(pack.id, item.id)
-      if (!incoming.has(key)) return []
-      const entry = entries.get(key)
-      // Entries only disappear when someone undoes the first tick of a place, which was their own.
-      const by = (entry ?? incoming.get(key))?.by ?? ''
-      return [{ name: item.name, done: entry?.done ?? false, by }]
-    }),
-  )
+/** Everything to tell about these packs. `entries` is the state now. */
+export function incomingChanges(incoming: Incoming, packs: Pack[], entries: Entries): Change[] {
+  return [...incoming].flatMap(([key, original]) => {
+    const entry = latestState(original, entries.get(key))
+    return (entry && describeChange(packs, key, entry)) ?? []
+  })
+}
+
+/** Undefined if there is nothing to tell. */
+function latestState(
+  original: SharedEntry | undefined,
+  entry: SharedEntry | undefined,
+): SharedEntry | undefined {
+  if (entry) return 'text' in entry && !original ? withoutEdit(entry) : entry
+  // Deleted notes are not told, but may still come back.
+  if (!original || 'text' in original) return undefined
+  // These only disappear when someone undoes the first change of a place, which was their own.
+  return 'done' in original ? { ...original, done: false } : { ...original, on: false }
+}
+
+/** One message for all changes, or null if there are none. */
+export function incomingText(changes: Change[]): string | null {
   const [first] = changes
   if (!first) return null
-  if (changes.length === 1) {
-    return `${first.by || 'Someone'} ${first.done ? 'explored' : 'unticked'} ${first.name}`
-  }
+  if (changes.length === 1) return changeText(first)
   return `${plural(changes.length, 'change')} from ${people(changes.map(({ by }) => by))}`
+}
+
+function changeText({ what, by, subject: { name } }: Change): string {
+  const who = by || 'Someone'
+  switch (what) {
+    case 'explored':
+    case 'unticked':
+      return `${who} ${what} ${name}`
+    case 'added':
+    case 'edited':
+      return `${who} ${what} a note about ${name}`
+    case 'started':
+      return `${who} is exploring ${name} now`
+    case 'ended':
+      return `${who} stopped exploring ${name}`
+  }
 }
 
 function people(all: string[]): string {

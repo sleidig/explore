@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, useTemplateRef } from 'vue'
+import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { NEW_TOPIC, useNoteForms } from '@/composables/useNoteForms'
 import { notesByTopic, type NoteEntry } from '@/notes'
 import type { Subject } from '@/packs/subject'
@@ -72,10 +72,28 @@ const root = useTemplateRef('root')
 /** What was tapped is gone then. An own topic may be gone as well. */
 async function focusOn(name: string) {
   await nextTick()
-  const all = [...(root.value?.querySelectorAll<HTMLElement>('[data-focus]') ?? [])]
-  const target = all.find(({ dataset }) => dataset.focus === name) ?? all.at(-1)
+  const target = findElement(name) ?? elements().at(-1)
   target?.focus()
 }
+
+const elements = () => [...(root.value?.querySelectorAll<HTMLElement>('[data-focus]') ?? [])]
+const findElement = (name: string) => elements().find(({ dataset }) => dataset.focus === name)
+
+// What others write in view needs no message.
+watch(
+  () => store.incoming,
+  (incoming) => {
+    if (document.visibilityState !== 'visible') return
+    const inView = [...incoming.keys()].filter((key) => {
+      const element = key.startsWith('notes/') && findElement(key.replace('notes/', 'note '))
+      if (!element) return false
+      const { top, bottom } = element.getBoundingClientRect()
+      return top < window.innerHeight && bottom > 0
+    })
+    if (inView.length) store.forgetIncoming(inView)
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>

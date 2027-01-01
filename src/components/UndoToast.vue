@@ -1,17 +1,24 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { findPack } from '@/packs'
+import { describeChange, type Change } from '@/changes'
 import { useProgressStore } from '@/stores/progress'
 import AppToast from './AppToast.vue'
 
 const store = useProgressStore()
 
+const verbs: Partial<Record<Change['what'], string>> = {
+  explored: 'Ticked',
+  unticked: 'Unticked',
+  started: 'Started exploring',
+  ended: 'Stopped exploring',
+}
+
 const text = computed(() => {
   if (!store.lastChange) return null
-  if (store.lastChange.kind === 'deleted-note') return 'Deleted the note'
-  const { packId, itemId, value } = store.lastChange
-  const name = findPack(packId)?.items.find((item) => item.id === itemId)?.name
-  return `${value.done ? 'Ticked' : 'Unticked'} ${name}`
+  const { map, key, value } = store.lastChange
+  if (!value) return 'Deleted the note'
+  const change = describeChange(store.enabledPacks, `${map}/${key}`, value)
+  return change ? `${verbs[change.what]} ${change.subject.name}` : null
 })
 
 watch(

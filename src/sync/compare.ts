@@ -1,12 +1,13 @@
 import * as Y from 'yjs'
 import {
+  readFocus,
   readName,
   readNotes,
   readPackIds,
   readProgress,
   spaceMaps,
   type Note,
-  type ProgressEntry,
+  type SharedEntry,
 } from './space'
 
 /** What someone would notice when one state of a list turns into another. */
@@ -18,58 +19,64 @@ export interface Changes {
   notesAdded: number
   notesChanged: number
   notesDeleted: number
+  /** Started or ended, or with another date or name. */
+  focusChanged: number
   newName: string | null
   packsAdded: string[]
   packsRemoved: string[]
 }
 
 export function compare(before: Y.Doc, after: Y.Doc): Changes {
-  const changes = { added: 0, changed: 0, unticked: 0 }
-  const old = readProgress(before)
-  const current = readProgress(after)
-  for (const [key, entry] of current) {
-    const previous = old.get(key)
-    if (entry.done && !previous?.done) changes.added++
-    else if (!entry.done && previous?.done) changes.unticked++
-    else if (isVisibleChange(previous, entry)) changes.changed++
-  }
-  for (const [key, previous] of old) {
-    if (previous.done && !current.has(key)) changes.unticked++
-  }
+  const ticks = countChanges(readProgress(before), readProgress(after))
+  const notes = countChanges(readNotes(before), readNotes(after), isOtherNote)
+  const focus = countChanges(readFocus(before), readFocus(after))
   const packsBefore = readPackIds(before)
   const packsAfter = readPackIds(after)
   return {
-    ...changes,
-    ...compareNotes(readNotes(before), readNotes(after)),
+    added: ticks.added,
+    changed: ticks.changed,
+    unticked: ticks.removed,
+    notesAdded: notes.added,
+    notesChanged: notes.changed,
+    notesDeleted: notes.removed,
+    focusChanged: focus.added + focus.changed + focus.removed,
     newName: readName(before) === readName(after) ? null : readName(after),
     packsAdded: packsAfter.filter((id) => !packsBefore.includes(id)),
     packsRemoved: packsBefore.filter((id) => !packsAfter.includes(id)),
   }
 }
 
-function compareNotes(before: Map<string, Note>, after: Map<string, Note>) {
-  const added = [...after.keys()].filter((id) => !before.has(id))
-  const deleted = [...before.keys()].filter((id) => !after.has(id))
-  const changed = [...after].filter(([id, note]) => {
-    const previous = before.get(id)
-    return previous && !isSameNote(previous, note)
-  })
-  return {
-    notesAdded: added.length,
-    notesChanged: changed.length,
-    notesDeleted: deleted.length,
+function countChanges<T extends SharedEntry>(
+  before: Map<string, T>,
+  after: Map<string, T>,
+  isOther: (a: T, b: T) => boolean = isVisibleChange,
+) {
+  const counts = { added: 0, changed: 0, removed: 0 }
+  for (const key of new Set([...before.keys(), ...after.keys()])) {
+    const [old, current] = [before.get(key), after.get(key)]
+    if (!isSet(old)) counts.added += Number(isSet(current))
+    else if (!isSet(current)) counts.removed++
+    else if (isOther(old, current)) counts.changed++
   }
+  return counts
 }
 
 /** Both as read from a document, where the fields are always in the same order. */
-const isSameNote = (a: Note, b: Note) => JSON.stringify(a) === JSON.stringify(b)
+const isOtherNote = (a: Note, b: Note) => JSON.stringify(a) !== JSON.stringify(b)
 
-/** Whether the list looks different. It shows who ticked a place and on which day, but no time. */
+/** False for what is unticked or no longer in focus. That looks the same as if it never was. */
+function isSet<T extends SharedEntry>(entry: T | undefined): entry is T {
+  if (!entry) return false
+  return 'text' in entry || ('on' in entry ? entry.on : entry.done)
+}
+
+/** Whether the list looks different. It shows who did something and on which day, but no time. */
 export function isVisibleChange(
-  before: ProgressEntry | undefined,
-  after: ProgressEntry | undefined,
+  before: SharedEntry | undefined,
+  after: SharedEntry | undefined,
 ): boolean {
-  if (!before?.done || !after?.done) return !!before?.done !== !!after?.done
+  if (!isSet(before) || !isSet(after)) return isSet(before) !== isSet(after)
+  if ('text' in before && 'text' in after) return before.text !== after.text
   return before.date !== after.date || before.by !== after.by
 }
 

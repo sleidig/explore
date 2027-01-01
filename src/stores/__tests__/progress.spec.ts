@@ -155,7 +155,7 @@ describe('progress store', () => {
         vi.setSystemTime(new Date(2027, 0, 2, 10))
         useSpacesStore().setNickname('Kim')
         expect(store.editNote(id, store.notes.get(id)!, 'Stew')).toBe(true)
-        const edited = { date: '2027-01-02', by: 'Kim' }
+        const edited = { date: '2027-01-02', time: '10:00:00', by: 'Kim' }
         expect(store.notes.get(id)).toEqual({ ...note, text: 'Stew', by: 'Alex', edited })
       } finally {
         vi.useRealTimers()
@@ -203,6 +203,27 @@ describe('progress store', () => {
       store.close()
       expect(store.notes.size).toBe(0)
     })
+  })
+
+  it('starts and ends exploring without touching ticks, with undo', async () => {
+    const store = useProgressStore()
+    await store.open('id', newSpace)
+    store.setDone('test', 'x', true)
+    store.setFocus('test', 'x', true)
+    store.setFocus('test', 'y', true)
+    store.setDone('test', 'x', false)
+    expect(store.focusOf('test', 'x')).toMatchObject({ on: true, by: '' })
+    expect(store.focusOf('test', 'y')?.on).toBe(true)
+    store.undo()
+
+    const since = store.focusOf('test', 'x')
+    store.setFocus('test', 'x', false)
+    expect(store.focusOf('test', 'x')?.on).toBe(false)
+    store.undo()
+    expect(store.focusOf('test', 'x')).toEqual(since)
+    expect(store.entry('test', 'x')?.done).toBe(true)
+    store.close()
+    expect(store.focus.size).toBe(0)
   })
 
   it('opens data saved with schema version 1', async () => {

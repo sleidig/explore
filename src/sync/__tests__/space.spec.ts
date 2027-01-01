@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest'
 import * as Y from 'yjs'
-import { cleanLines, initSpace, MAX_NOTE, readNotes, readProgress, spaceMaps } from '../space'
+import {
+  cleanLines,
+  initSpace,
+  MAX_NOTE,
+  readFocus,
+  readNotes,
+  readProgress,
+  spaceMaps,
+} from '../space'
 
 it('reads a valid time and ignores anything else, without losing the entry', () => {
   const doc = new Y.Doc()
@@ -48,6 +56,8 @@ it('reads notes, and skips or repairs malformed ones', () => {
   notes.set('time', { ...note, time: '25:00:00' })
   notes.set('by', { ...note, by: {} })
   notes.set('edit1', { ...note, edited: 'yesterday' })
+  notes.set('edit3', { ...note, edited: { ...edited, time: '12:00:00' } })
+  notes.set('edit4', { ...note, edited: { ...edited, time: 'noon' } })
   notes.set('edit2', { ...note, edited: { date: '2027-01-02', by: 3 } })
 
   const withoutTime = { ...note, time: undefined }
@@ -59,6 +69,22 @@ it('reads notes, and skips or repairs malformed ones', () => {
     by: { ...note, by: '' },
     edit1: note,
     edit2: { ...note, edited: { date: '2027-01-02', by: '' } },
+    edit3: { ...note, edited: { ...edited, time: '12:00:00' } },
+    edit4: { ...note, edited },
+  })
+})
+
+it('reads what is in focus, and skips or repairs malformed entries', () => {
+  const doc = new Y.Doc()
+  const focus = doc.getMap<unknown>('focus')
+  const entry = { on: true, date: '2027-01-01', time: '12:00:00', by: 'Alex' }
+  focus.set('p/a', { ...entry, mood: 'great' })
+  focus.set('p/b', { ...entry, on: false, time: '12', by: null })
+  const unusable = ['on', null, 7, {}, { ...entry, on: 1 }, { ...entry, date: 'now' }, new Y.Map()]
+  unusable.forEach((value, index) => focus.set(`p/${index}`, value))
+  expect(Object.fromEntries(readFocus(doc))).toEqual({
+    'p/a': entry,
+    'p/b': { on: false, date: '2027-01-01', by: '' },
   })
 })
 
@@ -88,10 +114,12 @@ it('keeps both notes of two people who write at the same time', () => {
   expect(spaceMaps(alice).notes.toJSON()).toEqual(spaceMaps(bob).notes.toJSON())
 })
 
-it('gets notes back from an app version that does not know them', () => {
+it('gets notes and focus back from an app version that does not know them', () => {
   const current = new Y.Doc()
   initSpace(current, 'Ours', [], '2027-01-01')
   spaceMaps(current).notes.set('a', note)
+  const inFocus = { on: true, date: '2027-01-01', by: 'Alex' }
+  spaceMaps(current).focus.set('p/s', inFocus)
 
   // All that older versions do: these three maps, and passing on the whole document or changes.
   const old = new Y.Doc()
@@ -105,6 +133,7 @@ it('gets notes back from an app version that does not know them', () => {
   const received = new Y.Doc()
   Y.applyUpdate(received, Y.encodeStateAsUpdate(reopened))
   expect(readNotes(received).get('a')).toEqual(note)
+  expect(readFocus(received).get('p/s')).toEqual(inFocus)
   expect(readProgress(received).size).toBe(1)
   Y.applyUpdate(current, Y.encodeStateAsUpdate(reopened, Y.encodeStateVector(current)))
   expect(readNotes(current).get('a')).toEqual(note)
