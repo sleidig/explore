@@ -102,6 +102,23 @@ describe('progress store', () => {
       expect(store.entry('test', 'a')?.done).toBe(true)
       expect(store.entry('test', 'b')).toBeUndefined()
     })
+
+    it('leaves alone what someone else has changed meanwhile, even to the same', async () => {
+      const { store, progress } = await openStore()
+      store.setDone('test', 'new', true)
+      const mine = progress.get('test/new')!
+      const other = new Y.Doc()
+      Y.applyUpdate(other, Y.encodeStateAsUpdate(progress.doc!))
+      spaceMaps(other).progress.set('test/unrelated', mine)
+      Y.applyUpdate(progress.doc!, Y.encodeStateAsUpdate(other), 'peer')
+      expect(store.lastChange).not.toBeNull()
+
+      spaceMaps(other).progress.set('test/new', { ...mine })
+      Y.applyUpdate(progress.doc!, Y.encodeStateAsUpdate(other), 'peer')
+      expect(store.lastChange).toBeNull()
+      store.undo()
+      expect(store.entry('test', 'new')).toEqual(mine)
+    })
   })
 
   it('opens data saved with schema version 1', async () => {

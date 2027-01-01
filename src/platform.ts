@@ -7,6 +7,16 @@ export function isIosBrowser(): boolean {
   return isIos && !window.matchMedia('(display-mode: standalone)').matches
 }
 
+/** False without HTTPS or in very old browsers. */
+export function canSyncLive(): boolean {
+  return typeof RTCPeerConnection === 'function' && !!globalThis.crypto?.subtle
+}
+
+/** Address of this app, without a hash. */
+export function appUrl(): string {
+  return location.origin + location.pathname
+}
+
 /** Returns false if the browser doesn't allow it, e.g. without HTTPS. */
 export async function copyText(text: string): Promise<boolean> {
   try {

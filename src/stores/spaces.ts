@@ -6,8 +6,10 @@ import { packs, selectPacks } from '@/packs'
 import { countPacks, type Count } from '@/packs/count'
 import type { Pack } from '@/packs/types'
 import { compare, hasChanges, isSameSpace, merged, type Changes } from '@/sync/compare'
-import { ImportError, readImport, toEnvelope, type Envelope } from '@/sync/envelope'
+import { ImportError, readImport, readSecret, toEnvelope, type Envelope } from '@/sync/envelope'
+import type { Identity } from '@/sync/exchange'
 import { deleteLocally, persistLocally } from '@/sync/indexeddb'
+import type { Invite } from '@/sync/invite'
 import {
   cleanText,
   initSpace,
@@ -21,15 +23,28 @@ import {
   readProgress,
   spaceMaps,
 } from '@/sync/space'
+import { tellTabs } from '@/sync/tabs'
+import { uuid } from '@/sync/uuid'
 
 const STORAGE_KEY = 'explore:device'
 
-/**
- * What only this device knows. The lists themselves live in their documents: the names here are
- * copies, to show something before a document is loaded.
- */
+/** The list itself lives in its document. The name here is a copy, to show it before loading. */
+export interface Space {
+  id: string
+  name: string
+  /** Live sync with other devices. Not set: never asked for, so this list must not connect. */
+  live?: boolean
+  /** When the last exchange with another device ended, as an ISO timestamp. */
+  lastSynced?: string
+  /** Only after joining by invite, until the content has arrived. Then the document has it. */
+  secret?: string
+}
+
+/** What only this device knows. */
 interface Device {
-  spaces: { id: string; name: string }[]
+  /** Random. Others on a list use it to tell devices from tabs. */
+  id: string | null
+  spaces: Space[]
   lastOpened: string | null
   /** null: never asked. '': prefers not to say. */
   nickname: string | null
@@ -41,7 +56,7 @@ export interface ListSettings {
 }
 
 export interface Summary {
-  status: 'ready' | 'needs-update' | 'missing'
+  status: 'ready' | 'needs-update' | 'missing' | 'waiting'
   name: string
   packs: Pack[]
   count: Count
@@ -58,12 +73,13 @@ export type ImportPreview = {
 )
 
 function readDevice(): Device {
-  const device: Device = { spaces: [], lastOpened: null, nickname: null }
+  const device: Device = { id: null, spaces: [], lastOpened: null, nickname: null }
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Device> | null
     if (Array.isArray(stored?.spaces)) {
       device.spaces = stored.spaces.filter((space) => typeof space?.id === 'string')
     }
+    if (typeof stored?.id === 'string') device.id = stored.id
     if (typeof stored?.lastOpened === 'string') device.lastOpened = stored.lastOpened
     if (typeof stored?.nickname === 'string') device.nickname = stored.nickname
   } catch (error) {
@@ -109,18 +125,42 @@ export const useSpacesStore = defineStore('spaces', () => {
     device.value = next
   }
 
-  function has(spaceId: string): boolean {
-    return all.value.some(({ id }) => id === spaceId)
+  function find(spaceId: string): Space | undefined {
+    return all.value.find(({ id }) => id === spaceId)
   }
 
-  /** Adds the space to this device, or refreshes its cached name. */
-  function register(id: string, name: string) {
-    if (all.value.some((space) => space.id === id && space.name === name)) return
+  function has(spaceId: string): boolean {
+    return find(spaceId) !== undefined
+  }
+
+  function updateSpace(id: string, change: Partial<Space>) {
     updateDevice(({ spaces }) => ({
-      spaces: spaces.some((space) => space.id === id)
-        ? spaces.map((space) => (space.id === id ? { id, name } : space))
-        : [...spaces, { id, name }],
+      spaces: spaces.map((space) => (space.id === id ? { ...space, ...change } : space)),
     }))
+  }
+
+  /** Adds the space to this device, or refreshes its cached name. Its content must be stored. */
+  function register(id: string, name: string) {
+    const known = find(id)
+    if (!known) updateDevice(({ spaces }) => ({ spaces: [...spaces, { id, name }] }))
+    else if (known.name !== name || known.secret) updateSpace(id, { name, secret: undefined })
+  }
+
+  const isLive = (id: string) => find(id)?.live ?? false
+
+  function setLive(id: string, live: boolean) {
+    updateSpace(id, { live })
+  }
+
+  function setSynced(id: string) {
+    updateSpace(id, { lastSynced: new Date().toISOString() })
+  }
+
+  /** How this device introduces itself to others on a list. */
+  function identity(): Identity {
+    const id = device.value.id ?? uuid()
+    if (!device.value.id) updateDevice(() => ({ id }))
+    return { device: id, name: nickname.value ?? '' }
   }
 
   /** The list to show when the app starts. */
@@ -161,6 +201,7 @@ export const useSpacesStore = defineStore('spaces', () => {
         }
       })
       register(id, readName(doc))
+      tellTabs(doc, id, identity())
     })
   }
 
@@ -173,11 +214,12 @@ export const useSpacesStore = defineStore('spaces', () => {
   async function summarise(id: string): Promise<Summary> {
     return withDoc(id, (doc) => {
       const initialised = isInitialised(doc)
-      const cachedName = all.value.find((space) => space.id === id)?.name ?? ''
-      if (initialised && has(id)) register(id, readName(doc))
+      const known = find(id)
+      if (initialised && known) register(id, readName(doc))
+      const status = known?.secret ? 'waiting' : 'missing'
       return {
-        status: !initialised ? 'missing' : needsNewerApp(doc) ? 'needs-update' : 'ready',
-        name: initialised ? readName(doc) : cachedName,
+        status: !initialised ? status : needsNewerApp(doc) ? 'needs-update' : 'ready',
+        name: initialised ? readName(doc) : (known?.name ?? ''),
         packs: selectPacks(readPackIds(doc)),
         count: countIn(doc),
       }
@@ -191,6 +233,31 @@ export const useSpacesStore = defineStore('spaces', () => {
     })
   }
 
+  async function inviteTo(id: string): Promise<Invite> {
+    return withDoc(id, (doc) => {
+      const secret = readSecret(doc)
+      if (!isInitialised(doc) || !secret) throw new Error('This list is missing')
+      return { spaceId: id, secret, name: readName(doc) }
+    })
+  }
+
+  /** True if this device has the list already. Throws an ImportError if the invite doesn't fit it. */
+  async function isKnown({ spaceId, secret }: Invite): Promise<boolean> {
+    const space = find(spaceId)
+    if (!space) return false
+    const own = await withDoc(spaceId, readSecret)
+    // Known, but its data is gone: same as joining again.
+    if (!own && !space.secret) return false
+    if ((own ?? space.secret) !== secret) throw new ImportError('damaged')
+    return true
+  }
+
+  /** Adds a list whose content will come from another device. */
+  function join({ spaceId, secret, name }: Invite) {
+    if (!has(spaceId)) register(spaceId, name)
+    updateSpace(spaceId, { secret, live: true })
+  }
+
   /** Checks a file text or link and says what it would do. Throws an ImportError if it is unusable. */
   async function previewImport(text: string): Promise<ImportPreview> {
     const { spaceId, update, doc: incoming } = await readImport(text)
@@ -201,11 +268,15 @@ export const useSpacesStore = defineStore('spaces', () => {
       packs: selectPacks(readPackIds(incoming)),
       count: countIn(incoming),
     })
-    if (!has(spaceId)) return join()
+    const known = find(spaceId)
+    if (!known) return join()
 
     return withDoc(spaceId, (own) => {
-      // Known, but its data is gone: same as joining again.
-      if (!isInitialised(own)) return join()
+      if (!isInitialised(own)) {
+        if (known.secret && known.secret !== readSecret(incoming)) throw new ImportError('damaged')
+        // Still waiting for its content, or that is gone: same as joining.
+        return join()
+      }
       if (needsNewerApp(own)) throw new ImportError('needs-update')
       if (!isSameSpace(own, incoming)) throw new ImportError('damaged')
       const result = merged(own, incoming)
@@ -226,13 +297,19 @@ export const useSpacesStore = defineStore('spaces', () => {
     await withDoc(spaceId, (doc) => {
       Y.applyUpdate(doc, update)
       register(spaceId, readName(doc))
+      tellTabs(doc, spaceId, identity())
     })
   }
 
   return {
     all,
     nickname,
+    find,
     has,
+    isLive,
+    setLive,
+    setSynced,
+    identity,
     lastOpened,
     setLastOpened,
     setNickname,
@@ -241,6 +318,9 @@ export const useSpacesStore = defineStore('spaces', () => {
     remove,
     summarise,
     exportSpace,
+    inviteTo,
+    isKnown,
+    join,
     previewImport,
     applyImport,
   }

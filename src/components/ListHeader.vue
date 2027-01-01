@@ -2,25 +2,32 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { Pack } from '@/packs/types'
-import { statusText } from '@/statusText'
 import { useProgressStore } from '@/stores/progress'
+import { useSpacesStore } from '@/stores/spaces'
 import OverviewLink from './OverviewLink.vue'
 import ProgressBar from './ProgressBar.vue'
 import SignHeader from './SignHeader.vue'
+import SyncStatus from './SyncStatus.vue'
 
 const props = defineProps<{ pack: Pack | undefined }>()
 const store = useProgressStore()
+const spaces = useSpacesStore()
 
 const count = computed(() => props.pack && store.count(props.pack))
+const space = computed(() => spaces.find(store.openId ?? ''))
+/** The copy on this device is known before the list has loaded or arrived. */
+const name = computed(() => store.name || space.value?.name)
+/** Its status can be longer, and gets an own line. */
+const isShared = computed(() => space.value?.live !== undefined)
 </script>
 
 <template>
   <SignHeader>
     <div class="top">
       <OverviewLink />
-      <span class="list-name">{{ store.name }}</span>
+      <span class="list-name">{{ name }}</span>
     </div>
-    <nav aria-label="Parts of this list">
+    <nav v-if="store.status !== 'waiting'" aria-label="Parts of this list">
       <RouterLink v-for="p in store.enabledPacks" :key="p.id" :to="{ params: { packId: p.id } }">
         {{ p.title }}
       </RouterLink>
@@ -31,11 +38,11 @@ const count = computed(() => props.pack && store.count(props.pack))
       </h1>
       <ProgressBar :value="count.done" :max="count.total" :aria-label="`${pack.title} explored`" />
     </template>
-    <p>
-      <template v-if="store.enabledPacks.length > 1">
-        {{ store.overall.done }} of {{ store.overall.total }} overall ·
-      </template>
-      {{ statusText[store.status] }}
+    <p :class="{ shared: isShared }">
+      <span v-if="store.enabledPacks.length > 1">
+        {{ store.overall.done }} of {{ store.overall.total }} overall
+      </span>
+      <SyncStatus />
     </p>
   </SignHeader>
 </template>
@@ -91,5 +98,11 @@ h1 b {
 p {
   margin: 8px 0 0;
   font-size: 13px;
+}
+.shared > span {
+  display: block;
+}
+p:not(.shared) > span + span::before {
+  content: '· ';
 }
 </style>

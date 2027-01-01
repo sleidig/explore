@@ -3,13 +3,15 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ChangeSummary from '@/components/ChangeSummary.vue'
 import ImportSource from '@/components/ImportSource.vue'
+import LiveNotice from '@/components/LiveNotice.vue'
 import NicknameField from '@/components/NicknameField.vue'
 import OverviewLink from '@/components/OverviewLink.vue'
 import ShareDialog from '@/components/ShareDialog.vue'
 import SignHeader from '@/components/SignHeader.vue'
-import { copyText, isIosBrowser } from '@/platform'
+import { canSyncLive, copyText, isIosBrowser } from '@/platform'
 import { useSpacesStore, type ImportPreview } from '@/stores/spaces'
 import { ImportError, MAX_TEXT_LENGTH, type ImportProblem } from '@/sync/envelope'
+import { readInvite, type Invite } from '@/sync/invite'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,6 +29,10 @@ const problemText: Record<ImportProblem | 'failed', string> = {
 
 const problem = ref<ImportProblem | 'failed' | null>(null)
 const preview = shallowRef<ImportPreview | null>(null)
+/** An invite to a list that this device doesn't have. Its content comes later, by live sync. */
+const invite = shallowRef<Invite | null>(null)
+const canGoLive = canSyncLive()
+const goLive = ref(canGoLive)
 const isMerged = ref(false)
 const isSharing = ref(false)
 const isBusy = ref(false)
@@ -43,9 +49,22 @@ async function check(getText: () => string | Promise<string>) {
   const current = ++latestCheck
   problem.value = null
   preview.value = null
+  invite.value = null
   isMerged.value = false
   try {
-    const result = await spaces.previewImport(await getText())
+    const text = await getText()
+    const link = readInvite(text)
+    if (link) {
+      const isKnown = await spaces.isKnown(link)
+      if (current !== latestCheck) return
+      if (!isKnown) invite.value = link
+      else {
+        if (canGoLive) spaces.setLive(link.spaceId, true)
+        await openList(link.spaceId)
+      }
+      return
+    }
+    const result = await spaces.previewImport(text)
     if (current === latestCheck) preview.value = result
   } catch (error) {
     if (current !== latestCheck) return
@@ -75,7 +94,10 @@ async function apply() {
   isBusy.value = true
   try {
     await spaces.applyImport(accepted)
-    if (accepted.kind === 'join' && spaces.nickname === null) spaces.setNickname(nickname.value)
+    if (accepted.kind === 'join') {
+      saveNickname()
+      if (canGoLive) spaces.setLive(accepted.spaceId, goLive.value)
+    }
     if (accepted.kind === 'merge' && accepted.ownHasMore) {
       isMerged.value = true
       await forgetLink()
@@ -89,6 +111,16 @@ async function apply() {
   } finally {
     isBusy.value = false
   }
+}
+
+function saveNickname() {
+  if (spaces.nickname === null) spaces.setNickname(nickname.value)
+}
+
+async function acceptInvite(accepted: Invite) {
+  saveNickname()
+  spaces.join(accepted)
+  await openList(accepted.spaceId)
 }
 
 /** The address holds the whole list and its secret, so it must not stay in the history. */
@@ -120,21 +152,39 @@ async function copyLink() {
   <main class="wrap page">
     <p v-if="problem" class="error" role="alert">{{ problemText[problem] }}</p>
 
-    <section v-if="showIosHint && preview && !isMerged" class="hint">
+    <section v-if="showIosHint && (preview || invite) && !isMerged" class="hint">
       <p>
         <strong>Is this app on your Home Screen?</strong> It keeps its own lists, separate from this
-        browser. Copy the link and paste it there.
+        browser. Copy the link and paste it there, or scan the code with the scanner in the app.
       </p>
       <button type="button" class="btn" @click="copyLink">Copy link</button>
       <p role="status">{{ copyMessage }}</p>
     </section>
 
     <div aria-live="polite">
-      <template v-if="preview?.kind === 'join'">
+      <template v-if="invite">
+        <h2>Join “{{ invite.name }}”?</h2>
+        <template v-if="canGoLive">
+          <NicknameField v-if="spaces.nickname === null" v-model="nickname" />
+          <LiveNotice />
+        </template>
+        <p v-else>
+          This browser can’t do live sync, which this invite needs. Please ask for the list as a
+          file.
+        </p>
+      </template>
+      <template v-else-if="preview?.kind === 'join'">
         <h2>Join “{{ preview.name }}”?</h2>
         <p>{{ preview.count.done }} of {{ preview.count.total }} explored</p>
         <p class="muted">{{ preview.packs.map((pack) => pack.title).join(', ') }}</p>
         <NicknameField v-if="spaces.nickname === null" v-model="nickname" />
+        <template v-if="canGoLive">
+          <label class="live">
+            <input v-model="goLive" type="checkbox" />
+            Live sync with the others
+          </label>
+          <LiveNotice v-if="goLive" />
+        </template>
       </template>
       <template v-else-if="preview && isMerged">
         <h2>“{{ preview.name }}” is up to date here</h2>
@@ -153,7 +203,13 @@ async function copyLink() {
       </template>
     </div>
 
-    <ImportSource v-if="!preview" @file="checkFile" @text="(text) => check(() => text)" />
+    <div v-if="invite" class="buttons">
+      <button v-if="canGoLive" type="button" class="btn primary" @click="acceptInvite(invite)">
+        {{ showIosHint ? 'Join here' : 'Join list' }}
+      </button>
+      <button type="button" class="btn" @click="cancel">Cancel</button>
+    </div>
+    <ImportSource v-else-if="!preview" @file="checkFile" @text="(text) => check(() => text)" />
     <div v-else-if="preview.kind === 'join' || (preview.hasNews && !isMerged)" class="buttons">
       <button type="button" class="btn primary" :disabled="isBusy" @click="apply">
         {{ preview.kind === 'merge' ? 'Merge' : showIosHint ? 'Join here' : 'Join list' }}
@@ -170,6 +226,7 @@ async function copyLink() {
     <ShareDialog
       v-if="isSharing && preview"
       :space-id="preview.spaceId"
+      show-copy
       @close="isSharing = false"
     />
   </main>
@@ -182,6 +239,19 @@ main {
 h2 {
   margin: 0 0 8px;
   font: 700 26px/1.1 var(--condensed);
+}
+.live {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.live input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #2a8a3e;
 }
 .hint {
   margin-bottom: 20px;

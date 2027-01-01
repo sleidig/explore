@@ -26,6 +26,7 @@ async function openPack(page: Page) {
 async function openShareDialog(page: Page, list = 'My list') {
   await page.getByRole('link', { name: 'All lists' }).click()
   await button(page, `Share ${list}`).click()
+  await dialog(page).getByText('Send a copy instead').click()
   await expect(dialog(page)).toContainText('Anyone with this file or link can see and join')
 }
 
@@ -137,7 +138,7 @@ test('joins by link without creating another list or keeping the link', async ({
   await station(alice, 'Alexanderplatz').check()
   await openShareDialog(alice)
   const link = await copyLink(alice, button(alice, 'Copy link'))
-  await expect(dialog(alice).getByRole('status')).toHaveText('Link copied.')
+  await expect(dialog(alice).getByText('Link copied.')).toBeVisible()
 
   const bob = await newPerson(browser)
   await bob.goto(link)

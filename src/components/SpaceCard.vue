@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
-import { statusText } from '@/statusText'
+import { statusText, syncText } from '@/statusText'
 import { useSpacesStore, type ListSettings, type Summary } from '@/stores/spaces'
 import DeleteDialog from './DeleteDialog.vue'
 import ListDialog from './ListDialog.vue'
@@ -16,6 +16,8 @@ const failed = ref(false)
 const dialog = ref<'share' | 'edit' | 'delete' | null>(null)
 
 const status = computed(() => (failed.value ? 'storage-error' : summary.value?.status))
+const isEmpty = computed(() => status.value === 'missing' || status.value === 'waiting')
+const space = computed(() => spaces.find(props.id))
 const settings = computed<ListSettings>(() => ({
   name: props.name,
   packIds: summary.value?.packs.map((pack) => pack.id) ?? [],
@@ -30,6 +32,12 @@ async function refresh() {
   }
 }
 void refresh()
+
+async function closeShare() {
+  dialog.value = null
+  // Others may have changed the list meanwhile.
+  await refresh()
+}
 
 async function save(changed: ListSettings) {
   await spaces.edit(props.id, changed)
@@ -48,7 +56,7 @@ async function remove() {
     <h2>
       <RouterLink :to="{ name: 'list', params: { spaceId: id } }">{{ name }}</RouterLink>
     </h2>
-    <template v-if="summary && status !== 'missing'">
+    <template v-if="summary && !isEmpty">
       <p class="muted">{{ summary.packs.map((pack) => pack.title).join(', ') }}</p>
       <ProgressBar
         :value="summary.count.done"
@@ -57,12 +65,16 @@ async function remove() {
       />
       <p>{{ summary.count.done }} of {{ summary.count.total }} explored</p>
     </template>
+    <p v-if="status === 'ready' && space?.live !== undefined" class="muted">
+      {{ space.live ? 'Live sync is on.' : '' }} {{ syncText(null, space) }}
+    </p>
     <p v-if="!status">{{ statusText.loading }}</p>
+    <p v-else-if="status === 'waiting'">Waiting for someone who has this list to open the app.</p>
     <p v-else-if="status !== 'ready'">{{ statusText[status] }}</p>
 
     <div v-if="summary" class="buttons">
       <button
-        v-if="status !== 'missing'"
+        v-if="!isEmpty"
         type="button"
         class="btn"
         :aria-label="`Share ${name}`"
@@ -80,6 +92,15 @@ async function remove() {
         Edit
       </button>
       <button
+        v-else-if="status === 'waiting'"
+        type="button"
+        class="btn"
+        :aria-label="`Cancel joining ${name}`"
+        @click="remove"
+      >
+        Cancel joining
+      </button>
+      <button
         v-else
         type="button"
         class="btn"
@@ -90,7 +111,7 @@ async function remove() {
       </button>
     </div>
 
-    <ShareDialog v-if="dialog === 'share'" :space-id="id" @close="dialog = null" />
+    <ShareDialog v-if="dialog === 'share'" :space-id="id" @close="closeShare" />
     <ListDialog
       v-if="dialog === 'edit'"
       title="Edit list"

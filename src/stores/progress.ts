@@ -1,10 +1,13 @@
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import * as Y from 'yjs'
 import { today } from '@/format'
 import { selectPacks } from '@/packs'
 import { countPack, countPacks } from '@/packs/count'
 import type { Pack, PackItem } from '@/packs/types'
+import { keepConnected, type LiveStatus } from '@/sync/connection'
+import { readSecret } from '@/sync/envelope'
+import { startExchange } from '@/sync/exchange'
 import { persistLocally } from '@/sync/indexeddb'
 import {
   isInitialised,
@@ -16,16 +19,25 @@ import {
   spaceMaps,
   type ProgressEntry,
 } from '@/sync/space'
+import { connectTabs } from '@/sync/tabs'
 import { useSpacesStore } from './spaces'
 
 export type Status =
-  'loading' | 'slow' | 'ready' | 'missing' | 'needs-update' | 'storage-error' | 'save-error'
+  | 'loading'
+  | 'slow'
+  | 'ready'
+  /** Joined by invite, and nobody has sent the content yet. */
+  | 'waiting'
+  | 'missing'
+  | 'needs-update'
+  | 'storage-error'
+  | 'save-error'
 
 /** The latest tick or untick, with what is needed to undo it. */
 export interface Change {
   packId: string
   itemId: string
-  done: boolean
+  value: ProgressEntry
   previous: ProgressEntry | undefined
 }
 
@@ -40,16 +52,20 @@ export const useProgressStore = defineStore('progress', () => {
   let doc: Y.Doc | null = null
   let slowTimer: ReturnType<typeof setTimeout> | undefined
 
+  const openId = ref<string | null>(null)
   const status = ref<Status>('loading')
   const name = ref('')
   const entries = shallowRef<ReadonlyMap<string, ProgressEntry>>(new Map())
   const enabledPacks = shallowRef<Pack[]>([])
   const lastChange = shallowRef<Change | null>(null)
+  /** Null while live sync is off. */
+  const liveStatus = shallowRef<LiveStatus | null>(null)
 
   async function open(spaceId: string, persist: typeof persistLocally = persistLocally) {
     close()
     const opened = new Y.Doc()
     doc = opened
+    openId.value = spaceId
     mirror(opened)
     // Storage can also hang without an error. Say so, but carry on if it still answers.
     slowTimer = setTimeout(() => (status.value = 'slow'), SLOW_AFTER_MS)
@@ -57,12 +73,19 @@ export const useProgressStore = defineStore('progress', () => {
     // Another list may have been opened meanwhile.
     if (doc !== opened) return
     clearTimeout(slowTimer)
-    status.value = result
+    if (result === 'missing' && spaces.find(spaceId)?.secret) status.value = 'waiting'
+    else status.value = result
+    const secret = secretOf(spaceId)
+    if (canSync.value && secret) {
+      const me = spaces.identity()
+      startExchange(opened, connectTabs(spaceId), { spaceId, secret, me, onSaveError })
+    }
   }
 
   function close() {
     clearTimeout(slowTimer)
-    // Also ends saving, and later any other connection that listens to the document.
+    openId.value = null
+    // Also ends saving and all connections: they listen to the document.
     doc?.destroy()
     doc = null
     status.value = 'loading'
@@ -77,9 +100,31 @@ export const useProgressStore = defineStore('progress', () => {
     const whileOpen = (update: () => void) => () => {
       if (doc === source) update()
     }
-    meta.observe(whileOpen(() => (name.value = readName(source))))
+    meta.observe(
+      whileOpen(() => {
+        name.value = readName(source)
+        if (status.value === 'waiting' && isInitialised(source)) void receive()
+      }),
+    )
     packs.observe(whileOpen(() => (enabledPacks.value = selectPacks(readPackIds(source)))))
-    progress.observe(whileOpen(() => (entries.value = readProgress(source))))
+    progress.observe(
+      whileOpen(() => {
+        entries.value = readProgress(source)
+        if (lastChange.value && !isStillThere(lastChange.value)) forgetLastChange()
+      }),
+    )
+  }
+
+  /** The content of a list that was joined by invite has arrived. */
+  async function receive() {
+    const spaceId = openId.value
+    status.value = 'ready'
+    try {
+      // Reads what is really stored, and only then forgets the invite.
+      if (spaceId) await spaces.summarise(spaceId)
+    } catch (error) {
+      onSaveError(error)
+    }
   }
 
   async function load(source: Y.Doc, persist: () => Promise<void>): Promise<Status> {
@@ -101,11 +146,41 @@ export const useProgressStore = defineStore('progress', () => {
       edit(spaceMaps(doc).progress)
       return true
     } catch (error) {
-      console.error('Could not save', error)
-      status.value = 'save-error'
+      onSaveError(error)
       return false
     }
   }
+
+  function onSaveError(error: unknown) {
+    console.error('Could not save', error)
+    status.value = 'save-error'
+  }
+
+  const canSync = computed(() => status.value === 'ready' || status.value === 'waiting')
+
+  function secretOf(spaceId: string): string | undefined {
+    return (doc && readSecret(doc)) ?? spaces.find(spaceId)?.secret
+  }
+
+  // Also reacts to the switch in the share dialog, in this tab or another one.
+  watch(
+    () => (canSync.value && openId.value && spaces.isLive(openId.value) ? openId.value : null),
+    (spaceId, _previous, onCleanup) => {
+      liveStatus.value = null
+      const secret = spaceId && secretOf(spaceId)
+      if (!doc || !secret) return
+      const stop = keepConnected(doc, {
+        spaceId,
+        secret,
+        me: spaces.identity(),
+        onStatus: (current) => (liveStatus.value = current),
+        onSynced: () => spaces.setSynced(spaceId),
+        onSaveError,
+      })
+      onCleanup(stop)
+    },
+    { flush: 'sync' },
+  )
 
   function entry(packId: string, itemId: string): ProgressEntry | undefined {
     return entries.value.get(progressKey(packId, itemId))
@@ -116,7 +191,13 @@ export const useProgressStore = defineStore('progress', () => {
     const previous = entry(packId, itemId)
     const value = { done, date: today(), by: spaces.nickname ?? '' }
     const saved = save((progress) => progress.set(progressKey(packId, itemId), value))
-    lastChange.value = saved ? { packId, itemId, done, previous } : null
+    lastChange.value = saved ? { packId, itemId, value, previous } : null
+  }
+
+  /** False once someone else has changed the same place: that must not be undone. */
+  function isStillThere({ packId, itemId, value }: Change): boolean {
+    // Yjs returns the very object that was set, so an equal entry of someone else is another one.
+    return !!doc && spaceMaps(doc).progress.get(progressKey(packId, itemId)) === value
   }
 
   /** Restores exactly what was there before the last change, including its date. */
@@ -141,7 +222,9 @@ export const useProgressStore = defineStore('progress', () => {
   const overall = computed(() => countPacks(enabledPacks.value, isExplored))
 
   return {
+    openId,
     status,
+    liveStatus,
     name,
     enabledPacks,
     lastChange,

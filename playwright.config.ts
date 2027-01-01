@@ -14,7 +14,19 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { ...devices['Pixel 7'], trace: 'retain-on-failure' },
+  use: {
+    ...devices['Pixel 7'],
+    trace: 'retain-on-failure',
+    launchOptions: {
+      args: [
+        // Tests must not depend on the internet, or send anything there.
+        '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost',
+        // Finding each other by local host names needs multicast, which servers often lack.
+        '--disable-features=WebRtcHideLocalIpsWithMdns',
+        '--allow-loopback-in-peer-connection',
+      ],
+    },
+  },
   projects: targets.map(({ name, port, base }) => ({
     name,
     use: { baseURL: `http://localhost:${port}${base}` },

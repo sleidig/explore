@@ -8,9 +8,9 @@ const store = useProgressStore()
 
 const text = computed(() => {
   if (!store.lastChange) return null
-  const { packId, itemId, done } = store.lastChange
+  const { packId, itemId, value } = store.lastChange
   const name = findPack(packId)?.items.find((item) => item.id === itemId)?.name
-  return `${done ? 'Ticked' : 'Unticked'} ${name}`
+  return `${value.done ? 'Ticked' : 'Unticked'} ${name}`
 })
 
 watch(

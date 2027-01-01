@@ -190,6 +190,70 @@ describe('lists on this device', () => {
   })
 })
 
+describe('joining by invite', () => {
+  /** An invite to a list on another device, together with a full export of it. */
+  async function invited() {
+    return createDevice()(async (spaces) => {
+      const id = await spaces.create({ name: 'Ours', packIds })
+      tick(id, items[0]!)
+      return { id, invite: await spaces.inviteTo(id), file: await exportText(spaces, id) }
+    })
+  }
+
+  it('waits for the content without making any up, also after a restart', async () => {
+    const { id, invite } = await invited()
+    await createDevice()(async (spaces) => {
+      expect(await spaces.isKnown(invite)).toBe(false)
+      spaces.join(invite)
+      expect(stored.size).toBe(0)
+      setActivePinia(createPinia())
+      const reopened = useSpacesStore()
+      expect(reopened.isLive(id)).toBe(true)
+      expect(await reopened.summarise(id)).toMatchObject({ status: 'waiting', name: 'Ours' })
+      expect(await reopened.isKnown(invite)).toBe(true)
+      expect(stored.size).toBe(0)
+    })
+  })
+
+  it('can be completed with a file, and forgets the secret then', async () => {
+    const { id, invite, file } = await invited()
+    await createDevice()(async (spaces) => {
+      spaces.join(invite)
+      const preview = await spaces.previewImport(file)
+      expect(preview.kind).toBe('join')
+      await spaces.applyImport(preview)
+      expect(await spaces.summarise(id)).toMatchObject({ status: 'ready', count: { done: 1 } })
+      expect(localStorage.getItem('explore:device')).not.toContain(invite.secret)
+    })
+  })
+
+  it('refuses invites and files that do not fit a list with the same ID', async () => {
+    const { invite, file } = await invited()
+    const forged = { ...invite, secret: 'x'.repeat(22) }
+    await createDevice()(async (spaces) => {
+      spaces.join(forged)
+      await expect(spaces.isKnown(invite)).rejects.toThrow(new ImportError('damaged'))
+      await expect(spaces.previewImport(file)).rejects.toThrow(new ImportError('damaged'))
+    })
+    await createDevice()(async (spaces) => {
+      await spaces.applyImport(await spaces.previewImport(file))
+      expect(await spaces.isKnown(invite)).toBe(true)
+      await expect(spaces.isKnown(forged)).rejects.toThrow(new ImportError('damaged'))
+    })
+  })
+})
+
+it('never turns on live sync by itself', async () => {
+  const spaces = useSpacesStore()
+  const id = await spaces.create({ name: 'First', packIds })
+  await spaces.inviteTo(id)
+  await spaces.exportSpace(id)
+  expect(spaces.isLive(id)).toBe(false)
+  spaces.setLive(id, true)
+  await spaces.edit(id, { name: 'Renamed', packIds })
+  expect(spaces.isLive(id)).toBe(true)
+})
+
 describe('import', () => {
   it('previews a new list without storing anything, and joins it unchanged', async () => {
     const [alice, bob] = [createDevice(), createDevice()]
