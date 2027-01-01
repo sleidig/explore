@@ -11,6 +11,7 @@ import OverviewLink from './OverviewLink.vue'
 import ProgressBar from './ProgressBar.vue'
 import SignHeader from './SignHeader.vue'
 import SyncStatus from './SyncStatus.vue'
+import ViewSwitch from './ViewSwitch.vue'
 
 const props = defineProps<{
   pack: Pack | undefined
@@ -65,12 +66,7 @@ const isShared = computed(() => space.value?.live !== undefined)
         <h1>
           <b>{{ count.done }}</b> of {{ count.total }} explored
         </h1>
-        <nav
-          v-if="views.length > 1"
-          class="views"
-          :class="{ three: views.length > 2 }"
-          aria-label="View"
-        >
+        <ViewSwitch v-if="views.length > 1" aria-label="View">
           <RouterLink
             v-for="v in views"
             :key="v"
@@ -79,7 +75,7 @@ const isShared = computed(() => space.value?.live !== undefined)
           >
             {{ nameOf(v) }}
           </RouterLink>
-        </nav>
+        </ViewSwitch>
       </div>
       <ProgressBar :value="count.done" :max="count.total" :aria-label="`${pack.title} explored`" />
     </template>
@@ -120,7 +116,7 @@ const isShared = computed(() => space.value?.live !== undefined)
   /* Avoids a jump when the packs appear. */
   min-height: 44px;
 }
-nav a {
+.packs a {
   display: flex;
   flex: none;
   align-items: center;
@@ -132,28 +128,10 @@ nav a {
   font: 700 19px/1 var(--condensed);
   text-decoration: none;
 }
-nav a[aria-current] {
+.packs a[aria-current] {
   border-color: #fff;
   background: #fff;
   color: var(--sign);
-}
-.views {
-  display: flex;
-}
-.views a {
-  padding-inline: 16px;
-}
-.three a {
-  padding-inline: 12px;
-}
-.views a:not(:last-child) {
-  border-inline-end: 0;
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-.views a:not(:first-child) {
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
 }
 .count {
   display: flex;
