@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AboutSubject from '@/components/AboutSubject.vue'
+import DateDialog from '@/components/DateDialog.vue'
 import GroupBadge from '@/components/GroupBadge.vue'
 import ListBackLink from '@/components/ListBackLink.vue'
 import SignHeader from '@/components/SignHeader.vue'
@@ -31,6 +32,7 @@ const subject = computed(() => pack.value?.items.find(({ id }) => id === props.s
 const region = computed(() => pack.value && regionOf(pack.value, props.subject))
 const groups = computed(() => pack.value && groupsByItem(pack.value).get(props.subject))
 const entry = computed(() => store.entry(props.packId, props.subject))
+const isChangingDate = ref(false)
 </script>
 
 <template>
@@ -48,21 +50,39 @@ const entry = computed(() => store.entry(props.packId, props.subject))
       This list has no page at this address. Maybe there is an update for the app.
     </p>
     <template v-else>
-      <label class="tick">
-        <input
-          type="checkbox"
-          :checked="entry?.done ?? false"
-          :disabled="store.status !== 'ready'"
-          @change="store.setDone(pack.id, subject.id, ($event.target as HTMLInputElement).checked)"
-        />
-        <span>
-          <strong>Explored</strong>
-          <small v-if="entry?.done">
-            {{ formatDay(entry.date) }}{{ entry.by && ` by ${entry.by}` }}
-          </small>
-          <small v-else>Not yet</small>
-        </span>
-      </label>
+      <div class="explored">
+        <label class="tick">
+          <input
+            type="checkbox"
+            :checked="entry?.done ?? false"
+            :disabled="store.status !== 'ready'"
+            @change="
+              store.setDone(pack.id, subject.id, ($event.target as HTMLInputElement).checked)
+            "
+          />
+          <span>
+            <strong>Explored</strong>
+            <small v-if="entry?.done">
+              {{ formatDay(entry.date) }}{{ entry.by && ` by ${entry.by}` }}
+            </small>
+            <small v-else>Not yet</small>
+          </span>
+        </label>
+        <button
+          v-if="entry?.done && store.status === 'ready'"
+          type="button"
+          class="quiet"
+          @click="isChangingDate = true"
+        >
+          Change date
+        </button>
+      </div>
+      <DateDialog
+        v-if="isChangingDate"
+        :pack-id="pack.id"
+        :item="subject"
+        @close="isChangingDate = false"
+      />
       <AboutSubject :space-id="spaceId" :pack="pack" :subject="subject" heading="h2" />
     </template>
   </main>
@@ -91,7 +111,18 @@ const entry = computed(() => store.entry(props.packId, props.subject))
   margin: 4px 0;
   font-size: 13px;
 }
+.explored {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+/* As small as the date itself. */
+.explored .quiet {
+  font-size: 13px;
+}
 .tick {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;

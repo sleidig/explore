@@ -3,11 +3,14 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import { formatWeekday } from '@/format'
 import { hasPages, placeOf } from '@/packs/subject'
-import type { TimelineDay } from '@/timeline'
+import { useProgressStore } from '@/stores/progress'
+import type { TimelineDay, TimelinePlace } from '@/timeline'
 import PlaceMark from './PlaceMark.vue'
 import TimelineStory from './TimelineStory.vue'
 
 const props = defineProps<{ day: TimelineDay }>()
+const emit = defineEmits<{ changeDate: [place: TimelinePlace, button: HTMLElement] }>()
+const store = useProgressStore()
 
 const SHOWN = 12
 /** Hiding fewer than this would save no room. */
@@ -57,7 +60,15 @@ async function unfold() {
           <RouterLink v-if="hasPages(place.pack)" :to="placeOf(place.pack.id, place.subject)">{{
             place.subject.name
           }}</RouterLink>
-          <span v-else>{{ place.subject.name }}</span>
+          <button
+            v-else
+            type="button"
+            :disabled="store.status !== 'ready'"
+            :aria-label="`${place.subject.name}, change date`"
+            @click="emit('changeDate', place, $event.currentTarget as HTMLElement)"
+          >
+            {{ place.subject.name }}
+          </button>
         </li>
       </ul>
       <button v-if="hidden" type="button" class="quiet" @click="unfold">
@@ -159,14 +170,23 @@ h3 {
   font: 700 18px/1.1 var(--condensed);
   overflow-wrap: anywhere;
 }
-.chip a {
+.chip :is(a, button) {
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
+  font: inherit;
+  text-align: start;
   text-decoration: none;
+  overflow-wrap: anywhere;
   scroll-margin-block: 80px 100px;
 }
+.chip button:enabled {
+  cursor: pointer;
+}
 /* Large enough to tap, although it looks small. */
-.chip a::after {
+.chip :is(a, button)::after {
   position: absolute;
   inset: -6px -4px;
   content: '';

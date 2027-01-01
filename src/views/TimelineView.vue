@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onDeactivated, shallowRef, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
+import DateDialog from '@/components/DateDialog.vue'
 import HistoryHeader from '@/components/HistoryHeader.vue'
 import TimelineDay from '@/components/TimelineDay.vue'
 import { formatDay, formatFullMonth } from '@/format'
 import { useProgressStore } from '@/stores/progress'
-import { startOf, summaryOf, timelineOf } from '@/timeline'
+import { startOf, summaryOf, timelineOf, type TimelinePlace } from '@/timeline'
 
 defineProps<{ spaceId: string }>()
 const store = useProgressStore()
@@ -14,11 +15,42 @@ const months = computed(() => timelineOf(store.enabledPacks, store.shared))
 const dated = computed(() => months.value.filter(({ month }) => month))
 const unclear = computed(() => months.value.find(({ month }) => !month))
 const start = computed(() => startOf(store.created, months.value))
+
+/** The place whose date is being changed. */
+const changing = shallowRef<TimelinePlace | null>(null)
+// A dialog can't be modal any more after it was kept behind another page.
+onDeactivated(() => (changing.value = null))
+
+const main = useTemplateRef('main')
+const controls = () => [...(main.value?.querySelectorAll<HTMLElement>('a, button') ?? [])]
+/** What is next to this place, as the place itself may move to another day. */
+let neighbours: HTMLElement[] = []
+
+function open(place: TimelinePlace, button: HTMLElement) {
+  const all = controls()
+  const index = all.indexOf(button)
+  neighbours = [all[index + 1], all[index - 1]].filter((element) => element !== undefined)
+  changing.value = place
+}
+
+/** Stays at the same position on the page, also with the focus. */
+async function close() {
+  const topOf = (element: HTMLElement) => element.getBoundingClientRect().top
+  const tops = new Map(neighbours.map((element) => [element, topOf(element)]))
+  changing.value = null
+  await nextTick()
+  const neighbour = neighbours.find((element) => element.isConnected)
+  if (neighbour) window.scrollBy(0, topOf(neighbour) - (tops.get(neighbour) ?? 0))
+  if (document.activeElement === document.body) {
+    const next = neighbour ?? controls()[0]
+    next?.focus({ preventScroll: true })
+  }
+}
 </script>
 
 <template>
   <HistoryHeader :space-id="spaceId" title="Timeline" />
-  <main class="wrap page">
+  <main ref="main" class="wrap page">
     <template v-if="!months.length && store.status === 'ready'">
       <p>Your story starts with the first place you tick.</p>
       <RouterLink class="btn" :to="{ name: 'list' }">Go to the list</RouterLink>
@@ -34,7 +66,12 @@ const start = computed(() => startOf(store.created, months.value))
           <p>{{ summaryOf(month) }}</p>
         </div>
         <ol>
-          <TimelineDay v-for="day in month.days" :key="day.date ?? ''" :day="day" />
+          <TimelineDay
+            v-for="day in month.days"
+            :key="day.date ?? ''"
+            :day="day"
+            @change-date="open"
+          />
         </ol>
       </section>
       <p v-if="start" class="start">
@@ -48,10 +85,16 @@ const start = computed(() => startOf(store.created, months.value))
       </div>
       <p class="muted">The clock of that device was probably wrong.</p>
       <ol>
-        <TimelineDay v-for="day in unclear.days" :key="day.date ?? ''" :day="day" />
+        <TimelineDay
+          v-for="day in unclear.days"
+          :key="day.date ?? ''"
+          :day="day"
+          @change-date="open"
+        />
       </ol>
     </section>
   </main>
+  <DateDialog v-if="changing" :pack-id="changing.pack.id" :item="changing.subject" @close="close" />
 </template>
 
 <style scoped>
