@@ -21,7 +21,7 @@ const lines = computed(() => {
     ...(unticked ? [`Unticks ${plural(unticked, 'place')}`] : []),
     ...(notesChanged ? [`Changes ${plural(notesChanged, 'note')}`] : []),
     ...(notesDeleted ? [`Deletes ${plural(notesDeleted, 'note')}`] : []),
-    ...(focusChanged ? ['Changes what you are exploring now'] : []),
+    ...(focusChanged ? ['Changes the current focus'] : []),
     ...(newName === null ? [] : [`Renames the list to “${newName}”`]),
     ...titles(packsAdded).map((title) => `Shows ${title}`),
     ...titles(packsRemoved).map((title) => `Hides ${title}`),

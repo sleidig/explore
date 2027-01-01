@@ -243,7 +243,7 @@ export const useProgressStore = defineStore('progress', () => {
     change('progress', progressKey(packId, itemId), { done, ...moment() })
   }
 
-  /** What was written last about exploring this item or region for a while. */
+  /** What was written last about the focus on this item or region. */
   function focusOf(packId: string, subjectId: string): FocusEntry | undefined {
     return focus.value.get(progressKey(packId, subjectId))
   }

@@ -18,8 +18,8 @@ const groups = computed(() => (showsAll.value ? all.value : firstLinks(all.value
 </script>
 
 <template>
-  <section v-if="count" aria-labelledby="exploring-now">
-    <h2 id="exploring-now">Exploring now</h2>
+  <section v-if="count" aria-labelledby="current-focus">
+    <h2 id="current-focus">Current focus</h2>
     <ul>
       <li v-for="{ region, items } in groups" :key="region?.id ?? ''" :class="{ region }">
         <SubjectLink v-if="region" :pack-id="pack.id" :subject="region" hide-now>

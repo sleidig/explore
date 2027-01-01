@@ -49,10 +49,10 @@ test('keeps the list in reach while many countries are explored', async ({ page 
       .getByRole('main')
       .getByRole('link', { name: `About ${name}` })
       .click()
-    await page.getByRole('button', { name: 'Start exploring' }).click()
+    await page.getByRole('button', { name: 'Set as current focus' }).click()
     await page.getByRole('link', { name: 'World', exact: true }).click()
   }
-  const section = page.getByRole('region', { name: 'Exploring now' })
+  const section = page.getByRole('region', { name: 'Current focus' })
   await expect(section.getByRole('link')).toHaveCount(5)
   await section.getByRole('button', { name: 'Show all 7' }).click()
   await expect(section.getByRole('link')).toHaveCount(7)

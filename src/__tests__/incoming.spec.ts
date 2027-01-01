@@ -98,13 +98,13 @@ describe('the message about changes by others', () => {
     ).toBeNull()
   })
 
-  it('tells what is being explored now, unless it is undone right away', () => {
+  it('tells about the focus, unless it is undone right away', () => {
     const key = 'focus/q/a'
-    expect(text({}, { [key]: focus(true) })).toBe('Alex is exploring A now')
+    expect(text({}, { [key]: focus(true) })).toBe('Alex set the focus on A')
     expect(text({ [key]: focus(true) }, { [key]: focus(false, '') })).toBe(
-      'Someone stopped exploring A',
+      'Someone ended the focus on A',
     )
-    expect(text({ [key]: focus(true) }, {})).toBe('Alex stopped exploring A')
+    expect(text({ [key]: focus(true) }, {})).toBe('Alex ended the focus on A')
     expect(text({}, { [key]: focus(true) }, {})).toBeNull()
     expect(text({}, { [key]: focus(false) })).toBeNull()
   })

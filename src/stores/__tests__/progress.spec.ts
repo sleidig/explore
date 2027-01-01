@@ -205,7 +205,7 @@ describe('progress store', () => {
     })
   })
 
-  it('starts and ends exploring without touching ticks, with undo', async () => {
+  it('sets and ends the focus without touching ticks, with undo', async () => {
     const store = useProgressStore()
     await store.open('id', newSpace)
     store.setDone('test', 'x', true)

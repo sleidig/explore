@@ -91,7 +91,7 @@ const groups = computed(() => {
       </label>
       <div class="focus">
         <p v-if="focus?.on">
-          <strong>Exploring now</strong>
+          <strong>Current focus</strong>
           <small>Since {{ formatDay(focus.date) }}{{ focus.by && ` by ${focus.by}` }}</small>
         </p>
         <button
@@ -100,7 +100,7 @@ const groups = computed(() => {
           :disabled="store.status !== 'ready'"
           @click="store.setFocus(pack.id, subject.id, !focus?.on)"
         >
-          {{ focus?.on ? 'Stop exploring' : 'Start exploring' }}
+          {{ focus?.on ? 'End focus' : 'Set as current focus' }}
         </button>
       </div>
       <div class="buttons">

@@ -73,9 +73,9 @@ function changeText({ what, by, subject: { name } }: Change): string {
     case 'edited':
       return `${who} ${what} a note about ${name}`
     case 'started':
-      return `${who} is exploring ${name} now`
+      return `${who} set the focus on ${name}`
     case 'ended':
-      return `${who} stopped exploring ${name}`
+      return `${who} ended the focus on ${name}`
   }
 }
 

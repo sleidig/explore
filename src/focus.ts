@@ -9,7 +9,7 @@ export interface FocusGroup {
 }
 
 /**
- * What is being explored now, latest first: regions together with their items that are in focus too,
+ * What is in focus, latest first: regions together with their items that are in focus too,
  * then all other items.
  */
 export function focusGroups(pack: Pack, focus: ReadonlyMap<string, FocusEntry>): FocusGroup[] {

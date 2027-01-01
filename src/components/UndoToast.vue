@@ -9,8 +9,8 @@ const store = useProgressStore()
 const verbs: Partial<Record<Change['what'], string>> = {
   explored: 'Ticked',
   unticked: 'Unticked',
-  started: 'Started exploring',
-  ended: 'Stopped exploring',
+  started: 'Set the focus on',
+  ended: 'Ended the focus on',
 }
 
 const text = computed(() => {

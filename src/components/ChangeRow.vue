@@ -24,8 +24,8 @@ const about = computed(() => {
     unticked: 'Unticked',
     added: inTopic,
     edited: `${inTopic}, edited`,
-    started: 'Exploring started',
-    ended: 'Exploring ended',
+    started: 'Focus set',
+    ended: 'Focus ended',
   }
   return `${texts[what]}${by && ` by ${by}`} · ${pack.title}`
 })

@@ -10,7 +10,7 @@ import NoteCount from './NoteCount.vue'
 const props = defineProps<{
   packId: string
   subject: Subject
-  /** Where it is obvious that this is being explored now. */
+  /** Where it is obvious that this is in focus. */
   hideNow?: boolean
 }>()
 const store = useProgressStore()
@@ -20,7 +20,7 @@ const isNow = computed(() => !props.hideNow && store.focusOf(props.packId, props
 const label = computed(() =>
   [
     `About ${props.subject.name}`,
-    ...(isNow.value ? ['exploring now'] : []),
+    ...(isNow.value ? ['current focus'] : []),
     ...(count.value ? [plural(count.value, 'note')] : []),
   ].join(', '),
 )
