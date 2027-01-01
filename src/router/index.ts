@@ -1,8 +1,10 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { useSpacesStore } from '@/stores/spaces'
+import ChangesView from '@/views/ChangesView.vue'
 import ImportView from '@/views/ImportView.vue'
 import ListView from '@/views/ListView.vue'
 import OverviewView from '@/views/OverviewView.vue'
+import SpaceView from '@/views/SpaceView.vue'
 import StartView from '@/views/StartView.vue'
 
 // Hash routing works on any static host and keeps invite secrets out of server logs.
@@ -25,14 +27,24 @@ const router = createRouter({
     { path: '/lists', name: 'overview', component: OverviewView },
     // Invite links lead here, with the list in the query.
     { path: '/join', name: 'join', component: ImportView },
-    { path: '/space/:spaceId/:packId?', name: 'list', component: ListView, props: true },
+    {
+      path: '/space/:spaceId',
+      component: SpaceView,
+      props: true,
+      children: [
+        { path: ':packId?', name: 'list', component: ListView, props: true },
+        // Comes before a pack with the same ID, so no pack may be called "changes".
+        { path: 'changes', name: 'changes', component: ChangesView, props: true },
+      ],
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
 
 // Not `beforeEnter`: that doesn't run when only the space ID changes.
 router.beforeEach((to) => {
-  if (to.name !== 'list' || useSpacesStore().has(String(to.params.spaceId))) return true
+  const { spaceId } = to.params
+  if (spaceId === undefined || useSpacesStore().has(String(spaceId))) return true
   return { name: 'overview', replace: true }
 })
 

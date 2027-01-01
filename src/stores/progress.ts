@@ -232,6 +232,7 @@ export const useProgressStore = defineStore('progress', () => {
     status,
     liveStatus,
     name,
+    entries,
     enabledPacks,
     lastChange,
     overall,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch, watchEffect } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import ListHeader from '@/components/ListHeader.vue'
 import PackList from '@/components/PackList.vue'
@@ -11,16 +11,6 @@ const props = defineProps<{ spaceId: string; packId?: string }>()
 const router = useRouter()
 const spaces = useSpacesStore()
 const store = useProgressStore()
-
-watch(
-  () => props.spaceId,
-  (spaceId) => {
-    spaces.setLastOpened(spaceId)
-    void store.open(spaceId)
-  },
-  { immediate: true },
-)
-onBeforeUnmount(store.close)
 
 async function cancelJoining() {
   store.close()

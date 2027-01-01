@@ -38,12 +38,18 @@ const isShared = computed(() => space.value?.live !== undefined)
       </h1>
       <ProgressBar :value="count.done" :max="count.total" :aria-label="`${pack.title} explored`" />
     </template>
-    <p :class="{ shared: isShared }">
-      <span v-if="store.enabledPacks.length > 1">
-        {{ store.overall.done }} of {{ store.overall.total }} overall
-      </span>
-      <SyncStatus />
-    </p>
+    <div class="bottom">
+      <p :class="{ shared: isShared }">
+        <span v-if="store.enabledPacks.length > 1">
+          {{ store.overall.done }} of {{ store.overall.total }} overall
+        </span>
+        <SyncStatus />
+      </p>
+      <!-- Inherits the ID of the list from the address. -->
+      <RouterLink v-if="store.status !== 'waiting'" :to="{ name: 'changes' }">
+        Recent changes
+      </RouterLink>
+    </div>
   </SignHeader>
 </template>
 
@@ -95,9 +101,23 @@ h1 b {
   color: var(--accent);
   font: 700 clamp(44px, 11vw, 72px) / 1 var(--condensed);
 }
-p {
-  margin: 8px 0 0;
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 4px;
   font-size: 13px;
+}
+.bottom a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+p {
+  margin: 0;
 }
 .shared > span {
   display: block;
