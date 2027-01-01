@@ -47,8 +47,10 @@ const page = computed(() => {
   return isSame && !isOpen ? { ...place, params: { ...place.params, spaceId: store.openId } } : null
 })
 
-// The page with all changes shows them anyway, and elsewhere no list is visible.
-const isListShown = computed(() => 'spaceId' in route.params && route.name !== 'changes')
+// The timeline and the page with all changes show them anyway, and elsewhere no list is visible.
+const isListShown = computed(
+  () => 'spaceId' in route.params && !['timeline', 'changes'].includes(String(route.name)),
+)
 
 watch(
   [() => store.incoming, isListShown, isFree, visibility],

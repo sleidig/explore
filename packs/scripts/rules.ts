@@ -20,8 +20,8 @@ export interface Report {
   unpublished: string[]
 }
 
-/** The last part of the address of the page with recent changes. */
-const RESERVED_IDS = ['changes']
+/** The last part of the addresses of the timeline and of recent changes. */
+const RESERVED_IDS = ['timeline', 'changes']
 /** White on the official colours of some Berlin lines has only 2.6. Good text has 4.5 or more. */
 const MIN_CONTRAST = 2.5
 

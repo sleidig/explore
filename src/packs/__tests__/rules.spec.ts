@@ -68,6 +68,7 @@ describe('checkPack', () => {
 
   it.each<[string, Partial<Pack>]>([
     ['"changes" is taken', { id: 'changes' }],
+    ['"timeline" is taken', { id: 'timeline' }],
     ['may only have a-z', { id: 'My pack' }],
     ['"version" must be', { version: 0 }],
     ['"title" is missing', { title: ' ' }],

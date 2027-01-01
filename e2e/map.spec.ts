@@ -257,7 +257,7 @@ test('works offline without having been opened before, and asks no other server'
   expect([...requested]).toEqual([new URL(page.url()).origin])
 })
 
-test('keeps filter, selection and position while looking at recent changes', async ({ page }) => {
+test('keeps filter, selection and position while looking at the timeline', async ({ page }) => {
   await openMap(page)
   await card(page, /^Right /).click()
   await expect(async () => {
@@ -267,8 +267,8 @@ test('keeps filter, selection and position while looking at recent changes', asy
   await button(page, 'Tick as explored').click()
   await expectColor(page, wide, EXPLORED)
 
-  await link(page, 'Recent changes').click()
-  await expect(title(page, 'Recent changes')).toBeVisible()
+  await link(page, 'Timeline').click()
+  await expect(title(page, 'Timeline')).toBeVisible()
   await expect(title(page, 'East')).toBeHidden()
   await link(page, 'Test').click()
   await expect(title(page, 'East')).toBeVisible()

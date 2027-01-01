@@ -147,6 +147,24 @@ test('announces a note below what is in view', async ({ newPerson }) => {
   await expect(rows(bob)).toHaveCount(2)
 })
 
+test('leads from the timeline back to where someone came from', async ({ newPerson }) => {
+  const { alice, bob } = await connectedPair(newPerson)
+  await link(alice, 'My list').click()
+  await link(alice, 'Timeline').click()
+  await link(alice, 'My list').click()
+  await link(alice, 'About East').click()
+  await addNote(bob, 'Culture', 'Film')
+  await bob.getByRole('checkbox', { name: 'Explored' }).check()
+  await link(bob, 'My list').click()
+  await bob.getByRole('checkbox', { name: 'Middle' }).check()
+  await expect(toast(alice, '3 changes from Bob')).toBeVisible()
+  await button(alice, 'See changes').click()
+  await link(alice, 'Timeline').click()
+  await expect(title(alice, 'Timeline')).toBeVisible()
+  await link(alice, 'East').click()
+  await expect(title(alice, 'East')).toBeVisible()
+})
+
 test('messages wait while undo is offered, and own writing goes on', async ({ newPerson }) => {
   const { alice, bob } = await connectedPair(newPerson)
   await link(bob, 'My list').click()

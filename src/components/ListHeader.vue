@@ -87,8 +87,8 @@ const isShared = computed(() => space.value?.live !== undefined)
         <SyncStatus />
       </p>
       <!-- Inherits the ID of the list from the address. -->
-      <RouterLink v-if="store.status !== 'waiting'" :to="{ name: 'changes' }">
-        Recent changes
+      <RouterLink v-if="store.status !== 'waiting'" :to="{ name: 'timeline' }">
+        Timeline
       </RouterLink>
     </div>
   </SignHeader>

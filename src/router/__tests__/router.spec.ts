@@ -46,13 +46,13 @@ it('leads to the overview for unknown lists, also when switching from a known on
   expect(path()).toBe('/lists')
 })
 
-it('has a page for recent changes, which no pack hides', async () => {
+it.each(['timeline', 'changes'])('has a page for %s, which no pack hides', async (name) => {
   store(['a'])
-  await router.push('/space/a/changes')
-  expect(router.currentRoute.value.name).toBe('changes')
-  await router.push('/space/unknown/changes')
+  await router.push(`/space/a/${name}`)
+  expect(router.currentRoute.value.name).toBe(name)
+  await router.push(`/space/unknown/${name}`)
   expect(path()).toBe('/lists')
-  expect(findPack('changes')).toBeUndefined()
+  expect(findPack(name)).toBeUndefined()
 })
 
 it('leads from old addresses of regions to the list', async () => {

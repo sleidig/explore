@@ -2,30 +2,20 @@
 import { computed } from 'vue'
 import { changesByDay } from '@/changes'
 import ChangeRow from '@/components/ChangeRow.vue'
-import ListBackLink from '@/components/ListBackLink.vue'
-import SignHeader from '@/components/SignHeader.vue'
-import SyncStatus from '@/components/SyncStatus.vue'
+import HistoryHeader from '@/components/HistoryHeader.vue'
 import { formatDay } from '@/format'
 import { hasPages } from '@/packs/subject'
 import { useProgressStore } from '@/stores/progress'
-import { useSpacesStore } from '@/stores/spaces'
 
-const props = defineProps<{ spaceId: string }>()
+defineProps<{ spaceId: string }>()
 const store = useProgressStore()
-const spaces = useSpacesStore()
 
-/** The copy on this device is known before the list has loaded. */
-const name = computed(() => store.name || spaces.find(props.spaceId)?.name)
 const days = computed(() => changesByDay(store.enabledPacks, store.shared))
 const hasNotes = computed(() => store.enabledPacks.some(hasPages))
 </script>
 
 <template>
-  <SignHeader>
-    <ListBackLink :name="name" />
-    <h1 class="title">Recent changes</h1>
-    <p><SyncStatus /></p>
-  </SignHeader>
+  <HistoryHeader :space-id="spaceId" title="Recent changes" />
   <main class="wrap page">
     <p v-if="!days.length && store.status === 'ready'">
       Nothing has been ticked yet. Changes by you and others will show up here.
@@ -52,10 +42,6 @@ const hasNotes = computed(() => store.enabledPacks.some(hasPages))
 </template>
 
 <style scoped>
-header p {
-  margin: 8px 0 0;
-  font-size: 13px;
-}
 main > .muted {
   margin: 0;
 }

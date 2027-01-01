@@ -9,6 +9,7 @@ import OverviewView from '@/views/OverviewView.vue'
 import SpaceView from '@/views/SpaceView.vue'
 import StartView from '@/views/StartView.vue'
 import SubjectView from '@/views/SubjectView.vue'
+import TimelineView from '@/views/TimelineView.vue'
 
 // Part of the address, so that the back button, a reload and changing the pack keep or undo the choice.
 function listProps({ params, query }: RouteLocationNormalized) {
@@ -51,7 +52,8 @@ const router = createRouter({
           component: SubjectView,
           props: true,
         },
-        // Comes before a pack with the same ID, so no pack may be called "changes".
+        // These come before a pack with the same ID, so no pack may be called like them.
+        { path: 'timeline', name: 'timeline', component: TimelineView, props: true },
         { path: 'changes', name: 'changes', component: ChangesView, props: true },
       ],
     },

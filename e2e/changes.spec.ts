@@ -14,7 +14,10 @@ import {
 const message = (page: Page) =>
   page.getByRole('status').filter({ has: button(page, 'See changes') })
 const undo = (page: Page) => button(page, 'Undo')
-const openChanges = (page: Page) => page.getByRole('link', { name: 'Recent changes' }).click()
+async function openChanges(page: Page) {
+  await page.getByRole('link', { name: 'Timeline' }).click()
+  await page.getByRole('link', { name: 'Recent changes' }).click()
+}
 const title = (page: Page) => page.getByRole('heading', { name: 'Recent changes' })
 const rows = (page: Page) => page.getByRole('main').getByRole('listitem')
 
@@ -186,8 +189,9 @@ test('shows recent changes without any sync, also when opened directly', async (
   const before = await position()
   expect(before).toBeGreaterThan(0)
   await page.evaluate(() =>
-    [...document.querySelectorAll('a')].find((a) => a.textContent.includes('Recent'))!.click(),
+    [...document.querySelectorAll('a')].find((a) => a.textContent.includes('Timeline'))!.click(),
   )
+  await page.getByRole('link', { name: 'Recent changes' }).click()
   await expect(rows(page)).toHaveText(/Wannsee\s*Explored · Berlin S-Bahn\s*\d\d:\d\d/)
   await page.getByRole('link', { name: 'My list' }).click()
   await expect(station(page, 'Wannsee')).toBeChecked()

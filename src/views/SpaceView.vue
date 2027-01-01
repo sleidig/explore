@@ -22,8 +22,8 @@ onBeforeUnmount(store.close)
 
 <template>
   <RouterView v-slot="{ Component, route }">
-    <!-- Coming back from other pages, search, filters and the map are as before. -->
-    <KeepAlive include="ListView">
+    <!-- Coming back from other pages, search, filters, the map and what is unfolded are as before. -->
+    <KeepAlive :include="['ListView', 'TimelineView']">
       <component :is="Component" :key="route.name === 'about' ? route.path : undefined" />
     </KeepAlive>
   </RouterView>
