@@ -36,6 +36,7 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | On the map, **a tap only selects**; ticking needs the button in the panel | Places are small and close together, so mis-taps are likely | Ticking directly |
 | **Map code and shapes are precached** (about 670 KB compressed) | A map that was never opened must work offline | Caching on first use |
 | Map tests use an **own build with small packs** (`e2e/packs/`) | Known positions for taps and colours, independent of real data, which stays out of the real build | Test hooks in the app |
+| Disputed areas in `countries.json`: **a few changed to follow the UN** (listed in `packs/README.md`), the rest as in Natural Earth | Confirmed by the owner | Natural Earth unchanged, which shows who controls an area |
 | No clock-skew handling, no accounts | Hobby project — don't over-engineer | Hybrid logical clocks, auth |
 | Stable item IDs (slugs, or Wikidata QIDs for new packs) | Progress references IDs; renames must not lose progress | Using display names as keys |
 

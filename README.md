@@ -159,7 +159,7 @@ What others can see with live sync:
 Limits:
 
 - Both people must have the list open at the same time. The overview of all lists doesn't connect.
-- There is no TURN server, so some networks don't allow a direct connection. This is most likely with two phones on mobile data, which **hasn't been tested yet**. The app then suggests the same Wi-Fi or sending a file.
+- There is no TURN server, so some networks don't allow a direct connection. This is most likely with two phones on mobile data. The app then suggests the same Wi-Fi or sending a file.
 - Two devices only meet on relays that both use, so never replace the whole list of relays (`sync/peers.ts`) at once.
 
 On iPhones, an installed Home Screen app does not share storage with Safari, and a link tapped in a messenger is expected to open in Safari (to be confirmed on a real device). So the page for joining explains this there and offers to copy the link, to be pasted in the installed app. The installed app can also scan the code itself.
@@ -265,14 +265,14 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
 
 1. **MVP** — Vue PWA, Berlin U-/S-Bahn packs in one local space, Yjs + IndexedDB, list view with group filters, search, sorting and undo. **Done.**
 2. **File/link sync** — several lists, export/import by file and link with preview, nicknames. **Done.**
-3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status. **Done**, except for a test between two phones on mobile data.
+3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status. **Done.**
 4. **More packs + map view** — countries of the world, German states and districts, with coordinates and shapes for all packs; an offline map that shows progress. **Done.**
 5. **Pack tooling** — a [guide](packs/GUIDE.md) for making new list packs, `packs:new` to start one from Wikidata, `packs:check` to check it. **Done.**
 6. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
 ## Risks & open questions
 
-- **Live sync may not connect** (relays unavailable, no TURN server) → the app says so, and file/link sync stays as the dependable channel. Two phones on mobile data are still to be tested.
+- **Live sync may not connect** (relays unavailable, no TURN server) → the app says so, and file/link sync stays as the dependable channel.
 - **An invite can't be taken back**: whoever has the secret can join for good. Start a new list if one gets into the wrong hands.
 - **iOS invite links open outside the installed app** → explained on the join page; still to be tested on a real iPhone.
 - **Changing the web address loses local data** → keep <https://explore.sleidig.de>.
