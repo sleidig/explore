@@ -28,7 +28,7 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | The address is **https://explore.sleidig.de** (custom domain on GitHub Pages) | Independent of where the app is hosted; browser storage belongs to the address, so it must stay the same | `sleidig.github.io/explore/` (now redirects) |
 | App updates **ask before reloading** (`registerType: 'prompt'`) | Never interrupts someone who is ticking items | `autoUpdate` (reloads mid-use) |
 | Entries have an **optional local time** (`time`), without raising `schemaVersion` | Older apps ignore it. Local like `date`, so that both always belong to the same day | UTC timestamp (may fall on another day than `date`) |
-| **Recent changes = latest state of each place** | The document has no history, and doesn't grow | History log |
+| **Recent changes = latest state** of each tick, note and focus | The document has no history, and doesn't grow | History log |
 | Messages about others' changes go by the **Yjs transaction origin and device ID** (`isFromOthers`) | Nicknames can be equal or missing | Comparing `by` |
 | **Messages wait while undo is offered**, and 1 s longer; then one message sums up everything | Nothing may move or replace "Undo", or take its place just before a late tap | Stacking them, a queue |
 | Map with **MapLibre and the shapes of the packs only**: no tiles, remote styles, fonts or icons | Works offline, and no server learns where someone looks. Fast with 400 detailed areas | Online tiles (network, privacy, terms of use), Leaflet/SVG (slow with this many shapes), bundled tiles (too big) |
@@ -43,7 +43,8 @@ A hobby project: an offline-first web app to tick off places you have explored (
 | **Regions of the UN** (M49) with common names, next to the **continents**, which stay the groups of the list | Regions have pages of their own. As groups, 22 cards would be too many, and everyone knows the continents | Regions as groups; own regions, which would be a matter of taste |
 | Topics and regions are **data in the pack** | The app stays generic: any pack can have pages | Code for countries only |
 | **Joplin later**, if at all (owner: "not yet") | Notes in the app are enough for now | Linking or syncing with Joplin |
-| Notes came **without a new schema version** | Older versions keep the map and pass it on, which a test proves | Raising it, which would stop sync until everyone has updated |
+| **Several things can be explored at once**, and this is independent of ticks and notes | Owner: months in one region, with one country after another inside it. What is explored can stay in focus | One current country; ending it with the tick |
+| Notes and focus came **without a new schema version** | Older versions keep the maps and pass them on, which a test proves | Raising it, which would stop sync until everyone has updated |
 | Stable item IDs (slugs, or Wikidata QIDs for new packs) | Progress references IDs; renames must not lose progress | Using display names as keys |
 
 Prior art checked (Dec 2026): AdventureLog (self-hosted Django/Svelte travel tracker with countries/regions; heavy, server-based, no custom lists), goto-eof/been (countries only), pfalcon/visited_places (static D3 map, inactive), Mapsake (iOS, local-first, countries only). None is a generic offline-first checklist with peer sync.
@@ -62,7 +63,8 @@ A working single-file prototype exists at `docs/prototype/berlin-checklist.html`
 - **Overview of lists** behind "‹ All lists"; a first visit still lands directly in a usable list. Rows say "by Alex" if a nickname is set (optional, asked when first sharing or joining).
 - **The way to a page is an own target** at the end of the row (arrow, with the number of notes), apart from the tick. The link back names where it leads, such as the region you came from.
 - **Sync status line** in the header ("Saved on this device only" / "Connected with …") so users know where their data lives.
-- **"Recent changes"** is linked next to the sync status and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background.
+- **"Exploring now"** is a compact box above the continents, with at most five links until "Show all" is tapped. Without anything in focus there is no box.
+- **"Recent changes"** is linked next to the sync status and from the message about changes by others. The message goes away by itself after 8 s, but not while the app is in the background. It opens the page if it is about one country or region only, and there is none about a note that appears in view.
 - **Map:** fills what is left of the first screen, as one-finger dragging has to move the map. Header and filters are more compact there, and a strip beside the map always stays free for scrolling the page. Asking for two fingers instead would be tedious for a main view.
 - **Map panel** at the bottom, with toasts above it: a new toast must not move the button that was just tapped. The map moves up if the panel would cover the tapped place.
 - **Going to a group** leaves out a single huge place among many: with all of Russia in view, the rest of Europe would be tiny.

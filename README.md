@@ -117,15 +117,17 @@ notes:    Y.Map<'<random>', {                 // each note is one entry, and is 
             pack: string; subject: string;    // item or region ID; these never overlap
             topic: string;                    // topic ID of the pack, or the name of an own topic
             text: string; date: string; time?: string; by: string;
-            edited?: { date: string; by: string } }>
+            edited?: { date: string; time?: string; by: string } }>
+focus:    Y.Map<`${packId}/${item or region ID}`, { on: boolean; date: string; time?: string; by: string }>
 ```
 
 - Ticking sets the item's `progress` entry; unticking replaces it with `done: false` plus who/when. Only the latest state is kept, not a history. So "Recent changes" shows the latest change of each place.
+- `focus` is what is being explored for a while. It is written like ticks, so ending it sets `on: false`. Several can be on at once, and ticks and notes don't change it.
 - `date` and `time` (`HH:MM:SS`) are local to whoever ticked, so they always fit together. Entries of older app versions have no `time`, and older versions ignore it. Malformed times are ignored, and dates in the future are listed last, as they come from a wrong clock.
 - Concurrent edits to the same item: all devices converge on the same value, but it is effectively arbitrary which edit wins, not the later one. Once a device has seen a change, its next edit replaces it as expected.
-- Notes have random IDs, so two people who write at the same time both keep theirs. An edit keeps author and date. If one edits a note while another one deletes it, the note stays.
+- Notes have random IDs, so two people who write at the same time both keep theirs. An edit keeps author and date, and says who edited it and when. If one edits a note while another one deletes it, the note stays.
 - Own topics aren't stored: one exists while it has notes. Topics are the same if their names only differ in case, accents or punctuation (`notes.ts`).
-- Notes came later than the rest, without a new `schemaVersion`: older app versions ignore the map, but keep it and pass it on.
+- Notes and `focus` came later than the rest, without a new `schemaVersion`: older app versions ignore these maps, but keep them and pass them on.
 - `meta` is written when a space is created (and `name` when renaming), never as a default on load; otherwise a joining device could overwrite it.
 - `secret` is for live sync. It is part of every export and invite, so any of them lets people join. Never log it.
 - `schemaVersion` lets an app that is older than the document say "please update" instead of misreading it. Progress and notes for unknown packs or items are kept, just not shown. A topic that the pack no longer has is shown like an own one.
@@ -159,7 +161,7 @@ All channels exchange Yjs updates, so they can be mixed freely.
    - *Invite* → a short link `…/#/join?id=…&name=…&secret=…`, also shown as a QR code. Phone cameras can open it, and so can the scanner on the import page. It has no content: a list joined this way is empty until someone who has it is online too. Until then the app must not write anything into it.
    - *Exchange* (`sync/exchange.ts`) → both sides greet each other (schema version, nickname), send what the other one lacks, and then every change. Changes are passed on, as not all devices may reach each other.
    - *Untrusted data* → every update is tried on a copy first. Updates that are too big, damaged, or change space ID, secret or schema version never reach the list. Devices with different schema versions don't sync.
-   - *Messages* → what others change is announced in the open list ("Alex explored Gleisdreieck", "12 changes from Alex"). Own changes, also from other tabs, and the first content of a list are not: the origin of each Yjs transaction tells them apart, not the nickname.
+   - *Messages* → what others change is announced in the open list ("Alex explored Gleisdreieck", "Alex added a note about Vietnam", "12 changes from Alex"), except for deleted notes and for notes that appear in view. A tap leads to the page if it is all about one country or region, and otherwise to "Recent changes". Own changes, also from other tabs, and the first content of a list are not: the origin of each Yjs transaction tells them apart, not the nickname.
    - *Phones* → connects anew after sleep and network changes, and disconnects after 5 minutes in the background.
    - *Tabs* of the same browser use the same exchange through a `BroadcastChannel`, also without live sync.
 
@@ -195,6 +197,8 @@ In packs with `topics`, such as the countries, every item and region has a page 
 
 - Ways there: the arrow in each row of the list, which also shows how many notes there are, and "About" on the map. Regions are headings in the list when a group such as a continent is chosen, and the search finds them.
 - A region can't be ticked. It shows how many of its items are.
+- "Start exploring" on a page marks what you are exploring for a while, such as a region and, one after the other, countries in it. This is shown at the top of the list, with countries below their region, and marked with "Now" elsewhere.
+- "Recent changes" has notes, and what was started or ended, along with the ticks. Notes that were edited are shown at the time of the edit.
 - The links go through Wikidata (`Special:GoToLinkedPage`), so they only need the QID. `noWikivoyage` is set where there is no page.
 - Text that isn't saved yet stays on the device until it is saved or cancelled, also after a reload. If someone else changes or deletes a note that is being edited, the form says so and keeps the text.
 
@@ -213,7 +217,7 @@ src/
                 filter.ts, count.ts – search, group filter, sorting, regions, counting (plain functions)
                 subject.ts          – what has a page: items and regions
   stores/       spaces.ts (Pinia)   – lists on this device, nickname; create, edit, delete, export, import
-                progress.ts         – the open list: ticks, notes, undo, counts
+                progress.ts         – the open list: ticks, notes, focus, undo, counts
   sync/         space.ts            – layout of the Yjs doc, schema version, tolerant reading
                 indexeddb.ts        – y-indexeddb provider, one database per space
                 envelope.ts         – file and link format, checks on import
@@ -229,7 +233,8 @@ src/
   notes.ts      topics, and which notes belong to them
   drafts.ts     notes that aren't saved yet, on this device only
   links.ts      web addresses in plain text, for notes and source credits
-  changes.ts    recent changes by day
+  focus.ts      what is being explored now, by region
+  changes.ts    what someone has changed, in one shape for all kinds; recent changes by day
   incoming.ts   collects what others change, and the message about it
   router/       /space/:spaceId/:packId, …/:packId/about/:subject, /space/:spaceId/changes, /lists, /join
   views/        SpaceView.vue       – keeps a list open and connected while switching between its pages
@@ -246,6 +251,7 @@ src/
 e2e/            browser tests against the production build
   packs/        small packs for testing the map and the pages
   people.ts     several people with a shared list
+  pages.ts      the same for lists with pages
   relay.ts      minimal Nostr relay, so that tests don't need the internet
 packs/
   *.json, *.geojson
@@ -270,7 +276,7 @@ npm run dev                       # dev server (without offline support)
 npm run check                     # everything CI checks; run before pushing
 ```
 
-- **Checks** (`.github/workflows/ci.yml`): formatting, lint, types, unit tests, build, then browser tests of that build, both at the root of a domain and in a subfolder. `e2e/map.spec.ts` and `e2e/pages.spec.ts` use an own build with the packs in `e2e/packs/` instead (`EXPLORE_PACKS`), so that they know where things are on the map and don't depend on real data.
+- **Checks** (`.github/workflows/ci.yml`): formatting, lint, types, unit tests, build, then browser tests of that build, both at the root of a domain and in a subfolder. `e2e/map.spec.ts`, `e2e/pages.spec.ts` and `e2e/focus.spec.ts` use an own build with the packs in `e2e/packs/` instead (`EXPLORE_PACKS`), so that they know where things are on the map and don't depend on real data.
 - **Deployment**: every push to `main` that passes is published to <https://explore.sleidig.de> with GitHub Pages (<https://sleidig.github.io/explore/> redirects there); what goes live is the exact build that was tested. The page footer shows its commit.
 - **Updates**: the app looks for a new version when it's opened or brought back to the foreground, and offers a reload. It never reloads by itself.
 - **Pull requests** (for later; for now, work happens on `main`): they run the same checks with read-only permissions and never deploy. A new push cancels the older run. To enforce this, protect `main` and require the `check` job.
@@ -295,9 +301,9 @@ localStorage.setItem('explore:live', '{ "relays": ["wss://relay.example.org"] }'
 3. **Live sync** — Trystero with the shared secret, QR invites with a scanner in the app, sync status. **Done.**
 4. **More packs + map view** — countries of the world, German states and districts, with coordinates and shapes for all packs; an offline map that shows progress. **Done.**
 5. **Pack tooling** — a [guide](packs/GUIDE.md) for making new list packs, `packs:new` to start one from Wikidata, `packs:check` to check it. **Done.**
-6. **Country and region pages** — explore one country or region for a while, and keep a shared journal about it. **Current.**
-   - Step 1: pages with topics and dated notes, for countries and the regions of the UN. **Done.**
-   - Step 2: mark what you are exploring now, messages about new notes, and notes in "Recent changes". **Next.**
+6. **Country and region pages** — explore one country or region for a while, and keep a shared journal about it. **Done.**
+   - Step 1: pages with topics and dated notes, for countries and the regions of the UN.
+   - Step 2: what you are exploring now, messages about notes, and notes in "Recent changes".
 7. Nice to have — stats/milestones, "explored on" timeline, pack loading from URL (community packs).
 
 ## Risks & open questions
