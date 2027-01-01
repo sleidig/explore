@@ -77,30 +77,50 @@ export async function readImport(text: string): Promise<Incoming> {
   const { spaceId, update: encoded } = checkEnvelope(parse(text))
 
   const update = await decode(encoded)
+  const doc = loadChecked([update])
+  if (spaceMaps(doc).meta.get('spaceId') !== spaceId) throw new ImportError('damaged')
+  return { spaceId, update, doc }
+}
+
+/** Loads updates into a temporary document. Throws an ImportError unless they make up a whole list. */
+export function loadChecked(updates: Uint8Array[]): Y.Doc {
   const doc = new Y.Doc()
   try {
-    Y.applyUpdate(doc, update)
+    for (const update of updates) Y.applyUpdate(doc, update)
   } catch {
     throw new ImportError('damaged')
   }
-  // Yjs keeps parts that refer to missing data for later. A full export has none.
+  // Yjs keeps parts that refer to missing data for later. A whole list has none.
   if (doc.store.pendingStructs || doc.store.pendingDs) throw new ImportError('damaged')
   if (needsNewerApp(doc)) throw new ImportError('needs-update')
-  const { meta } = spaceMaps(doc)
-  const isComplete = isInitialised(doc) && !!readSecret(doc)
-  if (!isComplete || meta.get('spaceId') !== spaceId) throw new ImportError('damaged')
-  return { spaceId, update, doc }
+  if (!isInitialised(doc) || !readSecret(doc)) throw new ImportError('damaged')
+  return doc
 }
 
 export function readSecret(doc: Y.Doc): string | undefined {
   const secret: unknown = spaceMaps(doc).meta.get('secret')
-  return typeof secret === 'string' && /^[\w-]{16,100}$/.test(secret) ? secret : undefined
+  return isSecret(secret) ? secret : undefined
+}
+
+export function isSecret(value: unknown): value is string {
+  return typeof value === 'string' && /^[\w-]{16,100}$/.test(value)
+}
+
+/** The ID ends up in the database name and the address. */
+export function isSpaceId(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value)
+}
+
+/** The parameters of the first link to this app in a text. */
+export function readLink(text: string): Record<string, string> | null {
+  const query = /#\/join\?([^\s<>"]+)/.exec(text)?.[1]
+  // Chat texts may put punctuation right after a link.
+  return query ? Object.fromEntries(new URLSearchParams(query.replace(/[^\w-]+$/, ''))) : null
 }
 
 function parse(text: string): Record<string, unknown> {
-  const link = /#\/join\?([^\s<>"]+)/.exec(text)?.[1]
-  // Chat texts may put punctuation right after a link.
-  if (link) return Object.fromEntries(new URLSearchParams(link.replace(/[^\w-]+$/, '')))
+  const link = readLink(text)
+  if (link) return link
   try {
     const value: unknown = JSON.parse(text.replace(/^\uFEFF/, ''))
     if (typeof value === 'object' && value !== null) return value as Record<string, unknown>
@@ -120,10 +140,7 @@ function checkEnvelope(input: Record<string, unknown>): { spaceId: string; updat
   }
   const { spaceId, update } = input
   if (!(formatVersion >= 1 && schemaVersion >= 1)) throw new ImportError('damaged')
-  // The ID ends up in the database name and the address.
-  if (typeof spaceId !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(spaceId)) {
-    throw new ImportError('damaged')
-  }
+  if (!isSpaceId(spaceId)) throw new ImportError('damaged')
   if (typeof update !== 'string' || !update) throw new ImportError('damaged')
   return { spaceId, update }
 }
