@@ -7,6 +7,8 @@ export const SCHEMA_VERSION = 1
 
 export const MAX_LIST_NAME = 60
 export const MAX_NICKNAME = 30
+export const MAX_TOPIC = 40
+export const MAX_NOTE = 5000
 
 export interface ProgressEntry {
   done: boolean
@@ -15,6 +17,22 @@ export interface ProgressEntry {
   /** Local time on that day, HH:MM:SS. Missing if an older app version wrote the entry. */
   time?: string
   by: string
+}
+
+/** A dated entry about an item or a region. Each one is replaced as a whole. */
+export interface Note {
+  pack: string
+  /** ID of an item or a region of the pack. These never overlap. */
+  subject: string
+  /** ID of a topic of the pack, or the name of an own topic. */
+  topic: string
+  /** Plain text with line breaks. */
+  text: string
+  date: string
+  time?: string
+  by: string
+  /** The latest edit, if there was one. */
+  edited?: { date: string; by: string }
 }
 
 /**
@@ -27,6 +45,8 @@ export function spaceMaps(doc: Y.Doc) {
     meta: doc.getMap<string | number>('meta'),
     packs: doc.getMap<true>('packs'),
     progress: doc.getMap<ProgressEntry>('progress'),
+    /** By random ID, so that two people who write at the same time both keep their note. */
+    notes: doc.getMap<Note>('notes'),
   }
 }
 
@@ -70,6 +90,19 @@ export function cleanText(value: unknown, maxLength: number): string {
   return Array.from(line).slice(0, maxLength).join('').trim()
 }
 
+/** Like `cleanText`, but keeps line breaks. */
+export function cleanLines(value: unknown, maxLength: number): string {
+  if (typeof value !== 'string') return ''
+  const lines = value
+    // No character is longer than two, and leading spaces don't count.
+    .slice(0, 2 * maxLength + 1000)
+    .replace(/\r\n?|\p{Zl}|\p{Zp}/gu, '\n')
+    // All control characters except for line breaks and tabs.
+    .replace(/[^\P{Cc}\n\t]|[\u202a-\u202e\u2066-\u2069]/gu, '')
+    .trim()
+  return Array.from(lines).slice(0, maxLength).join('').trim()
+}
+
 export function readName(doc: Y.Doc): string {
   return cleanText(spaceMaps(doc).meta.get('name'), MAX_LIST_NAME) || 'Unnamed list'
 }
@@ -91,9 +124,47 @@ export function readProgress(doc: Y.Doc): Map<string, ProgressEntry> {
 function readEntry(value: unknown): ProgressEntry | undefined {
   if (typeof value !== 'object' || value === null) return undefined
   const { done, date, time, by } = value as Record<string, unknown>
-  if (typeof done !== 'boolean') return undefined
-  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined
+  if (typeof done !== 'boolean' || !isDate(date)) return undefined
   return { done, date, ...(isTime(time) && { time }), by: cleanText(by, MAX_NICKNAME) }
+}
+
+/** All usable notes by ID, also about what this app version doesn't know. Skips malformed ones. */
+export function readNotes(doc: Y.Doc): Map<string, Note> {
+  const notes = new Map<string, Note>()
+  spaceMaps(doc).notes.forEach((value: unknown, id) => {
+    const note = readNote(value)
+    if (note) notes.set(id, note)
+  })
+  return notes
+}
+
+/** Undefined unless the value is a usable note. */
+export function readNote(value: unknown): Note | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  const { pack, subject, topic, text, date, time, by, edited } = value as Record<string, unknown>
+  if (typeof pack !== 'string' || typeof subject !== 'string' || !isDate(date)) return undefined
+  const note = { topic: cleanText(topic, MAX_TOPIC), text: cleanLines(text, MAX_NOTE) }
+  if (!note.topic || !note.text) return undefined
+  const edit = readEdit(edited)
+  return {
+    pack,
+    subject,
+    ...note,
+    date,
+    ...(isTime(time) && { time }),
+    by: cleanText(by, MAX_NICKNAME),
+    ...(edit && { edited: edit }),
+  }
+}
+
+function readEdit(value: unknown): Note['edited'] {
+  if (typeof value !== 'object' || value === null) return undefined
+  const { date, by } = value as Record<string, unknown>
+  return isDate(date) ? { date, by: cleanText(by, MAX_NICKNAME) } : undefined
+}
+
+function isDate(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 }
 
 function isTime(value: unknown): value is string {

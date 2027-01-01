@@ -12,8 +12,8 @@ const built = formatDay(__BUILD_DATE__.slice(0, 10))
 <template>
   <RouterView />
   <footer class="wrap">
-    Test version: ticks may still be lost. To keep a backup, share your list as a file (see “All
-    lists”). Build {{ commit }}, {{ built }}
+    Test version: ticks and notes may still be lost. To keep a backup, share your list as a file
+    (see “All lists”). Build {{ commit }}, {{ built }}
   </footer>
   <div class="toasts">
     <!-- Undo comes last, so that it never moves. -->

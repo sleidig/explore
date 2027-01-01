@@ -11,16 +11,24 @@ import { readSecret } from '@/sync/envelope'
 import { isFromOthers, startExchange } from '@/sync/exchange'
 import { persistLocally } from '@/sync/indexeddb'
 import {
+  cleanLines,
+  cleanText,
   isInitialised,
+  MAX_NOTE,
+  MAX_TOPIC,
   needsNewerApp,
   progressKey,
   readName,
+  readNote,
+  readNotes,
   readPackIds,
   readProgress,
   spaceMaps,
+  type Note,
   type ProgressEntry,
 } from '@/sync/space'
 import { connectTabs } from '@/sync/tabs'
+import { uuid } from '@/sync/uuid'
 import { useSpacesStore } from './spaces'
 
 export type Status =
@@ -34,13 +42,19 @@ export type Status =
   | 'storage-error'
   | 'save-error'
 
-/** The latest tick or untick, with what is needed to undo it. */
-export interface Change {
-  packId: string
-  itemId: string
-  value: ProgressEntry
-  previous: ProgressEntry | undefined
-}
+/** The latest tick, untick or deleted note, with what is needed to undo it. */
+export type Change =
+  | {
+      kind: 'tick'
+      packId: string
+      itemId: string
+      value: ProgressEntry
+      previous: ProgressEntry | undefined
+    }
+  | { kind: 'deleted-note'; id: string; previous: Note }
+
+/** What someone writes. The rest of a note is added when saving. */
+export type NoteDraft = Pick<Note, 'pack' | 'subject' | 'topic' | 'text'>
 
 export const SLOW_AFTER_MS = 10_000
 
@@ -57,6 +71,7 @@ export const useProgressStore = defineStore('progress', () => {
   const status = ref<Status>('loading')
   const name = ref('')
   const entries = shallowRef<ReadonlyMap<string, ProgressEntry>>(new Map())
+  const notes = shallowRef<ReadonlyMap<string, Note>>(new Map())
   const enabledPacks = shallowRef<Pack[]>([])
   const lastChange = shallowRef<Change | null>(null)
   /** Changes by others that no message has told yet. */
@@ -94,13 +109,15 @@ export const useProgressStore = defineStore('progress', () => {
     status.value = 'loading'
     name.value = ''
     entries.value = new Map()
+    notes.value = new Map()
     enabledPacks.value = []
     lastChange.value = null
     forgetIncoming()
   }
 
   function mirror(source: Y.Doc) {
-    const { meta, packs, progress } = spaceMaps(source)
+    const maps = spaceMaps(source)
+    const { meta, packs, progress } = maps
     const whileOpen = (update: () => void) => () => {
       if (doc === source) update()
     }
@@ -120,6 +137,12 @@ export const useProgressStore = defineStore('progress', () => {
         : withoutKeys(incoming.value, keysChanged)
       if (lastChange.value && !isStillThere(lastChange.value)) forgetLastChange()
     })
+    maps.notes.observe(
+      whileOpen(() => {
+        notes.value = readNotes(source)
+        if (lastChange.value && !isStillThere(lastChange.value)) forgetLastChange()
+      }),
+    )
   }
 
   /** The content of a list that was joined by invite has arrived. */
@@ -147,10 +170,10 @@ export const useProgressStore = defineStore('progress', () => {
   }
 
   /** Saving starts synchronously and throws if the browser has closed the database meanwhile. */
-  function save(edit: (progress: Y.Map<ProgressEntry>) => void): boolean {
+  function save(edit: (maps: ReturnType<typeof spaceMaps>) => void): boolean {
     if (!doc) return false
     try {
-      edit(spaceMaps(doc).progress)
+      edit(spaceMaps(doc))
       return true
     } catch (error) {
       onSaveError(error)
@@ -198,27 +221,86 @@ export const useProgressStore = defineStore('progress', () => {
     const key = progressKey(packId, itemId)
     const value = { done, ...localMoment(), by: spaces.nickname ?? '' }
     let previous: ProgressEntry | undefined
-    const saved = save((progress) => {
+    const saved = save(({ progress }) => {
       // As it is in the document: a newer app version may have written more than this one reads.
       const stored = progress.get(key)
       previous = stored instanceof Y.AbstractType ? undefined : stored
       progress.set(key, value)
     })
-    lastChange.value = saved ? { packId, itemId, value, previous } : null
+    lastChange.value = saved ? { kind: 'tick', packId, itemId, value, previous } : null
   }
 
-  /** False once someone else has changed the same place: that must not be undone. */
-  function isStillThere({ packId, itemId, value }: Change): boolean {
+  const notesBySubject = computed(() => {
+    const result = new Map<string, [id: string, Note][]>()
+    for (const entry of notes.value) {
+      const key = progressKey(entry[1].pack, entry[1].subject)
+      const others = result.get(key)
+      if (others) others.push(entry)
+      else result.set(key, [entry])
+    }
+    return result
+  })
+
+  /** All notes about an item or region, with their IDs. */
+  function notesAbout(packId: string, subjectId: string): [id: string, Note][] {
+    return notesBySubject.value.get(progressKey(packId, subjectId)) ?? []
+  }
+
+  /** Returns the ID of the new note, or null if it could not be saved. */
+  function addNote({ pack, subject, topic, text }: NoteDraft): string | null {
+    const value = {
+      pack,
+      subject,
+      topic: cleanText(topic, MAX_TOPIC),
+      text: cleanLines(text, MAX_NOTE),
+      ...localMoment(),
+      by: spaces.nickname ?? '',
+    }
+    const id = uuid()
+    const saved = status.value === 'ready' && save((maps) => maps.notes.set(id, value))
+    return saved ? id : null
+  }
+
+  /**
+   * Changes the text, but neither author nor date. `base` is the note as it was when editing began: if
+   * someone else has deleted it meanwhile, it comes back.
+   */
+  function editNote(id: string, base: Note, text: string): boolean {
+    if (status.value !== 'ready') return false
+    const edited = { date: localMoment().date, by: spaces.nickname ?? '' }
+    return save((maps) => {
+      // As it is in the document: a newer app version may have written more than this one reads.
+      const stored = maps.notes.get(id)
+      const note = stored && readNote(stored) ? stored : base
+      maps.notes.set(id, { ...note, text: cleanLines(text, MAX_NOTE), edited })
+    })
+  }
+
+  function deleteNote(id: string) {
+    const previous = doc && spaceMaps(doc).notes.get(id)
+    if (status.value !== 'ready' || !previous) return
+    const saved = save((maps) => maps.notes.delete(id))
+    lastChange.value = saved ? { kind: 'deleted-note', id, previous } : null
+  }
+
+  /** False once someone else has changed the same place or note: that must not be undone. */
+  function isStillThere(change: Change): boolean {
+    if (!doc) return false
+    const { progress, notes } = spaceMaps(doc)
+    if (change.kind === 'deleted-note') return !notes.has(change.id)
     // Yjs returns the very object that was set, so an equal entry of someone else is another one.
-    return !!doc && spaceMaps(doc).progress.get(progressKey(packId, itemId)) === value
+    return progress.get(progressKey(change.packId, change.itemId)) === change.value
   }
 
   /** Restores exactly what was there before the last change, including its date. */
   function undo() {
     if (status.value !== 'ready' || !lastChange.value) return
-    const { packId, itemId, previous } = lastChange.value
-    const key = progressKey(packId, itemId)
-    save((progress) => (previous ? progress.set(key, previous) : progress.delete(key)))
+    const change = lastChange.value
+    save(({ progress, notes }) => {
+      if (change.kind === 'deleted-note') return notes.set(change.id, change.previous)
+      const key = progressKey(change.packId, change.itemId)
+      return change.previous ? progress.set(key, change.previous) : progress.delete(key)
+    })
     forgetLastChange()
   }
 
@@ -244,6 +326,7 @@ export const useProgressStore = defineStore('progress', () => {
     liveStatus,
     name,
     entries,
+    notes,
     enabledPacks,
     lastChange,
     incoming,
@@ -252,6 +335,10 @@ export const useProgressStore = defineStore('progress', () => {
     close,
     entry,
     setDone,
+    notesAbout,
+    addNote,
+    editNote,
+    deleteNote,
     undo,
     forgetLastChange,
     forgetIncoming,

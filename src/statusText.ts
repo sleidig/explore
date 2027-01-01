@@ -2,7 +2,7 @@ import { formatDay, formatMoment, plural } from '@/format'
 import type { Status } from '@/stores/progress'
 import type { Space } from '@/stores/spaces'
 import type { LiveStatus } from '@/sync/connection'
-import type { ProgressEntry } from '@/sync/space'
+import type { Note, ProgressEntry } from '@/sync/space'
 
 export const statusText: Record<Status, string> = {
   loading: 'Loading…',
@@ -32,6 +32,14 @@ const liveText: Record<Exclude<LiveStatus['state'], 'connected'>, string> = {
 export function exploredText(entry: ProgressEntry | undefined): string | undefined {
   if (!entry?.done) return undefined
   return `Explored ${formatDay(entry.date)}${entry.by && ` by ${entry.by}`}`
+}
+
+/** "31 Dec 2026 by Alex · edited 2 Jan 2027 by Kim", without what doesn't differ */
+export function noteText({ date, by, edited }: Note): string {
+  const written = `${formatDay(date)}${by && ` by ${by}`}`
+  const day = edited && edited.date !== date ? ` ${formatDay(edited.date)}` : ''
+  const editor = edited?.by && edited.by !== by ? ` by ${edited.by}` : ''
+  return day || editor ? `${written} · edited${day}${editor}` : written
 }
 
 /** Where the changes of a list go. `status` is null while the list isn't open. */

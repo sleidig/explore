@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
+import { plural } from '@/format'
 import { statusText, syncText } from '@/statusText'
 import { useSpacesStore, type ListSettings, type Summary } from '@/stores/spaces'
 import DeleteDialog from './DeleteDialog.vue'
@@ -63,7 +64,11 @@ async function remove() {
         :max="summary.count.total"
         :aria-label="`${name} explored`"
       />
-      <p>{{ summary.count.done }} of {{ summary.count.total }} explored</p>
+      <p>
+        {{ summary.count.done }} of {{ summary.count.total }} explored{{
+          summary.notes ? `, ${plural(summary.notes, 'note')}` : ''
+        }}
+      </p>
     </template>
     <p v-if="status === 'ready' && space?.live !== undefined" class="muted">
       {{ space.live ? 'Live sync is on.' : '' }} {{ syncText(null, space) }}
@@ -125,6 +130,7 @@ async function remove() {
       v-if="dialog === 'delete'"
       :name="name"
       :done="summary?.count.done ?? 0"
+      :notes="summary?.notes ?? 0"
       @confirm="remove"
       @close="dialog = null"
     />

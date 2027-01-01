@@ -1,6 +1,7 @@
 import { computed, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import * as Y from 'yjs'
+import { forgetDrafts } from '@/drafts'
 import { today } from '@/format'
 import { packs, selectPacks } from '@/packs'
 import { countPacks, type Count } from '@/packs/count'
@@ -19,6 +20,7 @@ import {
   needsNewerApp,
   progressKey,
   readName,
+  readNotes,
   readPackIds,
   readProgress,
   spaceMaps,
@@ -60,6 +62,7 @@ export interface Summary {
   name: string
   packs: Pack[]
   count: Count
+  notes: number
 }
 
 /** What an import would do. Nothing has been stored yet. */
@@ -68,7 +71,7 @@ export type ImportPreview = {
   name: string
   update: Uint8Array
 } & (
-  | { kind: 'join'; packs: Pack[]; count: Count }
+  | { kind: 'join'; packs: Pack[]; count: Count; notes: number }
   | { kind: 'merge'; changes: Changes; hasNews: boolean; ownHasMore: boolean }
 )
 
@@ -208,6 +211,7 @@ export const useSpacesStore = defineStore('spaces', () => {
   /** Removes the list from this device only. */
   async function remove(id: string): Promise<void> {
     updateDevice(({ spaces }) => ({ spaces: spaces.filter((space) => space.id !== id) }))
+    forgetDrafts(id)
     await deleteLocally(id)
   }
 
@@ -222,6 +226,7 @@ export const useSpacesStore = defineStore('spaces', () => {
         name: initialised ? readName(doc) : (known?.name ?? ''),
         packs: selectPacks(readPackIds(doc)),
         count: countIn(doc),
+        notes: readNotes(doc).size,
       }
     })
   }
@@ -267,6 +272,7 @@ export const useSpacesStore = defineStore('spaces', () => {
       kind: 'join',
       packs: selectPacks(readPackIds(incoming)),
       count: countIn(incoming),
+      notes: readNotes(incoming).size,
     })
     const known = find(spaceId)
     if (!known) return join()

@@ -75,7 +75,8 @@ const canShare = 'share' in navigator
     people you want to keep the list with.
   </p>
   <p class="muted">
-    It contains the list as it is now. To pass on later ticks, send it again: importing adds them.
+    It contains the list as it is now. To pass on later ticks and notes, send it again: importing
+    adds them.
   </p>
   <p v-if="isLong">This list is too long for a link in some messengers. The file always works.</p>
   <div class="buttons">

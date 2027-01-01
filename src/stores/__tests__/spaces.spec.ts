@@ -315,6 +315,44 @@ describe('import', () => {
     })
   })
 
+  it('counts notes, also if nothing else has changed', async () => {
+    const [alice, bob] = [createDevice(), createDevice()]
+    const note = { pack: 'p', subject: 's', topic: 't', text: 'A', date: '2027-01-01', by: '' }
+    const write = (id: string, noteId: string, text: string | null) =>
+      change(id, (doc) => {
+        const { notes } = spaceMaps(doc)
+        if (text === null) notes.delete(noteId)
+        else notes.set(noteId, { ...note, text })
+      })
+    const { id, invite } = await alice(async (spaces) => {
+      const id = await spaces.create({ name: 'Ours', packIds: [pack.id] })
+      for (const noteId of ['a', 'b', 'c']) write(id, noteId, 'A')
+      expect(await spaces.summarise(id)).toMatchObject({ notes: 3 })
+      return { id, invite: await exportText(spaces, id) }
+    })
+    const update = await bob(async (spaces) => {
+      const preview = await spaces.previewImport(invite)
+      expect(preview).toMatchObject({ kind: 'join', notes: 3 })
+      await spaces.applyImport(preview)
+      write(id, 'a', 'Changed')
+      write(id, 'b', null)
+      write(id, 'c', 'A') // the same again
+      write(id, 'd', 'New')
+      write(id, 'e', 'New')
+      return exportText(spaces, id)
+    })
+    await alice(async (spaces) => {
+      const counts = { notesAdded: 2, notesChanged: 1, notesDeleted: 1, added: 0 }
+      const preview = await spaces.previewImport(update)
+      expect(preview).toMatchObject({ hasNews: true, ownHasMore: false, changes: counts })
+      write(id, 'f', 'Mine')
+      expect(await spaces.previewImport(update)).toMatchObject({ hasNews: true, ownHasMore: true })
+      await spaces.applyImport(preview)
+      const again = await spaces.previewImport(update)
+      expect(again).toMatchObject({ hasNews: false, ownHasMore: true })
+    })
+  })
+
   it('ends up identical after exchanging files both ways, in either order', async () => {
     const [alice, bob] = [createDevice(), createDevice()]
     const { id, invite } = await alice(async (spaces) => {

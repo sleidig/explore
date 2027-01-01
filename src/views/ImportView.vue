@@ -8,6 +8,7 @@ import NicknameField from '@/components/NicknameField.vue'
 import OverviewLink from '@/components/OverviewLink.vue'
 import ShareDialog from '@/components/ShareDialog.vue'
 import SignHeader from '@/components/SignHeader.vue'
+import { plural } from '@/format'
 import { canSyncLive, copyText, isIosBrowser } from '@/platform'
 import { useSpacesStore, type ImportPreview } from '@/stores/spaces'
 import { ImportError, MAX_TEXT_LENGTH, type ImportProblem } from '@/sync/envelope'
@@ -175,7 +176,11 @@ async function copyLink() {
       </template>
       <template v-else-if="preview?.kind === 'join'">
         <h2>Join “{{ preview.name }}”?</h2>
-        <p>{{ preview.count.done }} of {{ preview.count.total }} explored</p>
+        <p>
+          {{ preview.count.done }} of {{ preview.count.total }} explored{{
+            preview.notes ? `, ${plural(preview.notes, 'note')}` : ''
+          }}
+        </p>
         <p class="muted">{{ preview.packs.map((pack) => pack.title).join(', ') }}</p>
         <NicknameField v-if="spaces.nickname === null" v-model="nickname" />
         <template v-if="canGoLive">

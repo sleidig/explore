@@ -8,6 +8,7 @@ const store = useProgressStore()
 
 const text = computed(() => {
   if (!store.lastChange) return null
+  if (store.lastChange.kind === 'deleted-note') return 'Deleted the note'
   const { packId, itemId, value } = store.lastChange
   const name = findPack(packId)?.items.find((item) => item.id === itemId)?.name
   return `${value.done ? 'Ticked' : 'Unticked'} ${name}`
